@@ -53,7 +53,7 @@ class PdfObject extends GaletteTestCase
 
         $pdf = new \GaletteObjectsLend\IO\PdfObject($this->zdb, $this->preferences, $lendsprefs);
         $pdf->drawCards([$object]);
-        $output = $pdf->Output('card.pdf', 'S');
+        $output = $pdf->getContents();
 
         $this->assertSame('%PDF', substr($output, 0, 4));
         $this->assertSame(0, substr_count($output, '/Subtype /Image'));
