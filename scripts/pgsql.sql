@@ -107,29 +107,6 @@ CREATE TABLE galette_lend_objects (
 ALTER TABLE galette_lend_rents ADD CONSTRAINT galette_lend_rents_object_id_fkey FOREIGN KEY (object_id)
   REFERENCES galette_lend_objects (object_id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-DROP TABLE IF EXISTS galette_lend_pictures;
-CREATE TABLE galette_lend_pictures (
-  object_id integer NOT NULL,
-  picture bytea NOT NULL,
-  format character varying(10) DEFAULT '' NOT NULL,
-  PRIMARY KEY (object_id),
-  CONSTRAINT galette_lend_pictures_object_id_fkey FOREIGN KEY (object_id)
-    REFERENCES galette_lend_objects (object_id) ON DELETE CASCADE ON UPDATE CASCADE
-);
-
-
-
-DROP TABLE IF EXISTS galette_lend_categories_pictures;
-CREATE TABLE galette_lend_categories_pictures (
-    category_id integer NOT NULL,
-    picture bytea NOT NULL,
-    format character varying(10) DEFAULT '' NOT NULL,
-    PRIMARY KEY (category_id),
-    CONSTRAINT galette_lend_categories_pictures_category_id_fkey FOREIGN KEY (category_id)
-      REFERENCES galette_lend_category (category_id) ON DELETE CASCADE ON UPDATE CASCADE
-);
-
-
 -- Statuses example data
 INSERT INTO galette_lend_status (status_text, in_stock, is_active) VALUES('Garage A (exemple)', TRUE, TRUE);
 INSERT INTO galette_lend_status (status_text, in_stock, is_active) VALUES('Maison B (exemple)', TRUE, TRUE);

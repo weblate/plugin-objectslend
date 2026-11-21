@@ -17,11 +17,9 @@ use Galette\Core\Plugins\InstallableInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PreferencesProviderInterface;
 use Galette\Core\GalettePlugin;
-use GaletteObjectsLend\Entity\CategoryPicture;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\ObjectPicture;
 use GaletteObjectsLend\Entity\LendStatus;
 
 /**
@@ -122,22 +120,24 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
     public function isInstalled(): bool
     {
         return
-            $this->zdb->tableExists(LEND_PREFIX . CategoryPicture::TABLE)
-                && $this->zdb->tableExists(LEND_PREFIX . LendCategory::TABLE)
+            $this->zdb->tableExists(LEND_PREFIX . LendCategory::TABLE)
                 && $this->zdb->tableExists(LEND_PREFIX . LendObject::TABLE)
                 && $this->zdb->tableExists(LEND_PREFIX . LendRent::TABLE)
                 && $this->zdb->tableExists(LEND_PREFIX . LendStatus::TABLE)
-                && $this->zdb->tableExists(LEND_PREFIX . ObjectPicture::TABLE)
         ;
     }
 
     /**
      * Database version of tables installed before versions tracking
      *
-     * Parameters table has been dropped in 1.1, when preferences moved to core.
+     * Parameters table has been dropped in 1.1, when preferences moved to core;
+     * pictures tables in 1.2, when pictures were stored on disk only.
      */
     public function getLegacyDbVersion(): ?float
     {
-        return $this->zdb->tableExists(LEND_PREFIX . 'parameters') ? 1.0 : null;
+        if ($this->zdb->tableExists(LEND_PREFIX . 'parameters')) {
+            return 1.0;
+        }
+        return $this->zdb->tableExists(LEND_PREFIX . 'pictures') ? 1.1 : null;
     }
 }

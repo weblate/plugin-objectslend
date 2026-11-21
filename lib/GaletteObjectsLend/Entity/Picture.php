@@ -30,7 +30,6 @@ use function Safe\unlink;
  */
 class Picture extends \Galette\Core\Picture
 {
-    protected string $tbl_prefix = LEND_PREFIX;
     protected int $max_width = 800;
     protected int $max_height = 800;
 
@@ -83,13 +82,11 @@ class Picture extends \Galette\Core\Picture
     }
 
     /**
-     * Deletes a picture, from both database and filesystem
-     *
-     * @param bool $transaction Whether to use a transaction here or not
+     * Deletes a picture file, and its thumbnail
      *
      * @return bool true if image was successfully deleted, false otherwise
      */
-    public function delete(bool $transaction = true): bool
+    public function delete(): bool
     {
         //default picture thumbnail is shared
         if ($this->has_picture) {
@@ -99,7 +96,7 @@ class Picture extends \Galette\Core\Picture
             }
         }
 
-        return parent::delete($transaction);
+        return parent::delete();
     }
 
     /**

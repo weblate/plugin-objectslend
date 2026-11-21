@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Entity;
 
+use Analog\Analog;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Util\Html;
@@ -200,11 +201,7 @@ class LendObject
             if ($need_transaction) {
                 $this->zdb->beginTransaction();
             }
-            //a picture file removed here comes back from the database on rollback
             $picture = $this->getPicture();
-            if ($picture->hasPicture() && !$picture->delete(transaction: false)) {
-                throw new \RuntimeException('Unable to remove picture');
-            }
             //remove rents
             $update = $this->zdb->update(LEND_PREFIX . self::TABLE)
                     ->set([LendRent::PK => null])
@@ -224,6 +221,12 @@ class LendObject
                 $this->zdb->rollback();
             }
             throw $e;
+        }
+
+        //a rolled back transaction cannot restore the file: removed once changes are committed,
+        //or the transaction belongs to the caller
+        if ($picture->hasPicture() && !$picture->delete()) {
+            Analog::log('Unable to remove picture for object #' . $this->object_id, Analog::ERROR);
         }
     }
 

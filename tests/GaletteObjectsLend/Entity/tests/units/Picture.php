@@ -87,7 +87,6 @@ class Picture extends GaletteTestCase
             error: UPLOAD_ERR_OK
         );
         $this->assertTrue($picture->storeFile($uploaded_file));
-        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for ' . $id);
     }
 
     /**

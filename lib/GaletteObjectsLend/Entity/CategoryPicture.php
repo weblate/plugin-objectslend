@@ -18,9 +18,6 @@ namespace GaletteObjectsLend\Entity;
  */
 class CategoryPicture extends Picture
 {
-    public const string PK = 'category_id';
-    public const string TABLE = 'categories_pictures';
-
     /**
      * Default constructor.
      *

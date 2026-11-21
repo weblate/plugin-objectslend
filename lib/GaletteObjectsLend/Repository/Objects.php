@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Repository;
 
+use Analog\Analog;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Core\Login;
@@ -126,12 +127,17 @@ class Objects extends AbstractRepository
                 $this->zdb->beginTransaction();
             }
 
-            //a picture file removed here comes back from the database on rollback
+            $pictures = [];
             foreach ($ids as $id) {
                 $picture = new ObjectPicture($id);
-                if ($picture->hasPicture() && !$picture->delete(transaction: false)) {
-                    throw new \RuntimeException('Unable to remove picture for object #' . $id);
+                if ($picture->hasPicture()) {
+                    $pictures[$id] = $picture;
                 }
+            }
+            //a rolled back transaction cannot restore files: remove them once changes are committed,
+            //unless the transaction belongs to the caller
+            if (!$need_transaction) {
+                $this->removePictures($pictures);
             }
 
             $update = $this->zdb->update(LEND_PREFIX . self::TABLE);
@@ -149,12 +155,27 @@ class Objects extends AbstractRepository
 
             if ($need_transaction) {
                 $this->zdb->commit();
+                $this->removePictures($pictures);
             }
         } catch (\Throwable $e) {
-            if ($need_transaction) {
+            if ($need_transaction && $this->zdb->inTransaction()) {
                 $this->zdb->rollback();
             }
             throw $e;
+        }
+    }
+
+    /**
+     * Remove objects pictures files
+     *
+     * @param array<int, ObjectPicture> $pictures Pictures, by object id
+     */
+    private function removePictures(array $pictures): void
+    {
+        foreach ($pictures as $id => $picture) {
+            if (!$picture->delete()) {
+                Analog::log('Unable to remove picture for object #' . $id, Analog::ERROR);
+            }
         }
     }
 
