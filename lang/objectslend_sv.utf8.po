@@ -1,0 +1,976 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# Daniel Nylander <yeagersthlm2@users.noreply.hosted.weblate.org>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: translations@galette.eu\n"
+"POT-Creation-Date: 2026-09-30 12:08+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. TRANS: this is a filename
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:52
+msgid "object_card"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:61
+msgid "Object card"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:63
+msgid "Labels"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:128
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:136
+#: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:173
+#: ../templates/default/categories_list.html.twig:13
+#: ../templates/default/categories_list.html.twig:66
+#: ../templates/default/category_edit.html.twig:20
+#: ../templates/default/list_lent_object.html.twig:13
+#: ../templates/default/objects_list.html.twig:33
+#: ../templates/default/objects_list.html.twig:188
+msgid "Name"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:130
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:137
+msgid "Description"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:133
+#: ../templates/default/category_edit.html.twig:15
+msgid "Category"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:136
+#: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:174
+msgid "Serial number"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:139
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:139
+#: ../templates/default/objects_list.html.twig:44
+#: ../templates/default/objects_list.html.twig:200
+msgid "Price"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:143
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:140
+#: ../templates/default/objects_list.html.twig:50
+#: ../templates/default/objects_list.html.twig:205
+msgid "Borrow price"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:145
+#: ../templates/default/objects_list.html.twig:208
+#: ../templates/default/take_object.html.twig:69
+msgid "(per day)"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:150
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:141
+#: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:179
+#: ../templates/default/objects_list.html.twig:56
+#: ../templates/default/objects_list.html.twig:215
+msgid "Dimensions"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:150
+#: ../templates/default/objects_edit.html.twig:74
+#: ../templates/default/take_object.html.twig:46
+msgid "Cm"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:153
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:142
+#: ../templates/default/objects_list.html.twig:62
+#: ../templates/default/objects_list.html.twig:220
+msgid "Weight"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:153
+#: ../templates/default/objects_edit.html.twig:81
+#: ../templates/default/take_object.html.twig:52
+msgid "Kg"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:155
+#: ../templates/default/categories_list.html.twig:13
+#: ../templates/default/categories_list.html.twig:76
+#: ../templates/default/categories_list.html.twig:77
+#: ../templates/default/categories_list.html.twig:78
+#: ../templates/default/status_list.html.twig:11 ../templates/default/status_list.html.twig:84
+#: ../templates/default/status_list.html.twig:86
+#: ../templates/default/status_list.html.twig:87
+#: ../templates/default/objects_list.html.twig:86
+#: ../templates/default/objects_list.html.twig:243
+#: ../templates/default/objects_list.html.twig:249
+msgid "Active"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:156
+msgid "Location"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:157
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:144
+#: ../templates/default/objects_list.html.twig:67
+#: ../templates/default/objects_list.html.twig:229
+msgid "Since"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:158
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:184
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:145
+#: ../templates/default/objects_edit.html.twig:177
+msgid "Member"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:160
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:146
+#: ../templates/default/list_lent_object.html.twig:13
+#: ../templates/default/objects_list.html.twig:77
+#: ../templates/default/objects_list.html.twig:238
+msgid "Return"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:178
+msgid "History of object loans"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:180
+msgid "Begin"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:181
+msgid "End"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:182
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:143
+#: ../templates/default/status_edit.html.twig:14
+#: ../templates/default/objects_edit.html.twig:167
+#: ../templates/default/list_lent_object.html.twig:13
+#: ../templates/default/status_list.html.twig:11 ../templates/default/status_list.html.twig:81
+#: ../templates/default/objects_list.html.twig:67
+#: ../templates/default/objects_list.html.twig:224
+msgid "Status"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:183 ../templates/default/macros.twig:55
+#: ../templates/default/list_lent_object.html.twig:43
+#: ../templates/default/status_list.html.twig:95
+#: ../templates/default/status_list.html.twig:96
+#: ../templates/default/objects_list.html.twig:226
+msgid "In stock"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObject.php:185
+#: ../templates/default/objects_edit.html.twig:169
+#: ../templates/default/list_lent_object.html.twig:13
+msgid "Comments"
+msgstr ""
+
+#. TRANS: this is a filename
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:54
+msgid "objects_cards"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:66
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:68
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:89
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:154
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:54
+msgid "Objects list"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:98
+#, php-format
+msgid "Printed on %date"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:138
+#: ../templates/default/objects_list.html.twig:38
+#: ../templates/default/objects_list.html.twig:195
+msgid "Serial"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:177
+#, php-format
+msgid "Category: %category"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:180
+#: ../lib/GaletteObjectsLend/Entity/LendCategory.php:194
+#: ../templates/default/categories_list.html.twig:115
+msgid "No category"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:220
+msgid "Total:"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:227
+msgid "Borrowed"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/IO/PdfObjects.php:229
+msgid "Available"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Entity/LendStatus.php:113
+msgid "Status has not been added :("
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Entity/LendObject.php:183
+msgid "Object has not been added :("
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Entity/LendRent.php:141
+msgid "Rent has not been added"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Entity/LendRent.php:249
+#: ../lib/GaletteObjectsLend/Entity/LendRent.php:287
+msgid "Y-m-d H:i"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/MainController.php:47
+msgid "ObjectsLend preferences"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/MainController.php:87
+msgid "Generated contributions must be of a donation type."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/MainController.php:109
+msgid "Preferences have been successfully stored!"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/MainController.php:138
+msgid "Sample data can only be loaded into an empty catalog."
+msgstr ""
+
+#. TRANS: %1$d is the number of objects, %2$d the number of rents
+#: ../lib/GaletteObjectsLend/Controllers/MainController.php:147
+#, php-format
+msgid "Sample data loaded: %1$d objects, %2$d rents."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/MainController.php:156
+msgid "Sample data could not be loaded."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:88
+msgid "Please add at last one status \"in stock\"!"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:94
+msgid "Please add at least one status \"object borrowed\"!"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:101
+msgid "Status list"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:148
+#, php-format
+msgid "Edit status %status"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:151
+msgid "New status"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:168
+msgid "Status has been saved"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:176
+msgid "An error occurred while storing the status."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:187
+msgid ""
+"This status is used by lends, it cannot be removed. Deactivate it instead."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/StatusController.php:200
+#, php-format
+msgid "Remove status %1$s"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:79
+msgid "Categories list"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:125
+msgid "Edit category"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:126
+msgid "New category"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:154
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:403
+msgid "Delete failed"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:168
+msgid "Category has been saved"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:176
+msgid "An error occurred while storing the category."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:187
+#, php-format
+msgid "Remove category %1$s"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:225
+#, php-format
+msgid "Rents list for %object"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:273
+msgid "No object was selected, please check at least one."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:307
+#: ../templates/default/objects_list.html.twig:255
+msgid "Edit object"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:309
+msgid "New object"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:411
+msgid "Something went wrong saving object :("
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:436
+msgid "Object has been saved"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:502
+msgid "Status has been updated"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:531
+#: ../templates/default/objects_list.html.twig:260
+msgid "Duplicate object"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:566
+msgid "Successfully cloned from #%id.<br/>You can now edit it."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:572
+msgid "An error occurred cloning object :("
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:602
+msgid "Borrow an object"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:603
+msgid "Return a borrowed object"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:634
+#: ../lib/GaletteObjectsLend/LendService.php:154
+msgid "You do not have rights to borrow objects!"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:670
+#, php-format
+msgid "%object is currently not available"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:696
+#: ../lib/GaletteObjectsLend/LendService.php:202
+msgid "You do not have rights to return objects!"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:761
+#, php-format
+msgid "You have just borrowed %object :)"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:795
+#, php-format
+msgid "%object has been returned :)"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:897
+#, php-format
+msgid "Remove object %1$s"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:906
+#, php-format
+msgid "You are about to remove %count objects."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:50
+msgid "Objects lend"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:73
+msgid "Borrow status"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:80
+msgid "Object categories"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:87
+msgid "Preferences"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:173
+msgid "Name/description"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:175
+#: ../templates/default/list_lent_object.html.twig:13
+msgid "Id"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/LendService.php:165
+msgid "This object cannot be borrowed."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/LendService.php:213
+msgid "This object cannot be returned."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/LendService.php:242
+msgid "You do not have rights to change objects status!"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/LendService.php:251
+msgid "This status cannot be set."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/LendService.php:300
+msgid "Returned on member removal"
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/LendService.php:392
+msgid ""
+"Generated contributions must be of a donation type, check plugin preferences."
+msgstr ""
+
+#: ../lib/GaletteObjectsLend/LendService.php:439
+#: ../lib/GaletteObjectsLend/LendService.php:451
+msgid "An error occurred while storing the contribution."
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:20 ../templates/default/take_object.html.twig:98
+#: ../templates/default/take_object.html.twig:128
+msgid "Status:"
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:25 ../templates/default/status_list.html.twig:66
+msgid "In stock:"
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:25
+msgid "Is object in stock or borrowed"
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:30
+msgid ""
+"Check if the object is available to be borrowed;<br/>uncheck if object is "
+"already borrowed and should be given back"
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:34
+#: ../templates/default/categories_list.html.twig:53
+#: ../templates/default/objects_edit.html.twig:86
+#: ../templates/default/status_list.html.twig:65
+#: ../templates/default/objects_list.html.twig:165
+msgid "Active:"
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:44 ../templates/default/status_list.html.twig:11
+#: ../templates/default/status_list.html.twig:102
+msgid "Days for rent"
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:44
+msgid "Number of days to rent per default"
+msgstr ""
+
+#: ../templates/default/status_edit.html.twig:44
+msgid "used to compute return date"
+msgstr ""
+
+#: ../templates/default/macros.twig:49
+msgid "--- Select a status ---"
+msgstr ""
+
+#: ../templates/default/macros.twig:53 ../templates/default/status_list.html.twig:104
+#, php-format
+msgid "%days days"
+msgstr ""
+
+#: ../templates/default/macros.twig:71
+msgid "Click to view fullsize image"
+msgstr ""
+
+#: ../templates/default/clone_object.html.twig:13
+#, php-format
+msgid ""
+"A copy of \"%1$s\" will be created, without its picture nor its lends "
+"history."
+msgstr ""
+
+#: ../templates/default/clone_object.html.twig:19
+#: ../templates/default/objects_edit.html.twig:105
+msgid "Duplicate"
+msgstr ""
+
+#: ../templates/default/categories_list.html.twig:32
+#, php-format
+msgid "%count category"
+msgid_plural "%count categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../templates/default/categories_list.html.twig:44
+msgid "Add a category"
+msgstr ""
+
+#: ../templates/default/categories_list.html.twig:77
+#: ../templates/default/categories_list.html.twig:78
+#: ../templates/default/status_list.html.twig:89
+#: ../templates/default/status_list.html.twig:90
+#: ../templates/default/objects_list.html.twig:249
+msgid "Inactive"
+msgstr ""
+
+#: ../templates/default/categories_list.html.twig:82
+#, php-format
+msgid "Edit \"%category\""
+msgstr ""
+
+#: ../templates/default/categories_list.html.twig:94
+#, php-format
+msgid "Remove \"%category\""
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:42
+msgid "Plugin preferences"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:43
+msgid "Images related"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:44
+msgid "Display preferences"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:50
+msgid "Members can borrow:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:50
+msgid ""
+"Allow a member (not staff neither admin) to borrow an object. If set to "
+"'No', only admin and staff members can access the 'Take object' page"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:50
+msgid "Generate contribution:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:50
+msgid ""
+"Automatically generate a contribution for the member of the amount of the "
+"rental price of the object"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:83
+msgid "Contribution text:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:83
+msgid "Comment text to add on generated contribution"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:83
+msgid ""
+"Comment text to add on generated contribution. Automatically replaced values "
+"(put into curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: "
+"Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- "
+"RENT_PRICE: Borrow price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:102
+msgid "Max thumb height (in px)"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:109
+msgid "Max thumb width (in px)"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:116
+msgid "Max picture size (in Ko)"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:116
+#, php-format
+msgid "0 to use the Galette setting for pictures, currently %1$s"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:121
+msgid "Images in lists:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:121
+msgid "Display images in objects and categories lists"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View category:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View forecast return date:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View description"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View dimensions:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View borrow price:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View price sum:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View the objects buy price sum on the list under the category"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View buy price:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View serial number:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:135
+msgid "View weight"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:166
+msgid "Sample data"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:167
+msgid ""
+"The catalog is empty. You can fill it with sample categories, statuses and "
+"objects, along with a rents history given to existing members."
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:169
+msgid "Load sample data"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:18 ../templates/default/take_object.html.twig:22
+msgid "Name:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:25
+#: ../templates/default/take_object.html.twig:27
+msgid "Description:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:30
+msgid "--- Select a category ---"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:38
+#: ../templates/default/objects_list.html.twig:140
+msgid "Category:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:46
+#: ../templates/default/take_object.html.twig:33
+msgid "Serial number:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:52
+#: ../templates/default/take_object.html.twig:39
+msgid "Price:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:59
+#: ../templates/default/take_object.html.twig:57
+#: ../templates/default/take_object.html.twig:64
+msgid "Borrow price:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:64
+msgid "Price per rental day:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:64
+msgid "The price applies on each rental day if checked, only once otherwise"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:74
+#: ../templates/default/take_object.html.twig:45
+msgid "Dimensions:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:81
+#: ../templates/default/take_object.html.twig:51
+msgid "Weight:"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:95
+msgid "Where is the object?"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:108
+msgid "Print object"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:121
+#: ../templates/default/objects_edit.html.twig:131
+msgid "Object's photo"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:161
+#: ../templates/default/objects_list.html.twig:268
+msgid "Show object lends"
+msgstr ""
+
+#: ../templates/default/objects_edit.html.twig:166
+#: ../templates/default/objects_edit.html.twig:185
+msgid "Change status"
+msgstr ""
+
+#: ../templates/default/history_modal.js.twig:22
+msgid "History of object"
+msgstr ""
+
+#: ../templates/default/history_modal.js.twig:32
+msgid "An error occurred loading history display :("
+msgstr ""
+
+#: ../templates/default/category_edit.html.twig:25
+msgid "Is active"
+msgstr ""
+
+#: ../templates/default/category_edit.html.twig:33
+msgid "Picture:"
+msgstr ""
+
+#: ../templates/default/category_edit.html.twig:39
+msgid "Category photo"
+msgstr ""
+
+#: ../templates/default/list_lent_object.html.twig:13
+msgid "Begin date"
+msgstr ""
+
+#: ../templates/default/list_lent_object.html.twig:13
+msgid "End date"
+msgstr ""
+
+#: ../templates/default/list_lent_object.html.twig:54
+msgid "No lend found"
+msgstr ""
+
+#: ../templates/default/status_list.html.twig:11 ../templates/default/status_list.html.twig:93
+msgid "Stock"
+msgstr ""
+
+#: ../templates/default/status_list.html.twig:41
+#, php-format
+msgid "%1$s status"
+msgid_plural "%1$s statuses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../templates/default/status_list.html.twig:56
+msgid "Add a status"
+msgstr ""
+
+#: ../templates/default/status_list.html.twig:98
+#: ../templates/default/status_list.html.twig:99
+msgid "Not in stock"
+msgstr ""
+
+#: ../templates/default/status_list.html.twig:110
+#, php-format
+msgid "Edit %status"
+msgstr ""
+
+#: ../templates/default/status_list.html.twig:115
+#, php-format
+msgid "Remove %status from database"
+msgstr ""
+
+#: ../templates/default/status_list.html.twig:136
+msgid "No status has been found"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:67
+#: ../templates/default/objects_list.html.twig:232
+msgid "By"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:347
+msgid "No object selected"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:347
+msgid ""
+"Please make sure to select at least one object from the list to perform this "
+"action."
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:357
+msgid "Print objects list"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:120
+msgid "Add an object"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:185
+#: ../templates/default/take_object.html.twig:75
+msgid "Object photo"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:210
+#: ../templates/default/take_object.html.twig:69
+msgid "(at once)"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:246
+msgid "Object is active"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:246
+msgid "Object is inactive"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:277
+msgid "Object card in PDF"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:285
+#, php-format
+msgid "Remove %object from database"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:303
+msgid "Take away"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:318
+msgid "Give back"
+msgstr ""
+
+#: ../templates/default/objects_list.html.twig:340
+msgid "No object has been found"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:15
+msgid "Object"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:85
+msgid "Borrow information"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:89
+msgid "Member:"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:104
+msgid "Expected return:"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:124
+msgid "Return information"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:132
+msgid "Time:"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:133
+#, php-format
+msgid "From %begindate to %enddate"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:136
+msgid "Comments:"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:142
+msgid "remaining characters"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:152
+msgid "I have read and I agree with terms and conditions"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:156
+msgid "Show terms and conditions"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:160
+msgid ""
+"The items offered for rent are in good condition and verification rental "
+"contradictory to their status is at the time of withdrawal. No claims will "
+"be accepted after the release of the object. Writing by the store a list of "
+"reservation does not exempt the customer checking his retrait. The payment "
+"of rent entitles the purchaser to make normal use of the loaned object. If "
+"the object is rendered in a degraded state, the seller reserves the right to "
+"collect all or part of the security deposit. In case of deterioration of the "
+"rented beyond the standard object, a financial contribution will be required "
+"for additional cleaning caused. In case of damage, loss or theft of the "
+"rented property, the deposit will not be refunded automatically to 'the "
+"company as damages pursuant to Article 1152 of the Civil Code and without "
+"that it need for any other judicial or extra-judicial formality. In some "
+"other cases not listed above and at the discretion of the seller, the "
+"deposit check may also be collected in whole or party."
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:168
+msgid "Borrow object"
+msgstr ""
+
+#: ../templates/default/take_object.html.twig:168
+msgid "Return object"
+msgstr ""
