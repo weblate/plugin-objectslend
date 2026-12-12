@@ -113,7 +113,7 @@ class Objects extends GaletteTestCase
         //ids are not reset between tests, a hardcoded one may exist
         $missing_id = $object->getId() + 1;
 
-        $filters = new \GaletteObjectsLend\Filters\ObjectsList();
+        $filters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
         $objects = new \GaletteObjectsLend\Repository\Objects(
             zdb: $this->zdb,
             preferences: $this->preferences,
@@ -257,7 +257,7 @@ class Objects extends GaletteTestCase
             $object->store();
         }
 
-        $filters = new \GaletteObjectsLend\Filters\ObjectsList();
+        $filters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
         $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_CATEGORY;
         $objects = new \GaletteObjectsLend\Repository\Objects(
             zdb: $this->zdb,

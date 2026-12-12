@@ -83,7 +83,7 @@ class Objects extends AbstractRepository
             preferences: $preferences,
             login: $login,
             entity: 'LendObject',
-            filters: $filters ?? new ObjectsList()
+            filters: $filters ?? new ObjectsList($preferences)
         );
     }
 

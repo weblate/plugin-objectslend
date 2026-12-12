@@ -64,7 +64,7 @@ class Categories extends AbstractRepository
             preferences: $preferences,
             login: $login,
             entity: 'LendCategory',
-            filters: $filters ?? new CategoriesList()
+            filters: $filters ?? new CategoriesList($preferences)
         );
     }
 

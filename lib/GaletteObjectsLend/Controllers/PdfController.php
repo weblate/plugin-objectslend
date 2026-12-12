@@ -65,7 +65,7 @@ class PdfController extends GPdfController
         $lendsprefs = new LendPreferences($this->preferences);
 
         $filters = clone ($this->session->{$this->getFilterName(ObjectsController::getDefaultFilterName())}
-            ?? new ObjectsList());
+            ?? new ObjectsList($this->preferences));
 
         if ($filters->orderby !== Objects::ORDERBY_CATEGORY) {
             $filters->orderby = Objects::ORDERBY_CATEGORY;

@@ -67,7 +67,7 @@ class ObjectsController extends AbstractPluginController
      */
     private function getFilters(): ObjectsList
     {
-        return $this->session->{$this->getFiltersKey()} ?? new ObjectsList();
+        return $this->session->{$this->getFiltersKey()} ?? new ObjectsList($this->preferences);
     }
 
     // CRUD - Create
@@ -142,7 +142,7 @@ class ObjectsController extends AbstractPluginController
         $filters->setViewCommonsFilters($lendsprefs, $this->view);
         $filters->setViewPagination($this->routeparser, $this->view, restricted: false);
 
-        $cat_filters = new CategoriesList();
+        $cat_filters = new CategoriesList($this->preferences);
         $cat_filters->active_filter = Categories::ACTIVE_CATEGORIES; //retrieve only active categories
         $cat_filters->not_empty = true; //retrieve only categories with objects
         //search for categories corresponding to filtered objects, whatever the chosen category
@@ -320,7 +320,7 @@ class ObjectsController extends AbstractPluginController
             $title = _T("New object", "objectslend");
         }
 
-        $sfilter = new StatusList();
+        $sfilter = new StatusList($this->preferences);
         $sfilter->active_filter = \GaletteObjectsLend\Repository\Status::ACTIVE;
         $statuses = new Status(
             zdb: $this->zdb,

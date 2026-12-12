@@ -58,7 +58,7 @@ class CategoriesController extends AbstractListController
      */
     protected function createFilters(): CategoriesList
     {
-        return new CategoriesList();
+        return new CategoriesList($this->preferences);
     }
 
     /**

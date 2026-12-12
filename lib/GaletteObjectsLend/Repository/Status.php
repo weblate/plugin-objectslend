@@ -63,7 +63,7 @@ class Status extends AbstractRepository
             preferences: $preferences,
             login: $login,
             entity: 'LendStatus',
-            filters: $filters ?? new StatusList()
+            filters: $filters ?? new StatusList($preferences)
         );
     }
 

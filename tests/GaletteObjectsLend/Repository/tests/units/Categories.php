@@ -67,7 +67,7 @@ class Categories extends GaletteTestCase
         $category->setActive(active: false);
         $category->store();
 
-        $filters = new \GaletteObjectsLend\Filters\CategoriesList();
+        $filters = new \GaletteObjectsLend\Filters\CategoriesList($this->preferences);
         $categories = new \GaletteObjectsLend\Repository\Categories(
             zdb: $this->zdb,
             preferences: $this->preferences,

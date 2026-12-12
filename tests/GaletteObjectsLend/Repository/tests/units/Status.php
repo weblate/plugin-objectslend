@@ -89,7 +89,7 @@ class Status extends GaletteTestCase
         $status->setActive(active: false);
         $status->store();
 
-        $filters = new \GaletteObjectsLend\Filters\StatusList();
+        $filters = new \GaletteObjectsLend\Filters\StatusList($this->preferences);
         $status = new \GaletteObjectsLend\Repository\Status(
             zdb: $this->zdb,
             preferences: $this->preferences,

@@ -40,7 +40,7 @@ class CategoriesList extends GaletteTestCase
      */
     public function testCreate(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\CategoriesList();
+        $filters = new \GaletteObjectsLend\Filters\CategoriesList($this->preferences);
 
         $this->testDefaults($filters);
 
@@ -88,7 +88,7 @@ class CategoriesList extends GaletteTestCase
         );
         $this->assertSame(\GaletteObjectsLend\Repository\Categories::INACTIVE_CATEGORIES, $filters->active_filter);
 
-        $ofilters = new \GaletteObjectsLend\Filters\ObjectsList();
+        $ofilters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
         $this->assertInstanceOf($filters::class, $filters->setObjectsFilter($ofilters));
         $this->assertSame($ofilters, $filters->objects_filters);
 
@@ -102,7 +102,7 @@ class CategoriesList extends GaletteTestCase
      */
     public function testSetNotExisting(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\CategoriesList();
+        $filters = new \GaletteObjectsLend\Filters\CategoriesList($this->preferences);
         $this->testDefaults($filters);
 
         $this->expectException(\RuntimeException::class);
@@ -114,7 +114,7 @@ class CategoriesList extends GaletteTestCase
      */
     public function testGetNotExisting(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\CategoriesList();
+        $filters = new \GaletteObjectsLend\Filters\CategoriesList($this->preferences);
         $this->testDefaults($filters);
 
         $this->expectException(\RuntimeException::class);

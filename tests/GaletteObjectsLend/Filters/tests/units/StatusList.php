@@ -39,7 +39,7 @@ class StatusList extends GaletteTestCase
      */
     public function testCreate(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\StatusList();
+        $filters = new \GaletteObjectsLend\Filters\StatusList($this->preferences);
 
         $this->testDefaults($filters);
 
@@ -108,7 +108,7 @@ class StatusList extends GaletteTestCase
      */
     public function testSetNotExisting(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\StatusList();
+        $filters = new \GaletteObjectsLend\Filters\StatusList($this->preferences);
         $this->testDefaults($filters);
 
         $this->expectException(\RuntimeException::class);
@@ -120,7 +120,7 @@ class StatusList extends GaletteTestCase
      */
     public function testGetNotExisting(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\StatusList();
+        $filters = new \GaletteObjectsLend\Filters\StatusList($this->preferences);
         $this->testDefaults($filters);
 
         $this->expectException(\RuntimeException::class);

@@ -54,7 +54,7 @@ class StatusController extends AbstractListController
      */
     protected function createFilters(): StatusList
     {
-        return new StatusList();
+        return new StatusList($this->preferences);
     }
 
     /**

@@ -41,7 +41,7 @@ class ObjectsList extends GaletteTestCase
      */
     public function testCreate(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\ObjectsList();
+        $filters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
 
         $this->testDefaults($filters);
 
@@ -98,7 +98,7 @@ class ObjectsList extends GaletteTestCase
      */
     public function testSetNotExisting(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\ObjectsList();
+        $filters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
         $this->testDefaults($filters);
 
         $this->expectException(\RuntimeException::class);
@@ -110,7 +110,7 @@ class ObjectsList extends GaletteTestCase
      */
     public function testGetNotExisting(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\ObjectsList();
+        $filters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
         $this->testDefaults($filters);
 
         $this->expectException(\RuntimeException::class);
@@ -122,7 +122,7 @@ class ObjectsList extends GaletteTestCase
      */
     public function testHighlight(): void
     {
-        $filters = new \GaletteObjectsLend\Filters\ObjectsList();
+        $filters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
         $name = htmlspecialchars('<script>alert("name")</script> (test)', ENT_QUOTES);
         $this->assertSame('&lt;script&gt;alert(&quot;name&quot;)&lt;/script&gt; (test)', $name);
 
