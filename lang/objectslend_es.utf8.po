@@ -7,13 +7,14 @@
 # Cow <javier.fserrador@gmail.com>, 2022.
 # gallegonovato <fran-carro@hotmail.es>, 2022, 2023, 2024.
 # Kamborio <Kamborio15@users.noreply.hosted.weblate.org>, 2024.
+# bracodev <brayan262@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-09-30 12:08+0200\n"
-"PO-Revision-Date: 2024-10-17 17:16+0000\n"
-"Last-Translator: Kamborio <Kamborio15@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-13 10:56+0000\n"
+"Last-Translator: bracodev <brayan262@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/"
 "objectslend-plugin/es/>\n"
 "Language: es\n"
@@ -21,7 +22,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.8-rc\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. TRANS: this is a filename
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:52
@@ -141,7 +142,7 @@ msgstr "Desde"
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:145
 #: ../templates/default/objects_edit.html.twig:177
 msgid "Member"
-msgstr "Miembro"
+msgstr "Socio"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:160
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:146
@@ -449,7 +450,7 @@ msgstr "Categorías de objeto"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:87
 msgid "Preferences"
-msgstr "Ajustes"
+msgstr "Preferencias"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:173
 msgid "Name/description"
