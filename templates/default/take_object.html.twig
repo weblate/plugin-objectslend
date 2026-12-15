@@ -7,164 +7,196 @@
 {% extends 'page.html.twig' %}
 {% import "@PluginGaletteObjectslend/macros.twig" as lend %}
 
+{% set number_format = {fraction_digit: 2} %}
+
 {% block content %}
-<form action="{% if takeorgive == 'take' %}{{ url_for("objectslend_object_dotake", {"id": object.getId()}) }}{% else %}{{ url_for("objectslend_object_doreturn", {"id": object.getId()}) }}{% endif %}" method="post" id="form_take_object" class="ui form info" data-mode="{{ takeorgive }}">
-    <div class="ui styled fluid accordion field">
-        <div class="active title" role="heading" aria-level="2">
-            <i class="icon dropdown" aria-hidden="true"></i>
-            {{ _T("Object", "objectslend") }}
-        </div>
-        <div class="active content field">
-            <div class="ui stackable grid">
-                <div class="twelve wide column">
-                    <table class="ui very basic definition compact collapsing stackable table">
-                        <tr>
-                            <th scope="row">{{ _T("Name:", "objectslend") }}</th>
-                            <td>{{ object.getName() }}</td>
-                        </tr>
-            {% if object.getDescription() != '' %}
-                        <tr>
-                            <th scope="row">{{ _T("Description:", "objectslend") }}</th>
-                            <td>{{ object.getDescriptionHtml()|raw }}</td>
-                        </tr>
-            {% endif %}
-            {% if object.getSerialNumber() != '' %}
-                        <tr>
-                            <th scope="row">{{ _T("Serial number:", "objectslend") }}</th>
-                            <td>{{ object.getSerialNumber() }}</td>
-                        </tr>
-            {% endif %}
-            {% if object.getPrice() > 0 and can('objectslend:edit') %}
-                        <tr>
-                            <th scope="row">{{ _T("Price:", "objectslend") }}</th>
-                            <td>{{ object.getPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}</td>
-                        </tr>
-            {% endif %}
-            {% if object.getDimension() != '' %}
+<form
+    action="{% if takeorgive == 'take' %}{{ url_for("objectslend_object_dotake", {"id": object.getId()}) }}{% else %}{{ url_for("objectslend_object_doreturn", {"id": object.getId()}) }}{% endif %}"
+    method="post"
+    id="form_take_object"
+    class="ui form"
+    data-mode="{{ takeorgive }}"
+{% if takeorgive == 'take' %}
+    data-rent-price="{{ object.getRentPrice() }}"
+    data-per-day="{{ object.isPricePerDay() ? 1 : 0 }}"
+    data-status-days="{{ status_days|json_encode }}"
+    data-locale="{{ i18n.getWebID() }}"
+{% endif %}
+>
+    <div class="ui stackable grid">
+        {# the object, as members know it #}
+        <div class="sixteen wide tablet nine wide computer column">
+            <div class="ui segment">
+                <div class="ui unstackable items">
+                    <div class="item">
+                        <div class="ui small image">
+                            {{ lend.thumbnail("object", object.getId(), object.getPicture(), _T("Object photo", "objectslend")) }}
+                        </div>
+                        <div class="content">
+                            <h2 class="header">{{ object.getName() }}</h2>
+                            {% if object.getCategoryName() is not null %}
+                                <div class="meta">{{ object.getCategoryName() }}</div>
+                            {% endif %}
+                            <div class="extra">
+                                {% if takeorgive == 'take' %}
+                                    <span class="ui green label">{{ _T("Available", "objectslend") }}</span>
+                                {% else %}
+                                    <span class="ui orange label">{{ _T("Borrowed since %date", "objectslend")|replace({'%date': last_rent.getDateBegin()}) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if object.getDescription() != '' %}
+                    <div>{{ object.getDescriptionHtml()|raw }}</div>
+                {% endif %}
+
+                <table class="ui very basic compact unstackable table">
+                    <tbody>
+                    {% if object.getDimension() != '' %}
                         <tr>
                             <th scope="row">{{ _T("Dimensions:", "objectslend") }}</th>
                             <td>{{ object.getDimension() }}</td>
                         </tr>
-            {% endif %}
-            {% if object.getWeight() > 0 %}
+                    {% endif %}
+                    {% if object.getWeight() > 0 %}
                         <tr>
                             <th scope="row">{{ _T("Weight:", "objectslend") }}</th>
                             <td>{{ object.getWeight()|format_number({fraction_digit: 3}, 'decimal', 'default', i18n.getWebID()) }} {{ _T("Kg", "objectslend") }}</td>
                         </tr>
-            {% endif %}
+                    {% endif %}
+                    {% if object.getSerialNumber() != '' %}
                         <tr>
-            {% if takeorgive == 'take' and can('objectslend:lend') %}
-                            <th scope="row"><label for="rent_price">{{ _T("Borrow price:", "objectslend") }}</label></th>
-                            <td>
-                                <div class="ui input">
-                                    <input type="text" name="rent_price" id="rent_price" value="{{ object.getRentPrice()|number_format(2, '.', '') }}" size="10">
-                                </div>
-            {% else %}
+                            <th scope="row">{{ _T("Serial number:", "objectslend") }}</th>
+                            <td>{{ object.getSerialNumber() }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if object.getPrice() > 0 and can('objectslend:edit') %}
+                        <tr>
+                            <th scope="row">{{ _T("Price:", "objectslend") }}</th>
+                            <td>{{ object.getPrice()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if object.getRentPrice() > 0 %}
+                        <tr>
                             <th scope="row">{{ _T("Borrow price:", "objectslend") }}</th>
                             <td>
-                                <input type="hidden" name="rent_price" id="rent_price" value="{{ object.getRentPrice()|number_format(2, '.', '') }}">
-                                {{ object.getRentPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}
-            {% endif %}
+                                {{ object.getRentPrice()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}
                                 {% if object.isPricePerDay() %}{{ _T("(per day)", "objectslend") }}{% else %}{{ _T("(at once)", "objectslend") }}{% endif %}
                             </td>
                         </tr>
-                    </table>
-                </div>
-                <div class="four wide right aligned column">
-                    {{ lend.thumbnail("object", object.getId(), object.getPicture(), _T("Object photo", "objectslend")) }}
-                </div>
+                    {% endif %}
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
 
+        {# what to do with it #}
+        <div class="sixteen wide tablet seven wide computer column">
+            <div class="ui segment">
     {% if takeorgive == 'take' %}
-        <div class="ui styled fluid accordion field">
-            <div class="active title" role="heading" aria-level="2">
-                <i class="icon dropdown" aria-hidden="true"></i>
-                {{ _T("Borrow information", "objectslend") }}
-            </div>
-            <div class="active content">
+                <h2 class="ui small header">{% if can('objectslend:lend') %}{{ _T("Lend", "objectslend") }}{% else %}{{ _T("Borrow", "objectslend") }}{% endif %}</h2>
+
                 {% if can('objectslend:lend') %}
                     {% include 'components/forms/member_dropdown.html.twig' with {
                         'id': 'id_adh',
                         'label': _T("Member:", "objectslend"),
-                        'value': login.isSuperAdmin() ? null : login.id,
-                        'component_class': 'inline field'
+                        'value': login.isSuperAdmin() ? null : login.id
                     } %}
                 {% endif %}
 
-                <div class="inline field">
-                    {{ lend.statusSelect('status', _T("Status:", "objectslend"), statuses, -1, 'days') }}
-                </div>
-
-                <div class="inline field">
-                    {% include "components/forms/date.html.twig" with {
-                        id: 'expected_return',
-                        value: date_forecast,
-                        label: _T("Expected return:", "objectslend")
-                    } %}
-                </div>
-
-                {% if lendsprefs.auto_generate_contribution %}
-                <div class="inline field">
-                    {% include "components/forms/payment_types.html.twig" with {
-                        show_inline: true,
-                        current: contribution.payment_type,
-                        varname: "payment_type"
-                    } %}
-                </div>
+                {# members only choose when there is something to choose from #}
+                {% if can('objectslend:lend') or statuses|length > 1 %}
+                    {{ lend.statusSelect(
+                        'status',
+                        can('objectslend:lend') ? _T("Status:", "objectslend") : _T("Borrow type:", "objectslend"),
+                        statuses,
+                        -1,
+                        'days',
+                        default_status
+                    ) }}
+                {% else %}
+                    <input type="hidden" name="status" id="status" value="{{ default_status }}"/>
                 {% endif %}
-            </div>
-        </div>
+
+                {% include "components/forms/date.html.twig" with {
+                    id: 'expected_return',
+                    value: date_forecast,
+                    label: _T("Expected return:", "objectslend")
+                } %}
+
+                {% if object.getRentPrice() > 0 %}
+                    {% if can('objectslend:lend') %}
+                        {% include "components/forms/text.html.twig" with {
+                            id: 'amount',
+                            value: amount|number_format(2, '.', ''),
+                            label: _T("Amount:", "objectslend"),
+                            description: _T("Computed from the borrow price, it can be changed.", "objectslend")
+                        } %}
+                    {% else %}
+                        <p>
+                            {% if object.isPricePerDay() %}
+                                <span id="rent_days_text" data-template="{{ _T("Borrow, %days days", "objectslend") }}">{{ _T("Borrow, %days days", "objectslend")|replace({'%days': rent_days}) }}</span>
+                            {% else %}
+                                <span>{{ _T("Borrow", "objectslend") }}</span>
+                            {% endif %}
+                            <strong id="amount_text">{{ amount|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}</strong>
+                        </p>
+                    {% endif %}
+
+                    {% if lendsprefs.auto_generate_contribution %}
+                        {% include "components/forms/payment_types.html.twig" with {
+                            current: contribution.payment_type,
+                            varname: "payment_type"
+                        } %}
+                    {% endif %}
+                {% endif %}
+
+                {% if terms != '' %}
+                    <div class="ui fluid accordion field">
+                        <div class="title">
+                            <i class="dropdown icon" aria-hidden="true"></i>
+                            {{ _T("Terms and conditions", "objectslend") }}
+                        </div>
+                        <div class="content">
+                            <div class="ui basic fitted segment">{{ terms|raw }}</div>
+                        </div>
+                    </div>
+                    <div class="required field">
+                        <div class="ui checkbox">
+                            <input type="checkbox" name="agreement" id="agreement" value="1" required="required"/>
+                            <label for="agreement">{% if can('objectslend:lend') %}{{ _T("The member has accepted the terms and conditions", "objectslend") }}{% else %}{{ _T("I have read and I agree with terms and conditions", "objectslend") }}{% endif %}</label>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <button type="submit" name="valid" class="action ui fluid labeled icon primary button">
+                    <i class="shopping basket icon" aria-hidden="true"></i>
+                    {% if can('objectslend:lend') %}{{ _T("Lend object", "objectslend") }}{% else %}{{ _T("Borrow object", "objectslend") }}{% endif %}
+                </button>
     {% else %}
-        <div class="ui styled fluid accordion field">
-            <div class="active title" role="heading" aria-level="2">
-                <i class="icon dropdown" aria-hidden="true"></i>
-                {{ _T("Return information", "objectslend") }}
-            </div>
-            <div class="active content">
-                <div class="inline field">
-                    {{ lend.statusSelect('status', _T("Status:", "objectslend"), statuses, -1) }}
-                </div>
-
+                <h2 class="ui small header">{{ _T("Give back", "objectslend") }}</h2>
                 <p>
-                    <strong>{{ _T("Time:", "objectslend") }}</strong>
                     {{ _T("From %begindate to %enddate", "objectslend")|replace({"%begindate": last_rent.getDateBegin(), "%enddate": "now"|date(_T("Y-m-d"))}) }}
                 </p>
-                <div>
-                    {% include "components/forms/textarea.html.twig" with {
-                        id: 'comments',
-                        value: '',
-                        label: _T("Comments:", "objectslend")
-                    } %}
-                </div>
+
+                {{ lend.statusSelect('status', _T("Where is it put back?", "objectslend"), statuses, -1) }}
+
+                {% include "components/forms/textarea.html.twig" with {
+                    id: 'comments',
+                    value: '',
+                    label: _T("Comments:", "objectslend")
+                } %}
+
+                <button type="submit" name="valid" class="action ui fluid labeled icon primary button">
+                    <i class="share icon" aria-hidden="true"></i>
+                    {{ _T("Return object", "objectslend") }}
+                </button>
+    {% endif %}
+                <input type="hidden" name="mode" value="{% if ajax %}ajax{% endif %}"/>
             </div>
         </div>
-    {% endif %}
-
-    {% if takeorgive == 'take' and terms != '' %}
-    <div class="ui styled fluid accordion field">
-        <div class="active title" role="heading" aria-level="2">
-            <i class="icon dropdown" aria-hidden="true"></i>
-            {{ _T("Terms and conditions", "objectslend") }}
-        </div>
-        <div class="active content">
-            <div class="ui basic segment">{{ terms|raw }}</div>
-            <div class="required field">
-                <div class="ui checkbox">
-                    <input type="checkbox" name="agreement" id="agreement" value="1" required="required"/>
-                    <label for="agreement">{{ _T("I have read and I agree with terms and conditions", "objectslend") }}</label>
-                </div>
-            </div>
-        </div>
-    </div>
-    {% endif %}
-
-    <div class="ui basic center aligned fitted segment">
-        <button type="submit" name="valid" class="action ui labeled icon primary button">
-            <i class="save icon" aria-hidden="true"></i> {% if takeorgive == 'take' %}{{ _T("Borrow object", "objectslend") }}{% else %}{{ _T("Return object", "objectslend") }}{% endif %}
-        </button>
-        <input type="hidden" name="mode" value="{% if ajax %}ajax{% endif %}"/>
     </div>
 </form>
 {% endblock %}

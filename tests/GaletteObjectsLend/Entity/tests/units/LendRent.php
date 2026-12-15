@@ -214,4 +214,24 @@ class LendRent extends GaletteTestCase
         $status->setActive(active: false);
         $status->store();
     }
+
+    /**
+     * Rent days run from begin to expected return, both included
+     */
+    public function testGetDays(): void
+    {
+        $rent = new \GaletteObjectsLend\Entity\LendRent($this->zdb);
+        $this->assertSame(1, $rent->getDays());
+
+        $days = function (string $forecast): int {
+            $rent = new \GaletteObjectsLend\Entity\LendRent($this->zdb);
+            $rent->setDateBegin('2026-12-16 10:00:00');
+            $rent->setDateForecast($forecast);
+            return $rent->getDays();
+        };
+        $this->assertSame(3, $days('2026-12-18'));
+        $this->assertSame(1, $days('2026-12-16'));
+        //a return before the begin date still counts one day
+        $this->assertSame(1, $days('2026-12-10'));
+    }
 }

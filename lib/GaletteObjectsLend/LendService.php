@@ -139,10 +139,11 @@ class LendService
      * nothing is stored.
      *
      * @param LendObject $object        Object, loaded with getObject()
-     * @param int        $status_id     Take away status
+     * @param ?int       $status_id     Take away status, the default one if not set
      * @param ?string    $date_forecast Expected return date
      * @param ?int       $member_id     Borrower; only staff may lend to someone else
-     * @param ?float     $rent_price    Rent price; only staff may change it
+     * @param ?float     $amount        Amount to pay; only staff may change the one
+     *                                  computed from the rent price and days
      * @param ?int       $payment_type  Payment type of the contribution
      *
      * @return ?Contribution Generated contribution, if any
@@ -151,10 +152,10 @@ class LendService
      */
     public function take(
         LendObject $object,
-        int $status_id,
+        ?int $status_id = null,
         ?string $date_forecast = null,
         ?int $member_id = null,
-        ?float $rent_price = null,
+        ?float $amount = null,
         ?int $payment_type = null
     ): ?Contribution {
         if (!$this->canTake()) {
@@ -165,6 +166,7 @@ class LendService
             );
         }
 
+        $status_id ??= $this->getDefaultTakeStatus()?->getId() ?? 0;
         if (
             !$this->isAvailable($object)
             || !$this->isAllowedStatus($status_id, $this->getStatuses()->getActiveTakeAwayStatuses())
@@ -180,11 +182,11 @@ class LendService
             $member_id = $this->login->id;
         }
 
-        if ($rent_price === null || !$this->isManager()) {
-            $rent_price = $object->getRentPrice();
+        if (!$this->isManager()) {
+            $amount = null;
         }
 
-        return $this->inTransaction(function () use ($object, $status_id, $member_id, $date_forecast, $rent_price, $payment_type) {
+        return $this->inTransaction(function () use ($object, $status_id, $member_id, $date_forecast, $amount, $payment_type) {
             $rent = $this->openRent(
                 object: $object,
                 status_id: $status_id,
@@ -193,16 +195,40 @@ class LendService
                 date_forecast: $date_forecast
             );
 
-            if ($this->lendsprefs->isEnabled(LendPreferences::AUTO_GENERATE_CONTRIBUTION) && $rent_price > 0) {
+            $amount ??= $this->getAmount($object, $rent->getDays());
+            if ($this->lendsprefs->isEnabled(LendPreferences::AUTO_GENERATE_CONTRIBUTION) && $amount > 0) {
                 return $this->storeContribution(
                     object: $object,
                     rent: $rent,
-                    amount: $rent_price,
+                    amount: $amount,
                     payment_type: $payment_type
                 );
             }
             return null;
         });
+    }
+
+    /**
+     * Get amount to pay to borrow an object
+     *
+     * @param LendObject $object Object
+     * @param int        $days   Number of rent days
+     */
+    public function getAmount(LendObject $object, int $days): float
+    {
+        return $object->isPricePerDay()
+            ? round($object->getRentPrice() * max(1, $days), 2)
+            : $object->getRentPrice();
+    }
+
+    /**
+     * Get status set when none is chosen: the first active take away one
+     */
+    public function getDefaultTakeStatus(): ?LendStatus
+    {
+        $statuses = $this->getStatuses()->getActiveTakeAwayStatuses();
+        usort($statuses, fn(LendStatus $a, LendStatus $b) => $a->getId() <=> $b->getId());
+        return $statuses[0] ?? null;
     }
 
     /**

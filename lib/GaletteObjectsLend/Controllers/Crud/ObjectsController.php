@@ -763,9 +763,20 @@ class ObjectsController extends AbstractPluginController
                     );
             }
 
+            //a status rent days include the first one
+            $default_status = $service->getDefaultTakeStatus();
+            $days = max(2, (int)$default_status?->getRentDayNumber());
             $date_forecast = new \DateTime();
-            $date_forecast->add(new \DateInterval('P1D'));
+            $date_forecast->add(new \DateInterval('P' . ($days - 1) . 'D'));
             $params['date_forecast'] = $date_forecast->format(__('Y-m-d'));
+            $params['default_status'] = $default_status?->getId();
+            $params['rent_days'] = $days;
+            $params['amount'] = $service->getAmount($object, $days);
+            $status_days = [];
+            foreach ($params['statuses'] as $status) {
+                $status_days[$status->getId()] = (int)$status->getRentDayNumber();
+            }
+            $params['status_days'] = $status_days;
         } else {
             if (!$service->canGiveBack($object)) {
                 Analog::log(
@@ -837,13 +848,14 @@ class ObjectsController extends AbstractPluginController
         try {
             $contribution = $service->take(
                 object: $object,
-                status_id: (int)($post['status'] ?? 0),
+                //members do not choose among a single status
+                status_id: (int)($post['status'] ?? 0) > 0 ? (int)$post['status'] : null,
                 date_forecast: $post['expected_return'] ?? null,
                 member_id: empty($post[Adherent::PK]) ? null : (int)$post[Adherent::PK],
-                rent_price: empty($post['rent_price'])
+                amount: ($post['amount'] ?? '') === ''
                     ? null
                     //FIXME: better currency format handler
-                    : (float)str_replace([' ', ','], ['', '.'], $post['rent_price']),
+                    : (float)str_replace([' ', ','], ['', '.'], $post['amount']),
                 payment_type: empty($post['payment_type']) ? null : (int)$post['payment_type']
             );
         } catch (LendException $e) {

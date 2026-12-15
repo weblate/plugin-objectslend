@@ -137,6 +137,29 @@ class LendService extends GaletteTestCase
     }
 
     /**
+     * Amount is the rent price, once or per rent day
+     */
+    public function testGetAmount(): void
+    {
+        $service = $this->getService();
+        $object = new LendObject($this->zdb);
+        $object->setRentPrice(2.5);
+        $this->assertSame(2.5, $service->getAmount($object, 3));
+
+        $object->setPricePerDay(price_per_day: true);
+        $this->assertSame(7.5, $service->getAmount($object, 3));
+        $this->assertSame(2.5, $service->getAmount($object, 0));
+    }
+
+    /**
+     * Default take away status is the first active one
+     */
+    public function testGetDefaultTakeStatus(): void
+    {
+        $this->assertSame($this->lent_status, $this->getService()->getDefaultTakeStatus()?->getId());
+    }
+
+    /**
      * Test take stores rent, current rent and contribution
      */
     public function testTake(): void

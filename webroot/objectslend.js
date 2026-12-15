@@ -44,6 +44,63 @@ var _lendTakeForm = function() {
     };
     $form.on('change', _validate);
     _validate();
+
+    if ($form.data('mode') !== 'take') {
+        return;
+    }
+
+    /* Amount follows the rent days, from today to the expected return, both included.
+     * A status with rent days sets the expected return; staff may still change the
+     * amount, which is no longer computed once they did. */
+    var $return = $('#expected_return');
+    var $calendar = $return.closest('.ui.calendar');
+    var $amount = $('#amount');
+    var _amountChanged = false;
+    var _rentPrice = parseFloat($form.data('rent-price')) || 0;
+    var _perDay = $form.data('per-day') === 1;
+    var _statusDays = $form.data('status-days') || {};
+    var _formatter = new Intl.NumberFormat(String($form.data('locale')).replace('_', '-'), {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    var _today = function() {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return today;
+    };
+
+    var _updateAmount = function() {
+        var end = $calendar.calendar('get date');
+        var days = 1;
+        if (end instanceof Date) {
+            end = new Date(end.getTime());
+            end.setHours(0, 0, 0, 0);
+            days = Math.max(1, Math.round((end - _today()) / 86400000) + 1);
+        }
+        var amount = _perDay ? Math.round(_rentPrice * days * 100) / 100 : _rentPrice;
+        var $days = $('#rent_days_text');
+        $days.text(String($days.data('template')).replace('%days', days));
+        $('#amount_text').text(_formatter.format(amount));
+        if ($amount.length && !_amountChanged) {
+            $amount.val(amount.toFixed(2));
+        }
+    };
+
+    $amount.on('input', function() {
+        _amountChanged = true;
+    });
+    $return.on('change input', _updateAmount);
+    $calendar.on('click', _updateAmount);
+    $('#status').on('change', function() {
+        var days = _statusDays[$(this).val()];
+        if (days) {
+            var end = _today();
+            end.setDate(end.getDate() + days - 1);
+            $calendar.calendar('set date', end);
+            _updateAmount();
+        }
+    });
 };
 
 /* Preferences: contribution fields only matter when a contribution is generated */

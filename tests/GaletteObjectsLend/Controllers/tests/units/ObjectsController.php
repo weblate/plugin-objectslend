@@ -46,6 +46,9 @@ class ObjectsController extends GaletteRoutingTestCase
             $this->orig_prefs[$name] = $this->preferences->getPluginValue($name);
         }
 
+        //installation scripts add example statuses
+        $this->zdb->execute($this->zdb->delete(LEND_PREFIX . LendStatus::TABLE));
+
         $status = new LendStatus($this->zdb);
         $status->setText('In stock');
         $status->setInStock(in_stock: true);
@@ -780,7 +783,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle(
             $this->takeRequest([
                 \Galette\Entity\Adherent::PK => (string)$member_one->id,
-                'rent_price' => '12,50',
+                'amount' => '12,50',
                 'payment_type' => (string)\Galette\Entity\PaymentType::CASH
             ])
         );
@@ -812,8 +815,8 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->logMember($mdata);
         $test_response = $this->app->handle(
             $this->takeRequest([
-                //members cannot change price
-                'rent_price' => '0,01',
+                //members cannot change the amount
+                'amount' => '0,01',
                 'payment_type' => (string)\Galette\Entity\PaymentType::CASH
             ])
         );
@@ -830,6 +833,60 @@ class ObjectsController extends GaletteRoutingTestCase
         $rents = $this->getRents();
         $this->assertCount(1, $rents);
         $this->assertSame($member_one->id, $rents[0]->getAdherentId());
+    }
+
+    /**
+     * A price per day is paid for each rent day, the expected return one included
+     */
+    public function testMemberTakePaysPerDay(): void
+    {
+        $this->setPrefs(member_rent: true, auto_contrib: true);
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setRentPrice(2.5)->setPricePerDay(price_per_day: true);
+        $object->store();
+        $this->getMemberOne();
+
+        $this->logMember($this->dataAdherentOne());
+        $return = (new DateTime())->add(new \DateInterval('P2D'));
+        $test_response = $this->app->handle(
+            $this->takeRequest([
+                'expected_return' => $return->format('Y-m-d'),
+                'payment_type' => (string)\Galette\Entity\PaymentType::CASH
+            ])
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => [
+            'Contribution has been successfully stored',
+            'You have just borrowed Test object :)'
+        ]]);
+
+        $contribs = $this->getContributions();
+        $this->assertCount(1, $contribs);
+        $this->assertEquals(7.5, $contribs[0]['montant_cotis']);
+    }
+
+    /**
+     * Members borrow with the default status when they are not offered a choice
+     */
+    public function testMemberTakeWithDefaultStatus(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+
+        //a single take away status: no choice is offered
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString(
+            '<input type="hidden" name="status" id="status" value="' . $this->lent_status . '"/>',
+            $body
+        );
+
+        $test_response = $this->app->handle($this->takeRequest(['status' => '']));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['You have just borrowed Test object :)']]);
+        $rents = $this->getRents();
+        $this->assertCount(1, $rents);
+        $this->assertSame($this->lent_status, $rents[0]->getStatusId());
     }
 
     /**
@@ -872,7 +929,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle(
             $this->takeRequest([
                 \Galette\Entity\Adherent::PK => (string)$member_one->id,
-                'rent_price' => '',
+                'amount' => '',
                 'payment_type' => (string)\Galette\Entity\PaymentType::CASH
             ])
         );

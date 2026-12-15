@@ -44,8 +44,8 @@
     </div>
 {% endmacro %}
 
-{# Status menu; detail adds the rent days ("days") or the stock state ("stock") to each status #}
-{% macro statusSelect(id, label, statuses, empty_value, detail) %}
+{# Status menu; detail adds the rent days ("days") or the stock state ("stock") to each status; current is preselected #}
+{% macro statusSelect(id, label, statuses, empty_value, detail, current) %}
     {% set values = {(empty_value): _T("--- Select a status ---", "objectslend")} %}
     {% for sta in statuses %}
         {% set text = sta.getText() %}
@@ -59,7 +59,7 @@
 
     {% include "components/forms/select.html.twig" with {
         id: id,
-        value: '',
+        value: current ?? '',
         values: values,
         label: label
     } %}

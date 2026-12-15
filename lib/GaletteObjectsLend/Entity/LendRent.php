@@ -13,6 +13,7 @@ namespace GaletteObjectsLend\Entity;
 use Analog\Analog;
 use ArrayObject;
 use Galette\Core\Db;
+use Safe\DateTimeImmutable;
 
 /**
  * Rents
@@ -277,6 +278,21 @@ class LendRent
     {
         $this->date_forecast = $this->parseDate($date, datetime: false);
         return $this;
+    }
+
+    /**
+     * Get number of rent days, from begin to expected return, both included
+     *
+     * One when there is no expected return date.
+     */
+    public function getDays(): int
+    {
+        if ($this->date_forecast === null) {
+            return 1;
+        }
+        $begin = new DateTimeImmutable(substr($this->date_begin, 0, 10));
+        $end = new DateTimeImmutable(substr($this->date_forecast, 0, 10));
+        return max(1, (int)$begin->diff($end)->format('%r%a') + 1);
     }
 
     /**
