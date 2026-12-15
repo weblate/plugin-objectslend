@@ -64,14 +64,24 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
         ];
 
         if ($this->login->isAdmin() || $this->login->isStaff()) {
-            $menus['galetteplugin_objectslends']['items'] = array_merge(
-                $menus['galetteplugin_objectslends']['items'],
-                [
+            $menus['galetteplugin_objectslends']['items'][] = [
+                'label' => _T("Borrow status", "objectslend"),
+                'route' => [
+                    'name' => 'objectslend_statuses',
+                    'aliases' => ['objectslend_status_add', 'objectslend_status_edit']
+                ]
+            ];
+            //settings go to the configuration menu, among other plugins ones:
+            //named after the plugin, not just "Preferences"
+            $menus['configuration'] = [
+                'title' => _T("Objects lend", "objectslend"),
+                'items' => [
                     [
-                        'label' => _T("Borrow status", "objectslend"),
+                        'label' => _T("Objects lend", "objectslend"),
+                        'title' => _T("Preferences", "objectslend"),
+                        'keywords' => [_T("Preferences", "objectslend")],
                         'route' => [
-                            'name' => 'objectslend_statuses',
-                            'aliases' => ['objectslend_status_add', 'objectslend_status_edit']
+                            'name' => 'objectslend_preferences'
                         ]
                     ],
                     [
@@ -80,15 +90,9 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
                             'name' => 'objectslend_categories',
                             'aliases' => ['objectslend_category_add', 'objectslend_category_edit']
                         ]
-                    ],
-                    [
-                        'label' => _T("Preferences", "objectslend"),
-                        'route' => [
-                            'name' => 'objectslend_preferences'
-                        ]
                     ]
                 ]
-            );
+            ];
         }
 
         return $menus;
