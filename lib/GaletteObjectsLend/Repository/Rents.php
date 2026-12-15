@@ -13,7 +13,6 @@ namespace GaletteObjectsLend\Repository;
 use Galette\Core\Db;
 use Galette\Entity\Adherent;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
 use Laminas\Db\Sql\Select;
 
 /**
@@ -49,11 +48,6 @@ class Rents
                 columns: ['prenom_adh', 'nom_adh'],
                 type: Select::JOIN_LEFT
             )
-            ->join(
-                ['s' => PREFIX_DB . LEND_PREFIX . LendStatus::TABLE],
-                's.' . LendStatus::PK . ' = r.' . LendStatus::PK,
-                ['status_text', 'in_stock']
-            )
             ->where(['r.object_id' => $object_id])
             ->order('r.date_begin desc');
 
@@ -72,7 +66,7 @@ class Rents
      * Close all open rents of an object
      *
      * @param int    $object_id Object ID
-     * @param string $comments  Comment that replaces the one of closed rents
+     * @param string $comments  Comment added to the one of closed rents
      */
     public function closeAllForObject(int $object_id, string $comments): void
     {
@@ -86,9 +80,10 @@ class Rents
 
         foreach ($this->zdb->execute($select) as $row) {
             $rent = new LendRent($this->zdb, $row);
-            $rent
-                ->setDateEnd(date('Y-m-d H:i:s'))
-                ->setComments($comments); //FIXME: will replace any existing comments :/
+            $rent->setDateEnd(date('Y-m-d H:i:s'));
+            if ($comments !== '') {
+                $rent->setComments(trim($rent->getComments() . "\n" . $comments));
+            }
             $rent->store();
         }
     }

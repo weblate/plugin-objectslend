@@ -19,7 +19,7 @@ use Galette\Entity\Adherent;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\Entity\ObjectPicture;
 use GaletteObjectsLend\Filters\ObjectsList;
 use Laminas\Db\ResultSet\ResultSet;
@@ -53,7 +53,7 @@ class Objects extends AbstractRepository
     public const int ORDERBY_PRICE = 2;
     public const int ORDERBY_RENTPRICE = 3;
     public const int ORDERBY_WEIGHT = 4;
-    public const int ORDERBY_STATUS = 5;
+    public const int ORDERBY_LOCATION = 5;
     public const int ORDERBY_BDATE = 6;
     public const int ORDERBY_FDATE = 7;
     public const int ORDERBY_MEMBER = 8;
@@ -103,6 +103,7 @@ class Objects extends AbstractRepository
             'rent_price' => false,
             'dimension' => false,
             'weight' => false,
+            'location' => false,
             'date_forecast' => false,
         ];
 
@@ -113,6 +114,7 @@ class Objects extends AbstractRepository
             $filled['rent_price'] = $filled['rent_price'] || $object->getRentPrice() > 0;
             $filled['dimension'] = $filled['dimension'] || $object->getDimension() !== '';
             $filled['weight'] = $filled['weight'] || $object->getWeight() > 0;
+            $filled['location'] = $filled['location'] || $object->getLocationName() !== null;
             $filled['date_forecast'] = $filled['date_forecast'] || $object->getDateForecast() !== '';
         }
 
@@ -211,7 +213,7 @@ class Objects extends AbstractRepository
     }
 
     /**
-     * Builds the SELECT statement for objects with their current rent and their category
+     * Builds the SELECT statement for objects with their current rent, category and location
      */
     private function buildBaseSelect(): Select
     {
@@ -225,9 +227,9 @@ class Objects extends AbstractRepository
         );
 
         $select->join(
-            name: ['s' => PREFIX_DB . LEND_PREFIX . LendStatus::TABLE],
-            on: 'r.' . LendStatus::PK . '=s.' . LendStatus::PK,
-            columns: ['status_id', 'status_text', 'in_stock'],
+            name: ['l' => PREFIX_DB . LEND_PREFIX . LendLocation::TABLE],
+            on: 'o.' . LendLocation::PK . '=l.' . LendLocation::PK,
+            columns: ['location_name' => 'name'],
             type: $select::JOIN_LEFT
         );
 
@@ -241,7 +243,7 @@ class Objects extends AbstractRepository
         $select->join(
             name: ['c' => PREFIX_DB . LEND_PREFIX . LendCategory::TABLE],
             on: 'o.' . LendCategory::PK . '=c.' . LendCategory::PK,
-            columns: ['cat_active'   => 'is_active', 'cat_name' => 'name'],
+            columns: ['cat_active' => 'is_active', 'cat_name' => 'name', 'cat_rent_days' => 'rent_days'],
             type: $select::JOIN_LEFT
         );
 
@@ -287,7 +289,7 @@ class Objects extends AbstractRepository
             self::ORDERBY_PRICE => ['o.price'],
             self::ORDERBY_RENTPRICE => ['o.rent_price'],
             self::ORDERBY_WEIGHT => ['o.weight'],
-            self::ORDERBY_STATUS => ['s.status_text'],
+            self::ORDERBY_LOCATION => ['l.name'],
             self::ORDERBY_BDATE => ['r.date_begin'],
             self::ORDERBY_FDATE => ['r.date_forecast'],
             self::ORDERBY_MEMBER => ['a.nom_adh', 'a.prenom_adh'],

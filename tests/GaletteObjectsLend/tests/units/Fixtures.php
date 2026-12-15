@@ -15,7 +15,7 @@ use Galette\Tests\GaletteTestCase;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 
 /**
  * Fixtures tests
@@ -46,12 +46,12 @@ class Fixtures extends GaletteTestCase
     }
 
     /**
-     * Remove objects, rents, categories and statuses
+     * Remove objects, rents, categories and locations
      */
     private function emptyCatalog(): void
     {
         $this->zdb->execute($this->zdb->update(LEND_PREFIX . LendObject::TABLE)->set([LendRent::PK => null]));
-        foreach ([LendRent::TABLE, LendObject::TABLE, LendCategory::TABLE, LendStatus::TABLE] as $table) {
+        foreach ([LendRent::TABLE, LendObject::TABLE, LendCategory::TABLE, LendLocation::TABLE] as $table) {
             $this->zdb->execute($this->zdb->delete(LEND_PREFIX . $table));
         }
     }
@@ -76,7 +76,7 @@ class Fixtures extends GaletteTestCase
 
         $fixtures = new \GaletteObjectsLend\Fixtures();
         $this->assertMatchesRegularExpression(
-            '/^Created 5 categories, 6 statuses, \d+ objects and \d+ rents$/',
+            '/^Created 5 categories, 2 locations, \d+ objects and \d+ rents$/',
             $fixtures->seedFixtures($context)
         );
 
@@ -91,7 +91,7 @@ class Fixtures extends GaletteTestCase
         $this->assertSame([$member_one->id, $member_two->id], $members);
 
         $fixtures->cleanFixtures($context);
-        foreach ([LendRent::TABLE, LendObject::TABLE, LendCategory::TABLE, LendStatus::TABLE] as $table) {
+        foreach ([LendRent::TABLE, LendObject::TABLE, LendCategory::TABLE, LendLocation::TABLE] as $table) {
             $this->assertSame(0, $this->zdb->execute($this->zdb->select(LEND_PREFIX . $table))->count(), $table);
         }
     }

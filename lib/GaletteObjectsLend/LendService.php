@@ -21,14 +21,14 @@ use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\Repository\Objects;
 use GaletteObjectsLend\Repository\Rents;
-use GaletteObjectsLend\Repository\Status;
+use GaletteObjectsLend\Repository\Locations;
 use Throwable;
 
 /**
- * Lends: take, give back and status changes
+ * Lends: take and give back
  *
  * This is the only place where rents are closed and opened, and where
  * the object current rent is set.
@@ -100,14 +100,6 @@ class LendService
     }
 
     /**
-     * Can current user change the status of an object?
-     */
-    public function canChangeStatus(): bool
-    {
-        return $this->isManager();
-    }
-
-    /**
      * Is object available to be borrowed?
      *
      * @param LendObject $object Object, loaded with getObject()
@@ -116,7 +108,8 @@ class LendService
     {
         return $object->getId() !== null
             && $object->isActive()
-            && ($object->getRentId() === null || $object->inStock());
+            && !$object->isInMaintenance()
+            && $object->getRentId() === null;
     }
 
     /**
@@ -127,8 +120,7 @@ class LendService
     public function isLent(LendObject $object): bool
     {
         return $object->getId() !== null
-            && $object->getRentId() !== null
-            && !$object->inStock();
+            && $object->getRentId() !== null;
     }
 
     /**
@@ -139,7 +131,6 @@ class LendService
      * nothing is stored.
      *
      * @param LendObject $object        Object, loaded with getObject()
-     * @param ?int       $status_id     Take away status, the default one if not set
      * @param ?string    $date_forecast Expected return date
      * @param ?int       $member_id     Borrower; only staff may lend to someone else
      * @param ?float     $amount        Amount to pay; only staff may change the one
@@ -152,7 +143,6 @@ class LendService
      */
     public function take(
         LendObject $object,
-        ?int $status_id = null,
         ?string $date_forecast = null,
         ?int $member_id = null,
         ?float $amount = null,
@@ -166,13 +156,9 @@ class LendService
             );
         }
 
-        $status_id ??= $this->getDefaultTakeStatus()?->getId() ?? 0;
-        if (
-            !$this->isAvailable($object)
-            || !$this->isAllowedStatus($status_id, $this->getStatuses()->getActiveTakeAwayStatuses())
-        ) {
+        if (!$this->isAvailable($object)) {
             $this->refuse(
-                'Trying to borrow an unavailable object or with an invalid status!',
+                'Trying to borrow an unavailable object!',
                 $object,
                 _T("This object cannot be borrowed.", "objectslend")
             );
@@ -186,12 +172,10 @@ class LendService
             $amount = null;
         }
 
-        return $this->inTransaction(function () use ($object, $status_id, $member_id, $date_forecast, $amount, $payment_type) {
+        return $this->inTransaction(function () use ($object, $member_id, $date_forecast, $amount, $payment_type) {
             $rent = $this->openRent(
                 object: $object,
-                status_id: $status_id,
                 member_id: $member_id,
-                comments: '',
                 date_forecast: $date_forecast
             );
 
@@ -222,25 +206,27 @@ class LendService
     }
 
     /**
-     * Get status set when none is chosen: the first active take away one
+     * Get number of days an object is borrowed for when nothing else is said
+     *
+     * Days of its category, or two: until tomorrow, both days included.
+     *
+     * @param LendObject $object Object, loaded with getObject()
      */
-    public function getDefaultTakeStatus(): ?LendStatus
+    public function getDefaultRentDays(LendObject $object): int
     {
-        $statuses = $this->getStatuses()->getActiveTakeAwayStatuses();
-        usort($statuses, fn(LendStatus $a, LendStatus $b) => $a->getId() <=> $b->getId());
-        return $statuses[0] ?? null;
+        return $object->getCategoryRentDays() ?? 2;
     }
 
     /**
      * Give back an object
      *
-     * @param LendObject $object    Object, loaded with getObject()
-     * @param int        $status_id In stock status
-     * @param string     $comments  Comment on the closed rent
+     * @param LendObject $object      Object, loaded with getObject()
+     * @param ?int       $location_id Location the object is put back to, current one if null
+     * @param string     $comments    Comment on the closed rent
      *
      * @throws LendException
      */
-    public function giveBack(LendObject $object, int $status_id, string $comments = ''): LendRent
+    public function giveBack(LendObject $object, ?int $location_id = null, string $comments = ''): void
     {
         if (!$this->canGiveBack($object)) {
             $this->refuse(
@@ -252,65 +238,29 @@ class LendService
 
         if (
             !$this->isLent($object)
-            || !$this->isAllowedStatus($status_id, $this->getStatuses()->getActiveStockStatuses())
+            || (
+                $location_id !== null
+                && $location_id !== $object->getLocationId()
+                && !$this->isActiveLocation($location_id)
+            )
         ) {
             $this->refuse(
-                'Trying to return an object that is not lent or with an invalid status!',
+                'Trying to return an object that is not lent or to an invalid location!',
                 $object,
                 _T("This object cannot be returned.", "objectslend")
             );
         }
 
-        return $this->inTransaction(
-            fn() => $this->openRent(object: $object, status_id: $status_id, member_id: null, comments: $comments)
-        );
-    }
-
-    /**
-     * Change object status, whatever its current one
-     *
-     * @param LendObject $object    Object
-     * @param int        $status_id New status
-     * @param ?int       $member_id Member holding the object, if any
-     * @param string     $comments  Comment on the closed rent
-     *
-     * @throws LendException
-     */
-    public function changeStatus(
-        LendObject $object,
-        int $status_id,
-        ?int $member_id = null,
-        string $comments = ''
-    ): LendRent {
-        if (!$this->canChangeStatus()) {
-            $this->refuse(
-                'Trying to change an object status without appropriate rights!',
-                $object,
-                _T("You do not have rights to change objects status!", "objectslend")
-            );
-        }
-
-        $status = new LendStatus($this->zdb, $status_id);
-        if ($object->getId() === null || $status->getId() === null || !$status->isActive()) {
-            $this->refuse(
-                'Trying to change an object status to an invalid one!',
-                $object,
-                _T("This status cannot be set.", "objectslend")
-            );
-        }
-
-        return $this->inTransaction(
-            fn() => $this->openRent(object: $object, status_id: $status_id, member_id: $member_id, comments: $comments)
-        );
+        $this->inTransaction(function () use ($object, $location_id, $comments): void {
+            $this->closeRent((int)$object->getId(), $comments, $location_id);
+        });
     }
 
     /**
      * Give back objects held by a member who is being removed
      *
-     * Each object goes back to the last in stock status it had, or to the
-     * first active one. Without any in stock status, the object stays as is,
-     * and loses its borrower with the member. Rights to remove the member
-     * have already been checked.
+     * Objects stay where they are stored. Rights to remove the member have
+     * already been checked.
      *
      * @param int $member_id Member ID
      */
@@ -333,69 +283,29 @@ class LendService
             return;
         }
 
-        $stock_statuses = $this->getStatuses()->getActiveStockStatuses();
-        $this->inTransaction(function () use ($object_ids, $stock_statuses): void {
+        $this->inTransaction(function () use ($object_ids): void {
             foreach ($object_ids as $object_id) {
-                $status_id = $this->getLastStockStatus($object_id) ?? ($stock_statuses[0] ?? null)?->getId();
-                if ($status_id === null) {
-                    continue;
-                }
-                $this->openRent(
-                    object: $this->getObject($object_id),
-                    status_id: $status_id,
-                    member_id: null,
-                    comments: _T("Returned on member removal", "objectslend")
-                );
+                $this->closeRent($object_id, _T("Returned on member removal", "objectslend"));
             }
         });
-    }
-
-    /**
-     * Last active in stock status an object had
-     *
-     * @param int $object_id Object ID
-     */
-    private function getLastStockStatus(int $object_id): ?int
-    {
-        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE, 'r')
-            ->columns([LendStatus::PK])
-            ->join(
-                ['s' => PREFIX_DB . LEND_PREFIX . LendStatus::TABLE],
-                'r.' . LendStatus::PK . ' = s.' . LendStatus::PK,
-                []
-            )
-            ->where(['r.' . LendObject::PK => $object_id, 's.in_stock' => 1, 's.is_active' => 1])
-            ->order(['r.date_begin DESC', 'r.' . LendRent::PK . ' DESC'])
-            ->limit(1);
-
-        $row = $this->zdb->execute($select)->current();
-        return $row ? (int)$row[LendStatus::PK] : null;
     }
 
     /**
      * Close current rents, open a new one and set it as the object current one
      *
      * @param LendObject $object        Object
-     * @param int        $status_id     Status of the new rent
-     * @param ?int       $member_id     Member of the new rent
-     * @param string     $comments      Comment on closed rents
+     * @param int        $member_id     Borrower
      * @param ?string    $date_forecast Expected return date
      */
-    private function openRent(
-        LendObject $object,
-        int $status_id,
-        ?int $member_id,
-        string $comments,
-        ?string $date_forecast = null
-    ): LendRent {
+    private function openRent(LendObject $object, int $member_id, ?string $date_forecast = null): LendRent
+    {
         $object_id = (int)$object->getId();
 
-        (new Rents($this->zdb))->closeAllForObject($object_id, $comments);
+        (new Rents($this->zdb))->closeAllForObject($object_id, '');
 
         $rent = new LendRent($this->zdb);
         $rent
             ->setObjectId($object_id)
-            ->setStatusId($status_id)
             ->setAdherentId($member_id);
         if ($date_forecast !== null) {
             $rent->setDateForecast($date_forecast);
@@ -408,6 +318,27 @@ class LendService
         $this->zdb->execute($update);
 
         return $rent;
+    }
+
+    /**
+     * Close current rents of an object, which is no longer lent
+     *
+     * @param int    $object_id   Object ID
+     * @param string $comments    Comment on closed rents
+     * @param ?int   $location_id Location the object is put back to, current one if null
+     */
+    private function closeRent(int $object_id, string $comments, ?int $location_id = null): void
+    {
+        (new Rents($this->zdb))->closeAllForObject($object_id, $comments);
+
+        $values = [LendRent::PK => null];
+        if ($location_id !== null) {
+            $values[LendLocation::PK] = $location_id;
+        }
+        $update = $this->zdb->update(LEND_PREFIX . LendObject::TABLE)
+            ->set($values)
+            ->where([LendObject::PK => $object_id]);
+        $this->zdb->execute($update);
     }
 
     /**
@@ -567,11 +498,13 @@ class LendService
     }
 
     /**
-     * Get statuses repository
+     * Get active storage locations, sorted by name
+     *
+     * @return LendLocation[]
      */
-    private function getStatuses(): Status
+    public function getLocations(): array
     {
-        return new Status($this->zdb, $this->preferences, $this->login);
+        return (new Locations($this->zdb, $this->preferences, $this->login))->getActiveLocations();
     }
 
     /**
@@ -583,15 +516,14 @@ class LendService
     }
 
     /**
-     * Is status part of allowed ones?
+     * Is location an active one?
      *
-     * @param int          $status_id Status ID
-     * @param LendStatus[] $statuses  Allowed statuses
+     * @param int $location_id Location ID
      */
-    private function isAllowedStatus(int $status_id, array $statuses): bool
+    private function isActiveLocation(int $location_id): bool
     {
-        foreach ($statuses as $status) {
-            if ($status->getId() === $status_id) {
+        foreach ($this->getLocations() as $location) {
+            if ($location->getId() === $location_id) {
                 return true;
             }
         }

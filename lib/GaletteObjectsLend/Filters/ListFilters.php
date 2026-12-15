@@ -14,7 +14,7 @@ use Analog\Analog;
 use GaletteObjectsLend\Repository\AbstractRepository;
 
 /**
- * Filters shared by objects, categories and statuses lists: text search and activity
+ * Filters shared by objects, categories and locations lists: text search and activity
  *
  * Classes using it extend Galette\Core\Pagination.
  *

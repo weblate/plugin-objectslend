@@ -25,8 +25,7 @@ var _lendFullImage = function() {
     });
 };
 
-/* Borrow and return form: it can be submitted once a status, and a member when
- * borrowing on behalf of someone, has been chosen.
+/* Borrow form: staff borrowing on behalf of someone must choose the member first.
  */
 var _lendTakeForm = function() {
     var $form = $('#form_take_object');
@@ -36,10 +35,7 @@ var _lendTakeForm = function() {
 
     var $submit = $form.find('button[name="valid"]');
     var _validate = function() {
-        var valid = $('#status').val() !== '-1';
-        if ($form.data('mode') === 'take' && $('#id_adh_input').val() === '') {
-            valid = false;
-        }
+        var valid = $form.data('mode') !== 'take' || $('#id_adh_input').val() !== '';
         $submit.toggleClass('disabled', !valid);
     };
     $form.on('change', _validate);
@@ -50,15 +46,13 @@ var _lendTakeForm = function() {
     }
 
     /* Amount follows the rent days, from today to the expected return, both included.
-     * A status with rent days sets the expected return; staff may still change the
-     * amount, which is no longer computed once they did. */
+     * Staff may still change the amount, which is no longer computed once they did. */
     var $return = $('#expected_return');
     var $calendar = $return.closest('.ui.calendar');
     var $amount = $('#amount');
     var _amountChanged = false;
     var _rentPrice = parseFloat($form.data('rent-price')) || 0;
     var _perDay = $form.data('per-day') === 1;
-    var _statusDays = $form.data('status-days') || {};
     var _formatter = new Intl.NumberFormat(String($form.data('locale')).replace('_', '-'), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -92,15 +86,6 @@ var _lendTakeForm = function() {
     });
     $return.on('change input', _updateAmount);
     $calendar.on('click', _updateAmount);
-    $('#status').on('change', function() {
-        var days = _statusDays[$(this).val()];
-        if (days) {
-            var end = _today();
-            end.setDate(end.getDate() + days - 1);
-            $calendar.calendar('set date', end);
-            _updateAmount();
-        }
-    });
 };
 
 /* Preferences: contribution fields only matter when a contribution is generated */

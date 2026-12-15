@@ -14,7 +14,7 @@ use Analog\Analog;
 use Galette\Tests\GaletteRoutingTestCase;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\LendPreferences;
 use Safe\DateTime;
 
@@ -28,8 +28,7 @@ class ObjectsController extends GaletteRoutingTestCase
     protected int $seed = 20260922190512;
     protected bool $load_plugins = true;
 
-    private int $instock_status;
-    private int $lent_status;
+    private int $location_id;
     private int $object_id;
     /** @var array<string,mixed> */
     private array $orig_prefs;
@@ -46,25 +45,14 @@ class ObjectsController extends GaletteRoutingTestCase
             $this->orig_prefs[$name] = $this->preferences->getPluginValue($name);
         }
 
-        //installation scripts add example statuses
-        $this->zdb->execute($this->zdb->delete(LEND_PREFIX . LendStatus::TABLE));
-
-        $status = new LendStatus($this->zdb);
-        $status->setText('In stock');
-        $status->setInStock(in_stock: true);
-        $status->setActive(active: true);
-        $status->store();
-        $this->instock_status = $status->getId();
-
-        $status = new LendStatus($this->zdb);
-        $status->setText('Lent');
-        $status->setInStock(in_stock: false);
-        $status->setActive(active: true);
-        $status->store();
-        $this->lent_status = $status->getId();
+        $location = new LendLocation($this->zdb);
+        $location->setName('Shed');
+        $location->store();
+        $this->location_id = (int)$location->getId();
 
         $object = new LendObject($this->zdb);
         $object->setName('Test object');
+        $object->setLocationId($this->location_id);
         $object->store();
         $this->object_id = $object->getId();
     }
@@ -90,7 +78,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $delete = $this->zdb->delete(LEND_PREFIX . LendObject::TABLE);
         $this->zdb->execute($delete);
 
-        $delete = $this->zdb->delete(LEND_PREFIX . LendStatus::TABLE);
+        $delete = $this->zdb->delete(LEND_PREFIX . LendLocation::TABLE);
         $this->zdb->execute($delete);
 
         $delete = $this->zdb->delete(\Galette\Entity\Contribution::TABLE);
@@ -165,7 +153,6 @@ class ObjectsController extends GaletteRoutingTestCase
     {
         $rent = new LendRent($this->zdb);
         $rent->setObjectId($this->object_id);
-        $rent->setStatusId($this->lent_status);
         $rent->setAdherentId($member_id);
         //make sure the rent is older than the ones created from controller
         $rent->setDateBegin((new DateTime('-1 day'))->format('Y-m-d H:i:s'));
@@ -210,7 +197,6 @@ class ObjectsController extends GaletteRoutingTestCase
         );
         return $request->withParsedBody(
             $data + [
-                'status' => (string)$this->lent_status,
                 'expected_return' => date('Y-m-d'),
                 'mode' => ''
             ]
@@ -231,7 +217,6 @@ class ObjectsController extends GaletteRoutingTestCase
         );
         return $request->withParsedBody(
             $data + [
-                'status' => (string)$this->instock_status,
                 'mode' => ''
             ]
         );
@@ -307,15 +292,18 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Borrowing requires a "not in stock" status
+     * An object in maintenance cannot be borrowed
      */
-    public function testTakeWithInStockStatus(): void
+    public function testTakeInMaintenance(): void
     {
         $this->setPrefs(member_rent: false);
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setInMaintenance(in_maintenance: true);
+        $object->store();
 
         $this->logSuperAdmin();
         $test_response = $this->app->handle(
-            $this->takeRequest(['status' => (string)$this->instock_status])
+            $this->takeRequest([\Galette\Entity\Adherent::PK => (string)$this->getMemberOne()->id])
         );
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['error_detected' => ['This object cannot be borrowed.']]);
@@ -338,8 +326,9 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['Test object has been returned :)']]);
 
         $rents = $this->getRents();
-        $this->assertCount(2, $rents);
-        $this->assertTrue($rents[0]->isInStock());
+        $this->assertCount(1, $rents);
+        $this->assertNotSame('', $rents[0]->getDateEnd());
+        $this->assertNull((new LendObject($this->zdb, $this->object_id))->getRentId());
     }
 
     /**
@@ -375,7 +364,8 @@ class ObjectsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->returnRequest());
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['Test object has been returned :)']]);
-        $this->assertCount(2, $this->getRents());
+        $this->assertCount(1, $this->getRents());
+        $this->assertNotSame('', $this->getRents()[0]->getDateEnd());
     }
 
     /**
@@ -400,7 +390,7 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Giving back requires an "in stock" status, and a lent object
+     * Giving back requires a lent object, and an active location
      */
     public function testReturnInvalid(): void
     {
@@ -414,11 +404,11 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->expectLogEntry(Analog::WARNING, 'Trying to return an object that is not lent');
         $this->assertCount(0, $this->getRents());
 
-        //wrong status
+        //unknown location
         $member_one = $this->getMemberOne();
         $this->lendObject($member_one->id);
         $test_response = $this->app->handle(
-            $this->returnRequest(['status' => (string)$this->lent_status])
+            $this->returnRequest(['location_id' => '999999'])
         );
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['error_detected' => ['This object cannot be returned.']]);
@@ -552,16 +542,16 @@ class ObjectsController extends GaletteRoutingTestCase
     /**
      * Add an object from the form
      *
-     * @param string $first_status First status posted
+     * @param array<string,string> $data Posted values, besides mandatory ones
      */
-    private function addObject(string $first_status): LendObject
+    private function addObject(array $data = []): LendObject
     {
         $this->logSuperAdmin();
         $request = $this->createRequest(
             route_name: 'objectslend_object_action_add',
             method: 'POST'
         );
-        $request = $request->withParsedBody([
+        $request = $request->withParsedBody($data + [
             'name' => 'New object',
             'description' => '',
             'serial' => '',
@@ -569,7 +559,7 @@ class ObjectsController extends GaletteRoutingTestCase
             'rent_price' => '',
             'dimension' => '',
             'weight' => '',
-            '1st_status' => $first_status
+            'is_active' => '1'
         ]);
         $test_response = $this->app->handle($request);
         $this->assertSame(301, $test_response->getStatusCode());
@@ -582,45 +572,37 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
-     * No rent is stored when no first status has been chosen
+     * A new object is available, stored nowhere
      */
-    public function testAddWithoutFirstStatus(): void
+    public function testAdd(): void
     {
-        $object = $this->addObject('0');
-        $this->assertCount(0, (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getForObject($object->getId()));
+        $object = $this->addObject();
+        $this->expectFlashData(['success_detected' => ['Object has been saved']]);
+        $this->assertTrue($object->isActive());
+        $this->assertNull($object->getLocationId());
+        $this->assertFalse($object->isInMaintenance());
+        $this->assertNull($object->getRentId());
+        $this->assertCount(0, (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getForObject((int)$object->getId()));
     }
 
     /**
-     * A rent is stored with the chosen first status
+     * A new object is stored in a location, possibly in maintenance
      */
-    public function testAddWithFirstStatus(): void
+    public function testAddWithLocation(): void
     {
-        $object = $this->addObject((string)$this->instock_status);
-        $rents = (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getForObject($object->getId());
-        $this->assertCount(1, $rents);
-        $this->assertSame($this->instock_status, $rents[0]->getStatusId());
-    }
+        $object = $this->addObject(['location_id' => (string)$this->location_id, 'in_maintenance' => '1']);
+        $this->expectFlashData(['success_detected' => ['Object has been saved']]);
+        $this->assertSame($this->location_id, $object->getLocationId());
+        $this->assertTrue($object->isInMaintenance());
 
-    /**
-     * On error, the edit form is displayed again with posted values
-     */
-    public function testAddWithInvalidFirstStatus(): void
-    {
-        $object = $this->addObject('999999');
-        $this->expectFlashData(['error_detected' => ['This status cannot be set.']]);
-        $this->expectLogEntry(Analog::WARNING, 'Trying to change an object status to an invalid one!');
-        $this->assertCount(0, (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getForObject($object->getId()));
-        $this->assertSame('New object', $this->session->{'form_values_objectslend_object_' . $object->getId()}['name']);
-
-        //object has been stored: posted values go to its edit form
+        //edit form offers locations, current one selected
         $request = $this->createRequest(
             route_name: 'objectslend_object_edit',
             route_args: ['id' => (string)$object->getId()]
         );
-        $test_response = $this->app->handle($request);
-        $this->assertSame(200, $test_response->getStatusCode());
-        $this->assertStringContainsString('value="New object"', (string)$test_response->getBody());
-        $this->assertNull($this->session->objectslend_object_data ?? null);
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertMatchesRegularExpression('/<option\s+value="' . $this->location_id . '"\s+selected="selected"\s*>\s*Shed\s*<\/option>/', $body);
+        $this->assertStringContainsString('In maintenance', $body);
     }
 
     /**
@@ -708,16 +690,18 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Borrowing closes the current rent, and the object points to the new one
+     * Borrowing keeps past rents, and the object points to the new one
      */
-    public function testTakeClosesCurrentRent(): void
+    public function testTakeKeepsHistory(): void
     {
         $this->setPrefs(member_rent: true);
+        $member_two = $this->getMemberTwo();
         $rent = new LendRent($this->zdb);
         $rent->setObjectId($this->object_id);
-        $rent->setStatusId($this->instock_status);
-        $rent->setDateBegin((new \DateTime('-1 day'))->format('Y-m-d H:i:s'));
-        $this->storeCurrentRent($rent);
+        $rent->setAdherentId($member_two->id);
+        $rent->setDateBegin((new DateTime('-10 days'))->format('Y-m-d H:i:s'));
+        $rent->setDateEnd((new DateTime('-3 days'))->format('Y-m-d H:i:s'));
+        $rent->store();
 
         $mdata = $this->dataAdherentOne();
         $member_one = $this->getMemberOne();
@@ -732,14 +716,12 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertCount(2, $rents);
         //new rent
         $this->assertSame($member_one->id, $rents[0]->getAdherentId());
-        $this->assertSame($this->lent_status, $rents[0]->getStatusId());
-        $this->assertFalse($rents[0]->isInStock());
         $this->assertSame('', $rents[0]->getDateEnd());
         $this->assertStringStartsWith('2030-01-15', $rents[0]->getDateForecast());
         $this->assertSame($rents[0]->getId(), $this->getObjectRentId());
-        //previous one is closed
+        //previous one is untouched
         $this->assertSame($rent->getId(), $rents[1]->getId());
-        $this->assertNotSame('', $rents[1]->getDateEnd());
+        $this->assertSame($member_two->id, $rents[1]->getAdherentId());
     }
 
     /**
@@ -866,27 +848,34 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Members borrow with the default status when they are not offered a choice
+     * Expected return is proposed from the object category borrow days
      */
-    public function testMemberTakeWithDefaultStatus(): void
+    public function testTakePageProposesCategoryDays(): void
     {
         $this->setPrefs(member_rent: true);
+        $category = new \GaletteObjectsLend\Entity\LendCategory($this->zdb);
+        $category->setName('Week loans')->setRentDays(7);
+        $category->store();
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setCategoryId($category->getId());
+        $object->store();
+
         $this->getMemberOne();
         $this->logMember($this->dataAdherentOne());
-
-        //a single take away status: no choice is offered
-        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
-        $this->assertStringContainsString(
-            '<input type="hidden" name="status" id="status" value="' . $this->lent_status . '"/>',
-            $body
-        );
-
-        $test_response = $this->app->handle($this->takeRequest(['status' => '']));
-        $this->assertSame(301, $test_response->getStatusCode());
-        $this->expectFlashData(['success_detected' => ['You have just borrowed Test object :)']]);
-        $rents = $this->getRents();
-        $this->assertCount(1, $rents);
-        $this->assertSame($this->lent_status, $rents[0]->getStatusId());
+        try {
+            $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+            //date is localized
+            $expected = new DateTime('+6 days');
+            $this->assertMatchesRegularExpression(
+                '#value="(' . $expected->format('Y-m-d') . '|' . $expected->format('d/m/Y') . ')"#',
+                $body
+            );
+            $this->assertStringNotContainsString('name="status"', $body);
+        } finally {
+            $object->setCategoryId(category_id: null);
+            $object->store();
+            $category->delete();
+        }
     }
 
     /**
@@ -957,13 +946,9 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['Test object has been returned :)']]);
 
         $rents = $this->getRents();
-        $this->assertCount(2, $rents);
-        $this->assertTrue($rents[0]->isInStock());
-        //returned object is held by no one
-        $this->assertNull($rents[0]->getAdherentId());
-        $this->assertSame('', $rents[0]->getDateEnd());
-        $this->assertSame($rents[0]->getId(), $this->getObjectRentId());
-        $this->assertNotSame('', $rents[1]->getDateEnd());
+        $this->assertCount(1, $rents);
+        $this->assertNotSame('', $rents[0]->getDateEnd());
+        $this->assertNull((new LendObject($this->zdb, $this->object_id))->getRentId());
     }
 
     /**
@@ -998,102 +983,39 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertSame(200, $test_response->getStatusCode());
         $this->assertSame(['success' => 'true'], json_decode((string)$test_response->getBody(), associative: true));
         $this->expectFlashData(['success_detected' => ['Test object has been returned :)']]);
-        $this->assertCount(2, $this->getRents());
-    }
-
-    /**
-     * Build an update status request
-     *
-     * @param array<string,mixed> $data Posted data
-     */
-    private function updateStatusRequest(array $data): \Slim\Psr7\Request
-    {
-        $request = $this->createRequest(
-            route_name: 'objectslend_object_updatestatus',
-            route_args: ['id' => (string)$this->object_id],
-            method: 'POST'
-        );
-        return $request->withParsedBody($data);
-    }
-
-    /**
-     * Staff can change the status of an object, and who holds it
-     */
-    public function testStaffUpdateStatus(): void
-    {
-        $mdata = $this->dataAdherentOne();
-        $member_one = $this->getMemberOne();
-        $member_two = $this->getMemberTwo();
-        $this->getStaffMember($member_one);
-        $this->lendObject($member_one->id);
-
-        $this->logMember($mdata);
-        $test_response = $this->app->handle(
-            $this->updateStatusRequest([
-                'new_status' => (string)$this->lent_status,
-                'new_adh' => (string)$member_two->id,
-                'new_comment' => 'Handed over'
-            ])
-        );
-        $this->assertSame(
-            ['Location' => [$this->routeparser->urlFor('objectslend_object_edit', ['id' => (string)$this->object_id])]],
-            $test_response->getHeaders()
-        );
-        $this->assertSame(301, $test_response->getStatusCode());
-        $this->expectFlashData(['success_detected' => ['Status has been updated']]);
-
-        $rents = $this->getRents();
-        $this->assertCount(2, $rents);
-        $this->assertSame($member_two->id, $rents[0]->getAdherentId());
-        $this->assertSame($this->lent_status, $rents[0]->getStatusId());
-        $this->assertSame('', $rents[0]->getDateEnd());
-        $this->assertSame($rents[0]->getId(), $this->getObjectRentId());
-        //comment goes to the closed rent
-        $this->assertNotSame('', $rents[1]->getDateEnd());
-        $this->assertSame('Handed over', $rents[1]->getComments());
-
-        //no member: object is held by no one
-        $test_response = $this->app->handle(
-            $this->updateStatusRequest([
-                'new_status' => (string)$this->instock_status,
-                'new_adh' => '',
-                'new_comment' => ''
-            ])
-        );
-        $this->assertSame(301, $test_response->getStatusCode());
-        $this->expectFlashData(['success_detected' => ['Status has been updated']]);
-        $rents = $this->getRents();
-        $this->assertCount(3, $rents);
-        //rents have been created in the same second, their order is not reliable
-        $current = array_values(array_filter(
-            $rents,
-            fn(LendRent $rent) => $rent->getId() === $this->getObjectRentId()
-        ));
-        $this->assertCount(1, $current);
-        $this->assertNull($current[0]->getAdherentId());
-        $this->assertTrue($current[0]->isInStock());
-    }
-
-    /**
-     * Only staff can change the status of an object
-     */
-    public function testMemberCannotUpdateStatus(): void
-    {
-        $this->setPrefs(member_rent: true);
-        $mdata = $this->dataAdherentOne();
-        $member_one = $this->getMemberOne();
-        $this->lendObject($member_one->id);
-
-        $this->logMember($mdata);
-        $test_response = $this->app->handle(
-            $this->updateStatusRequest([
-                'new_status' => (string)$this->instock_status,
-                'new_adh' => '',
-                'new_comment' => ''
-            ])
-        );
-        $this->expectAuthMiddlewareRefused($test_response);
         $this->assertCount(1, $this->getRents());
+        $this->assertNotSame('', $this->getRents()[0]->getDateEnd());
+    }
+
+    /**
+     * Edit page tells whether the object is available, with the matching action
+     */
+    public function testEditShowsAvailability(): void
+    {
+        $this->logSuperAdmin();
+        $edit = fn() => (string)$this->app->handle(
+            $this->createRequest(route_name: 'objectslend_object_edit', route_args: ['id' => (string)$this->object_id])
+        )->getBody();
+        $take_url = $this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$this->object_id]);
+        $return_url = $this->routeparser->urlFor('objectslend_object_take', ['action' => 'return', 'id' => (string)$this->object_id]);
+
+        $body = $edit();
+        $this->assertStringContainsString('>Available<', $body);
+        $this->assertStringContainsString($take_url, $body);
+
+        $member_one = $this->getMemberOne();
+        $this->lendObject($member_one->id);
+        $body = $edit();
+        $this->assertStringContainsString('>Borrowed<', $body);
+        $this->assertStringContainsString($return_url, $body);
+        $this->assertStringContainsString('by ' . $member_one->name . ' ' . $member_one->surname . ' since ', $body);
+        $this->assertStringNotContainsString($take_url, $body);
+
+        //an inactive location is kept on the object
+        $location = new LendLocation($this->zdb, $this->location_id);
+        $location->setActive(active: false);
+        $location->store();
+        $this->assertMatchesRegularExpression('/<option\s+value="' . $this->location_id . '"\s+selected="selected"\s*>\s*Shed\s*<\/option>/', $edit());
     }
 
     /**
@@ -1227,7 +1149,7 @@ class ObjectsController extends GaletteRoutingTestCase
         foreach (['objectslend_object_edit', 'objectslend_show_object_lend', 'objectslend_remove_object'] as $route) {
             $this->expectAuthMiddlewareRefused($handle($route, $id));
         }
-        foreach (['objectslend_object_add', 'objectslend_categories', 'objectslend_statuses'] as $route) {
+        foreach (['objectslend_object_add', 'objectslend_categories', 'objectslend_locations'] as $route) {
             $this->expectAuthMiddlewareRefused($handle($route));
         }
 
@@ -1246,7 +1168,7 @@ class ObjectsController extends GaletteRoutingTestCase
 
         $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:configure');
         $this->expectOK($handle('objectslend_categories'));
-        $this->expectOK($handle('objectslend_statuses'));
+        $this->expectOK($handle('objectslend_locations'));
         $this->expectAuthMiddlewareRefused($handle('objectslend_remove_object', $id));
 
         $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:remove');
@@ -1319,5 +1241,38 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['error_detected' => ['You do not have rights to return objects!']]);
         $this->expectLogEntry(Analog::WARNING, 'Trying to return an object without appropriate rights!');
+    }
+
+    /**
+     * Test return page of an object that is not lent
+     */
+    public function testReturnPageNotLent(): void
+    {
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle($this->lendPageRequest('return'));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['warning_detected' => ['This object cannot be returned.']]);
+    }
+    /**
+     * An object comes back to its location, even if it is no longer active
+     */
+    public function testReturnToInactiveLocation(): void
+    {
+        $this->lendObject($this->getMemberOne()->id);
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setLocationId($this->location_id);
+        $object->store();
+        $location = new LendLocation($this->zdb, $this->location_id);
+        $location->setActive(active: false)->store();
+
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($this->lendPageRequest('return'))->getBody();
+        $this->assertMatchesRegularExpression('/<option\s+value="' . $this->location_id . '"[^>]*selected/', $body);
+
+        $test_response = $this->app->handle($this->returnRequest(['location_id' => (string)$this->location_id]));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['Test object has been returned :)']]);
+        $this->assertNull($this->getObjectRentId());
+        $this->assertSame($this->location_id, (new LendObject($this->zdb, $this->object_id))->getLocationId());
     }
 }

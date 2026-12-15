@@ -33,7 +33,6 @@ class LendRent
         'date_begin' => 'datetime',
         'date_forecast' => 'datetime',
         'date_end' => 'datetime',
-        'status_id' => 'integer',
         'adherent_id' => 'integer',
         'comments' => 'text'
     ];
@@ -42,13 +41,10 @@ class LendRent
     private string $date_begin;
     private ?string $date_forecast = null;
     private ?string $date_end = null;
-    private ?int $status_id = null;
     private ?int $adherent_id = null;
     private string $comments = '';
 
     //from joined tables
-    private string $status_text = '';
-    private bool $in_stock = false;
     private string $nom_adh = '';
     private string $prenom_adh = '';
 
@@ -86,16 +82,9 @@ class LendRent
         $this->date_begin = (string)$r['date_begin'];
         $this->date_forecast = $r['date_forecast'] !== null ? (string)$r['date_forecast'] : null;
         $this->date_end = $r['date_end'] !== null ? (string)$r['date_end'] : null;
-        $this->status_id = $r['status_id'] !== null ? (int)$r['status_id'] : null;
         $this->adherent_id = $r['adherent_id'] !== null ? (int)$r['adherent_id'] : null;
         $this->comments = (string)$r['comments'];
 
-        if (isset($r['status_text'])) {
-            $this->status_text = (string)$r['status_text'];
-        }
-        if (isset($r['in_stock'])) {
-            $this->in_stock = $r['in_stock'] == '1';
-        }
         if (isset($r['nom_adh'])) {
             $this->nom_adh = (string)$r['nom_adh'];
         }
@@ -182,25 +171,6 @@ class LendRent
     public function setObjectId(int $object_id): self
     {
         $this->object_id = $object_id;
-        return $this;
-    }
-
-    /**
-     * Get status ID
-     */
-    public function getStatusId(): ?int
-    {
-        return $this->status_id;
-    }
-
-    /**
-     * Set status ID
-     *
-     * @param int $status_id Status ID
-     */
-    public function setStatusId(int $status_id): self
-    {
-        $this->status_id = $status_id;
         return $this;
     }
 
@@ -312,22 +282,6 @@ class LendRent
     {
         $this->date_end = $this->parseDate($date, datetime: true);
         return $this;
-    }
-
-    /**
-     * Get status text, when loaded from a repository
-     */
-    public function getStatusText(): string
-    {
-        return $this->status_text;
-    }
-
-    /**
-     * Is object in stock with this rent status, when loaded from a repository
-     */
-    public function isInStock(): bool
-    {
-        return $this->in_stock;
     }
 
     /**

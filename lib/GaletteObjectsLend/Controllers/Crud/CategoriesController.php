@@ -15,7 +15,7 @@ use Analog\Analog;
 use Galette\Core\Pagination;
 use GaletteObjectsLend\Entity\CategoryPicture;
 use GaletteObjectsLend\Entity\LendCategory;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Filters\CategoriesList;
 use GaletteObjectsLend\Repository\Categories;
@@ -151,11 +151,12 @@ class CategoriesController extends AbstractListController
      * @param LendCategory        $entity Category
      * @param array<string,mixed> $post   Posted values
      */
-    protected function fillEntity(LendCategory|LendStatus $entity, array $post): void
+    protected function fillEntity(LendCategory|LendLocation $entity, array $post): void
     {
         $entity
             ->setName($post['name'])
-            ->setActive(($post['is_active'] ?? false) == true);
+            ->setActive(($post['is_active'] ?? false) == true)
+            ->setRentDays(is_numeric($post['rent_days'] ?? null) ? (int)$post['rent_days'] : null);
     }
 
     /**
@@ -166,7 +167,7 @@ class CategoriesController extends AbstractListController
      *
      * @return array{0: string, 1: array<string,mixed>}
      */
-    protected function getEditView(LendCategory|LendStatus $entity, string $action): array
+    protected function getEditView(LendCategory|LendLocation $entity, string $action): array
     {
         return [
             'category_edit',
@@ -191,7 +192,7 @@ class CategoriesController extends AbstractListController
      *
      * @return array<string> Errors
      */
-    protected function afterStore(LendCategory|LendStatus $entity, Request $request, array $post): array
+    protected function afterStore(LendCategory|LendLocation $entity, Request $request, array $post): array
     {
         $errors = [];
         $picture = (new CategoryPicture($entity->getId()))

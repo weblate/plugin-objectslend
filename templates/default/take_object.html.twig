@@ -19,7 +19,6 @@
 {% if takeorgive == 'take' %}
     data-rent-price="{{ object.getRentPrice() }}"
     data-per-day="{{ object.isPricePerDay() ? 1 : 0 }}"
-    data-status-days="{{ status_days|json_encode }}"
     data-locale="{{ i18n.getWebID() }}"
 {% endif %}
 >
@@ -106,20 +105,6 @@
                     } %}
                 {% endif %}
 
-                {# members only choose when there is something to choose from #}
-                {% if can('objectslend:lend') or statuses|length > 1 %}
-                    {{ lend.statusSelect(
-                        'status',
-                        can('objectslend:lend') ? _T("Status:", "objectslend") : _T("Borrow type:", "objectslend"),
-                        statuses,
-                        -1,
-                        'days',
-                        default_status
-                    ) }}
-                {% else %}
-                    <input type="hidden" name="status" id="status" value="{{ default_status }}"/>
-                {% endif %}
-
                 {% include "components/forms/date.html.twig" with {
                     id: 'expected_return',
                     value: date_forecast,
@@ -181,7 +166,9 @@
                     {{ _T("From %begindate to %enddate", "objectslend")|replace({"%begindate": last_rent.getDateBegin(), "%enddate": "now"|date(_T("Y-m-d"))}) }}
                 </p>
 
-                {{ lend.statusSelect('status', _T("Where is it put back?", "objectslend"), statuses, -1) }}
+                {% if locations|length > 0 %}
+                    {{ lend.locationSelect('location_id', _T("Where is it put back?", "objectslend"), locations, object.getLocationId(), false) }}
+                {% endif %}
 
                 {% include "components/forms/textarea.html.twig" with {
                     id: 'comments',

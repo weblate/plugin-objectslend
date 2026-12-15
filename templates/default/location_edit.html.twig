@@ -1,0 +1,41 @@
+{#
+ # This file is part of Galette Objects Lend plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    <form action="{% if location.getId() %}{{ url_for("objectslend_location_action_edit", {"id": location.getId()}) }}{% else %}{{ url_for("objectslend_location_action_add") }}{% endif %}" method="post" class="ui form">
+        <div class="ui styled fluid accordion field">
+            <div class="active title" role="heading" aria-level="2">
+                <i class="icon dropdown" aria-hidden="true"></i>
+                {{ _T("Storage location", "objectslend") }}
+            </div>
+            <div class="active content">
+                {% include "components/forms/text.html.twig" with {
+                    id: 'name',
+                    component_class: 'inline field',
+                    value: location.getName(),
+                    label: _T("Name:", "objectslend"),
+                    required: true
+                } %}
+
+                {% include "components/forms/checkbox.html.twig" with {
+                    id: 'is_active',
+                    value: 1,
+                    label: _T("Active:", "objectslend"),
+                    checked: location.isActive()
+                } %}
+            </div>
+        </div>
+
+        <div class="ui basic center aligned fitted segment">
+            <button type="submit" name="valid" class="action ui labeled icon primary button">
+                <i class="save icon" aria-hidden="true"></i> {{ _T("Save") }}
+            </button>
+            <input type="hidden" name="id" id="id" value="{{ location.getId() }}"/>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,117 @@
+{#
+ # This file is part of Galette Objects Lend plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends 'elements/list.html.twig' %}
+
+{% set nb = nb_locations %}
+
+{% set columns = [
+    {
+        'label': '#', order: constant('GaletteObjectsLend\\Repository\\Locations::ORDERBY_ID'),
+        'collapse': true
+    },
+    {'label': _T("Location", "objectslend"), order: constant('GaletteObjectsLend\\Repository\\Locations::ORDERBY_NAME')},
+    {
+        'label': _T("Active", "objectslend"), order: constant('GaletteObjectsLend\\Repository\\Locations::ORDERBY_ACTIVE'),
+        'collapse': true
+    }
+] %}
+
+{% set form = {
+    'order': {
+        'name': "objectslend_locations"
+    }
+} %}
+
+{% import "macros.twig" as macros %}
+{% import "@PluginGaletteObjectslend/macros.twig" as lend %}
+
+{% block infoline %}
+    {% set infoline = {
+        'label': _Tn("%1$s location", "%1$s locations", nb, "objectslend")|format(nb),
+        'route': {
+            'name': 'objectslend_filter_locations'
+        }
+    } %}
+    {{ parent() }}
+{% endblock %}
+
+{% block infoline_actions %}
+    <a
+            class="ui tiny labeled icon button"
+            href="{{ url_for("objectslend_location_add") }}"
+    >
+        <i class="plus circle green icon" aria-hidden="true"></i>
+        {{ _T("Add a location", "objectslend") }}
+    </a>
+{% endblock %}
+
+{% block search %}
+    <form action="{{ url_for("objectslend_filter_locations") }}" method="post" id="filtre" class="ui form filters">
+        <div class="ui secondary yellow segment">
+            {{ lend.searchField(filters.filter_str) }}
+            <div class="fields">
+                {{ lend.triStateFilter('active_filter', 'active', _T("Active:", "objectslend"), filters.active_filter, {dc: constant('GaletteObjectsLend\\Repository\\Locations::ALL'), yes: constant('GaletteObjectsLend\\Repository\\Locations::ACTIVE'), no: constant('GaletteObjectsLend\\Repository\\Locations::INACTIVE')}) }}
+            </div>
+            <div class="fields last-child">
+                {{ lend.filterButtons('sixteen wide') }}
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block body %}
+    {% for location in locations %}
+        <tr class="{% if loop.index is odd %}even{% else %}odd{% endif %}">
+            <td class="collapsing" data-scope="id">
+                {{ location.getId() }}
+            </td>
+            <td data-col-label="{{ _T("Location", "objectslend") }}">
+                {{ location.getName() }}
+            </td>
+            <td class="center collapsing" data-col-label="{{ _T("Active", "objectslend") }}">
+                {% if location.isActive() %}
+                    <i class="check circle green icon tooltip" data-html="{{ _T("Active", "objectslend") }}" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T("Active", "objectslend") }}</span>
+                {% else %}
+                    <i class="times circle red icon tooltip" data-html="{{ _T("Inactive", "objectslend") }}" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T("Inactive", "objectslend") }}</span>
+                {% endif %}
+            </td>
+            <td class="center actions_row collapsing">
+                {% set actions = [
+                    {
+                        'label': _T("Edit %location", "objectslend")|replace({'%location': location.getName()}),
+                        'route': {
+                            'name': 'objectslend_location_edit',
+                            'args': {'id': location.getId()}
+                        },
+                        'icon': 'edit'
+                    }
+                ] %}
+                {% if can('objectslend:remove') %}
+                    {% set actions = actions|merge([
+                        {
+                            'label': _T("Remove %location from database", "objectslend")|replace({'%location': location.getName()}),
+                            'route': {
+                                'name': 'objectslend_remove_location',
+                                'args': {'id': location.getId()}
+                            },
+                            'icon': 'trash red',
+                            'extra_class': 'delete'
+                        }
+                    ]) %}
+                {% endif %}
+
+                {% for action in actions %}
+                    {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class ?? '') }}
+                {% endfor %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="{{ columns_count }}" class="emptylist">{{ _T("No location has been found", "objectslend") }}</td></tr>
+    {% endfor %}
+{% endblock %}

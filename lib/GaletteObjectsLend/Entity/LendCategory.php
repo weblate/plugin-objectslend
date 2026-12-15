@@ -30,11 +30,13 @@ class LendCategory
     private array $fields = [
         'category_id' => 'integer',
         'name' => 'varchar(100)',
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
+        'rent_days' => 'integer'
     ];
     private ?int $category_id = null;
     private ?string $name = null;
     private bool $is_active = true;
+    private ?int $rent_days = null;
     private int $objects_nb = 0;
     private float $objects_price_sum = 0.0;
     private CategoryPicture $picture;
@@ -86,6 +88,7 @@ class LendCategory
         $this->category_id = (int)$r['category_id'];
         $this->name = $r['name'] !== null ? (string)$r['name'] : null;
         $this->is_active = $r['is_active'] == '1';
+        $this->rent_days = is_numeric($r['rent_days'] ?? null) ? (int)$r['rent_days'] : null;
 
         if (isset($r['objects_count'])) {
             $this->objects_nb = (int)$r['objects_count'];
@@ -259,5 +262,24 @@ class LendCategory
     public function getObjectsNb(): int
     {
         return $this->objects_nb;
+    }
+
+    /**
+     * Get default number of borrow days, expected return day included
+     */
+    public function getRentDays(): ?int
+    {
+        return $this->rent_days;
+    }
+
+    /**
+     * Set default number of borrow days
+     *
+     * @param ?int $days Number of days, null for none
+     */
+    public function setRentDays(?int $days): self
+    {
+        $this->rent_days = $days !== null && $days > 0 ? $days : null;
+        return $this;
     }
 }

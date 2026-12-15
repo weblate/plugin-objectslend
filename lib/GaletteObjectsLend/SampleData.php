@@ -15,22 +15,22 @@ use Galette\Entity\Adherent;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 use Throwable;
 
 /**
- * Sample data: categories, statuses, objects and their rents history
+ * Sample data: categories, locations, objects and their rents history
  *
  * Data live in `scripts/sample-data.json`. Dates there are days relative to
- * the import, so a history loaded today reads as recent. The last rent of each
- * object is its current one, it is never closed.
+ * the import, so a history loaded today reads as recent. A rent without end
+ * is the object current one.
  *
- * Categories and statuses are looked up by name and created if missing. Rents
+ * Categories and locations are looked up by name and created if missing. Rents
  * are given to existing members, picked by their position in the list passed
- * in; with no members, rents are anonymous.
+ * in; with no members, there are no rents.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
- * @phpstan-type Rent array{status: string, member?: int, begin: int, end?: int, comment?: string}
+ * @phpstan-type Rent array{member: int, begin: int, end?: int, forecast?: int, comment?: string}
  * @phpstan-type Item array{
  *     name: string,
  *     description: string,
@@ -42,6 +42,8 @@ use Throwable;
  *     weight: float|int,
  *     category: ?string,
  *     active: bool,
+ *     location: ?string,
+ *     maintenance?: bool,
  *     rents: list<Rent>
  * }
  */
@@ -51,8 +53,8 @@ final class SampleData
 
     /** @var array<string, int> Category key => id */
     private array $categories = [];
-    /** @var array<string, int> Status key => id */
-    private array $statuses = [];
+    /** @var array<string, int> Location key => id */
+    private array $locations = [];
 
     /**
      * Constructor
@@ -104,12 +106,12 @@ final class SampleData
      *
      * @param list<int> $members Members to give rents to
      *
-     * @return array{categories: int, statuses: int, objects: int, rents: int} What was created
+     * @return array{categories: int, locations: int, objects: int, rents: int} What was created
      */
     public function load(array $members): array
     {
         $data = $this->read();
-        $created = ['categories' => 0, 'statuses' => 0, 'objects' => 0, 'rents' => 0];
+        $created = ['categories' => 0, 'locations' => 0, 'objects' => 0, 'rents' => 0];
 
         $need_transaction = !$this->zdb->inTransaction();
         try {
@@ -120,8 +122,8 @@ final class SampleData
             foreach ($data['categories'] as $category) {
                 $created['categories'] += (int)$this->addCategory($category);
             }
-            foreach ($data['statuses'] as $status) {
-                $created['statuses'] += (int)$this->addStatus($status);
+            foreach ($data['locations'] as $location) {
+                $created['locations'] += (int)$this->addLocation($location);
             }
             foreach ($data['objects'] as $item) {
                 $created['rents'] += $this->addObject($item, $members);
@@ -145,15 +147,15 @@ final class SampleData
      * Remove sample data, in a single transaction
      *
      * Objects are found by their serial number, with their rents. Categories
-     * and statuses are found by name, and only removed when nothing else uses
+     * and locations are found by name, and only removed when nothing else uses
      * them.
      *
-     * @return array{categories: int, statuses: int, objects: int, rents: int} What was removed
+     * @return array{categories: int, locations: int, objects: int, rents: int} What was removed
      */
     public function remove(): array
     {
         $data = $this->read();
-        $removed = ['categories' => 0, 'statuses' => 0, 'objects' => 0, 'rents' => 0];
+        $removed = ['categories' => 0, 'locations' => 0, 'objects' => 0, 'rents' => 0];
 
         $need_transaction = !$this->zdb->inTransaction();
         try {
@@ -192,12 +194,12 @@ final class SampleData
                 names: array_column($data['categories'], 'name'),
                 referencer: LEND_PREFIX . LendObject::TABLE
             );
-            $removed['statuses'] = $this->removeUnused(
-                table: LEND_PREFIX . LendStatus::TABLE,
-                pk: LendStatus::PK,
-                column: 'status_text',
-                names: array_column($data['statuses'], 'text'),
-                referencer: LEND_PREFIX . LendRent::TABLE
+            $removed['locations'] = $this->removeUnused(
+                table: LEND_PREFIX . LendLocation::TABLE,
+                pk: LendLocation::PK,
+                column: 'name',
+                names: array_column($data['locations'], 'name'),
+                referencer: LEND_PREFIX . LendObject::TABLE
             );
 
             if ($need_transaction) {
@@ -247,8 +249,8 @@ final class SampleData
      * Read and check data file
      *
      * @return array{
-     *     categories: list<array{key: string, name: string, active: bool}>,
-     *     statuses: list<array{key: string, text: string, in_stock: bool, active: bool, days?: int}>,
+     *     categories: list<array{key: string, name: string, active: bool, days?: int}>,
+     *     locations: list<array{key: string, name: string, active: bool}>,
      *     objects: list<Item>
      * }
      */
@@ -259,7 +261,7 @@ final class SampleData
             throw new \RuntimeException(sprintf('Unable to read sample data file %s', $this->file));
         }
         $data = json_decode($contents, associative: true, flags: JSON_THROW_ON_ERROR);
-        if (!is_array($data) || !isset($data['categories'], $data['statuses'], $data['objects'])) {
+        if (!is_array($data) || !isset($data['categories'], $data['locations'], $data['objects'])) {
             throw new \RuntimeException(sprintf('Invalid sample data file %s', $this->file));
         }
         return $data;
@@ -268,7 +270,7 @@ final class SampleData
     /**
      * Get category, create it if missing
      *
-     * @param array{key: string, name: string, active: bool} $data Category data
+     * @param array{key: string, name: string, active: bool, days?: int} $data Category data
      *
      * @return bool Whether it has been created
      */
@@ -284,38 +286,34 @@ final class SampleData
         }
 
         $category = new LendCategory($this->zdb);
-        $category->setName($data['name'])->setActive($data['active']);
+        $category->setName($data['name'])->setActive($data['active'])->setRentDays($data['days'] ?? null);
         $category->store();
         $this->categories[$data['key']] = (int)$category->getId();
         return true;
     }
 
     /**
-     * Get status, create it if missing
+     * Get location, create it if missing
      *
-     * @param array{key: string, text: string, in_stock: bool, active: bool, days?: int} $data Status data
+     * @param array{key: string, name: string, active: bool} $data Location data
      *
      * @return bool Whether it has been created
      */
-    private function addStatus(array $data): bool
+    private function addLocation(array $data): bool
     {
-        $select = $this->zdb->select(LEND_PREFIX . LendStatus::TABLE)
-            ->where(['status_text' => $data['text']])
+        $select = $this->zdb->select(LEND_PREFIX . LendLocation::TABLE)
+            ->where(['name' => $data['name']])
             ->limit(1);
         $row = $this->zdb->execute($select)->current();
         if ($row) {
-            $this->statuses[$data['key']] = (int)$row[LendStatus::PK];
+            $this->locations[$data['key']] = (int)$row[LendLocation::PK];
             return false;
         }
 
-        $status = new LendStatus($this->zdb);
-        $status
-            ->setText($data['text'])
-            ->setInStock($data['in_stock'])
-            ->setActive($data['active'])
-            ->setRentDayNumber($data['days'] ?? null);
-        $status->store();
-        $this->statuses[$data['key']] = (int)$status->getId();
+        $location = new LendLocation($this->zdb);
+        $location->setName($data['name'])->setActive($data['active']);
+        $location->store();
+        $this->locations[$data['key']] = (int)$location->getId();
         return true;
     }
 
@@ -340,30 +338,38 @@ final class SampleData
             ->setDimension($data['dimension'])
             ->setWeight((float)$data['weight'])
             ->setActive($data['active'])
-            ->setCategoryId($data['category'] !== null ? $this->categories[$data['category']] : null);
+            ->setCategoryId($data['category'] !== null ? $this->categories[$data['category']] : null)
+            ->setLocationId($data['location'] !== null ? $this->locations[$data['location']] : null)
+            ->setInMaintenance($data['maintenance'] ?? false);
         $object->store();
         $object_id = (int)$object->getId();
 
-        $rent = null;
-        $last = count($data['rents']) - 1;
-        foreach ($data['rents'] as $i => $entry) {
+        if ($members === []) {
+            return 0;
+        }
+
+        $current = null;
+        foreach ($data['rents'] as $entry) {
             $rent = new LendRent($this->zdb);
             $rent
                 ->setObjectId($object_id)
-                ->setStatusId($this->statuses[$entry['status']])
-                ->setAdherentId($this->getMember($entry['member'] ?? null, $members))
+                ->setAdherentId($this->getMember($entry['member'], $members))
                 ->setComments($entry['comment'] ?? '')
                 ->setDateBegin($this->getDate($entry['begin']));
-            //the last rent is the current one
-            if ($i < $last && isset($entry['end'])) {
+            if (isset($entry['forecast'])) {
+                $rent->setDateForecast(substr($this->getDate($entry['forecast']), 0, 10));
+            }
+            if (isset($entry['end'])) {
                 $rent->setDateEnd($this->getDate($entry['end']));
+            } else {
+                $current = $rent;
             }
             $rent->store();
         }
 
-        if ($rent !== null) {
+        if ($current !== null) {
             $update = $this->zdb->update(LEND_PREFIX . LendObject::TABLE)
-                ->set([LendRent::PK => $rent->getId()])
+                ->set([LendRent::PK => $current->getId()])
                 ->where([LendObject::PK => $object_id]);
             $this->zdb->execute($update);
         }
@@ -374,14 +380,11 @@ final class SampleData
     /**
      * Get member for a rent
      *
-     * @param ?int      $position Member position in sample data
-     * @param list<int> $members  Available members
+     * @param int                 $position Member position in sample data
+     * @param non-empty-list<int> $members  Available members
      */
-    private function getMember(?int $position, array $members): ?int
+    private function getMember(int $position, array $members): int
     {
-        if ($position === null || count($members) === 0) {
-            return null;
-        }
         return $members[$position % count($members)];
     }
 

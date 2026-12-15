@@ -196,7 +196,7 @@ class Objects extends GaletteTestCase
         $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_WEIGHT;
         $this->assertCount(4, $objects->getObjectsList(as_objects: true));
 
-        $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_STATUS;
+        $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_LOCATION;
         $this->assertCount(4, $objects->getObjectsList(as_objects: true));
 
         $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_BDATE;
@@ -271,6 +271,7 @@ class Objects extends GaletteTestCase
             'rent_price' => false,
             'dimension' => false,
             'weight' => false,
+            'location' => false,
             'date_forecast' => false,
         ];
         $this->assertSame($empty, \GaletteObjectsLend\Repository\Objects::getFilledFields([]));

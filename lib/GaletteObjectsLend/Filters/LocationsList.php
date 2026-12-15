@@ -11,29 +11,26 @@ declare(strict_types=1);
 namespace GaletteObjectsLend\Filters;
 
 use Galette\Core\Pagination;
-use GaletteObjectsLend\Repository\Status;
+use GaletteObjectsLend\Repository\Locations;
 
 /**
- * Status list filters and paginator
+ * Storage locations list filters and paginator
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *
  * @property ?string $filter_str
  * @property ?int    $active_filter
- * @property ?int    $stock_filter
  */
-class StatusList extends Pagination
+class LocationsList extends Pagination
 {
     use ListFilters;
-
-    private ?int $stock_filter = null;
 
     /**
      * Returns the field we want to default set order to
      */
     protected function getDefaultOrder(): int|string
     {
-        return Status::ORDERBY_NAME;
+        return Locations::ORDERBY_NAME;
     }
 
     /**
@@ -43,7 +40,6 @@ class StatusList extends Pagination
     {
         parent::reinit();
         $this->reinitListFilters();
-        $this->stock_filter = null;
     }
 
     /**
@@ -53,7 +49,7 @@ class StatusList extends Pagination
      */
     protected function getOwnFilters(): array
     {
-        return ['stock_filter'];
+        return [];
     }
 
     /**
@@ -64,14 +60,6 @@ class StatusList extends Pagination
      */
     protected function setOwnFilter(string $name, mixed $value): bool
     {
-        if ($name !== 'stock_filter') {
-            return false;
-        }
-        $this->stock_filter = $this->toChoice(
-            $name,
-            $value,
-            [Status::DC_STOCK, Status::IN_STOCK, Status::OUT_STOCK]
-        ) ?? $this->stock_filter;
-        return true;
+        return false;
     }
 }

@@ -81,17 +81,25 @@
                         rightlabel: _T("Kg", "objectslend")
                     } %}
 
+                    {% if locations|length > 0 or object.getLocationId() %}
+                        {{ lend.locationSelect('location_id', _T("Storage location:", "objectslend"), locations, object.getLocationId(), true) }}
+                    {% endif %}
+
+                    {% include "components/forms/checkbox.html.twig" with {
+                        id: 'in_maintenance',
+                        value: 1,
+                        label: _T("In maintenance:", "objectslend"),
+                        tip: _T("Object cannot be borrowed while it is in maintenance: repair, cleaning, missing piece...", "objectslend"),
+                        checked: object.isInMaintenance()
+                    } %}
+
                     {% include "components/forms/checkbox.html.twig" with {
                         id: 'is_active',
                         value: 1,
                         label: _T("Active:", "objectslend"),
+                        tip: _T("Uncheck once the object is withdrawn: sold, given, destroyed...", "objectslend"),
                         checked: object.isObjectActive()
                     } %}
-
-
-                    {% if not object.getId() %}
-                        {{ lend.statusSelect('1st_status', _T("Where is the object?", "objectslend"), statuses, 0) }}
-                    {% endif %}
                 </div>
 
                 <div class="ui basic center aligned fitted segment">
@@ -160,29 +168,30 @@
                     </a>
                 </div>
 
-                <form action="{{ url_for("objectslend_object_updatestatus", {"id": object.getId()}) }}" method="post" class="ui form segment">
-                    <div class="ui small header">{{ _T("Change status", "objectslend") }}</div>
-                            {{ lend.statusSelect('new_status', _T("Status", "objectslend"), statuses, -1, 'stock') }}
-
-                            {% include "components/forms/text.html.twig" with {
-                                id: 'new_comment',
-                                value: '',
-                                label: _T("Comments", "objectslend"),
-                                size: 100
-                            } %}
-
-                            {% include 'components/forms/member_dropdown.html.twig' with {
-                                'id': 'new_adh',
-                                'label': _T("Member", "objectslend"),
-                                'value': null,
-                                'component_class': 'field'
-                            } %}
-
-                    <button type="submit" class="ui fluid labeled icon primary button action">
-                        <i class="exchange alternate icon" aria-hidden="true"></i> {{ _T("Change status", "objectslend") }}
-                    </button>
-                    <input type="hidden" name="object_id" value="{{ object.getId() }}">
-                </form>
+                <div class="ui segment">
+                    <div class="ui small header">{{ _T("Availability", "objectslend") }}</div>
+                    {% if object.getRentId() %}
+                        <p>
+                            <span class="ui orange label">{{ _T("Borrowed", "objectslend") }}</span>
+                            {{ _T("by %member since %date", "objectslend")|replace({'%member': object.getMemberName(), '%date': object.getDateBegin()}) }}
+                            {% if object.getDateForecast() != '' %}
+                                <br/>{{ _T("Expected return: %date", "objectslend")|replace({'%date': object.getDateForecast()}) }}
+                            {% endif %}
+                        </p>
+                        <a href="{{ url_for("objectslend_object_take", {"action": "return", "id": object.getId()}) }}" class="ui fluid labeled icon button">
+                            <i class="share orange icon" aria-hidden="true"></i> {{ _T("Give back", "objectslend") }}
+                        </a>
+                    {% elseif object.isInMaintenance() %}
+                        <p><span class="ui grey label">{{ _T("In maintenance", "objectslend") }}</span></p>
+                    {% else %}
+                        <p><span class="ui green label">{{ _T("Available", "objectslend") }}</span></p>
+                        {% if object.isActive() and can('objectslend:lend') %}
+                            <a href="{{ url_for("objectslend_object_take", {"action": "take", "id": object.getId()}) }}" class="ui fluid labeled icon button">
+                                <i class="shopping basket icon" aria-hidden="true"></i> {{ _T("Lend object", "objectslend") }}
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
         {% endif %}
             </div>
         </div>
@@ -192,7 +201,6 @@
 
 {% block javascripts %}
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
-            {% include "elements/js/choose_adh.js.twig" with {js_chosen_id: '#new_adh'} %}
             {% include "@PluginGaletteObjectslend/history_modal.js.twig" %}
 
             $(function() {

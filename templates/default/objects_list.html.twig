@@ -64,8 +64,14 @@
     ]) %}
 {% endif %}
 
+{% if filled.location %}
+    {% set columns = columns|merge([
+        {'label': _T("Location", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_LOCATION")},
+    ]) %}
+{% endif %}
+
 {% set columns = columns|merge([
-    {'label': _T("Status", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_STATUS")},
+    {'label': _T("Availability", "objectslend")},
     {
         'label': _T("Since", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_BDATE"),
         'collapse': true
@@ -221,10 +227,19 @@
                     {{ object.getWeight()|format_number({fraction_digit: 3}, 'decimal', 'default', i18n.getWebID()) }}
                 </td>
             {% endif %}
-            <td data-col-label="{{ _T("Status", "objectslend") }}">
-                {% if object.getStatusText() %}
-                    {{ object.getStatusText() }}{% if object.inStock() %} ({{ _T("In stock", "objectslend") }}){% endif %}
-                {% else %}-{% endif %}
+            {% if filled.location %}
+                <td data-col-label="{{ _T("Location", "objectslend") }}">
+                    {{ object.getLocationName() ?? '-' }}
+                </td>
+            {% endif %}
+            <td data-col-label="{{ _T("Availability", "objectslend") }}">
+                {% if object.getRentId() %}
+                    <span class="ui orange label">{{ _T("Borrowed", "objectslend") }}</span>
+                {% elseif object.isInMaintenance() %}
+                    <span class="ui grey label">{{ _T("In maintenance", "objectslend") }}</span>
+                {% else %}
+                    <span class="ui green label">{{ _T("Available", "objectslend") }}</span>
+                {% endif %}
             </td>
             <td class="center collapsing" data-col-label="{{ _T("Since", "objectslend") }}">
                 {{ object.getDateBegin() }}
@@ -310,8 +325,8 @@
                     ]) %}
                 {% endif %}
 
-                {% if not object.getRentId() or object.inStock() %}
-                    {% if lendsprefs.enable_member_rent_object or can('objectslend:lend') %}
+                {% if not object.getRentId() %}
+                    {% if not object.isInMaintenance() and object.isActive() and (lendsprefs.enable_member_rent_object or can('objectslend:lend')) %}
                         {% set actions = [
                             {
                                 'label': _T("Take away", "objectslend"),
@@ -326,7 +341,7 @@
                             }
                         ]|merge(actions) %}
                     {% endif %}
-                {% elseif can('objectslend:lend') or login.id == object.getIdAdh() %}
+                {% elseif can('objectslend:lend') or (lendsprefs.enable_member_rent_object and login.id == object.getIdAdh()) %}
                     {% set actions = [
                         {
                             'label': _T("Give back", "objectslend"),

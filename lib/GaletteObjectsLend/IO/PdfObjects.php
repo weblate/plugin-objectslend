@@ -118,7 +118,7 @@ class PdfObjects extends Pdf
             'rent_price' => _T("Borrow price", "objectslend"),
             'dimension' => _T("Dimensions", "objectslend"),
             'weight' => _T("Weight", "objectslend"),
-            'status' => _T("Status", "objectslend"),
+            'location' => _T("Location", "objectslend"),
             'date' => _T("Since", "objectslend"),
             'adherent' => _T("Member", "objectslend"),
             'forecast' => _T("Return", "objectslend")
@@ -154,7 +154,7 @@ class PdfObjects extends Pdf
             'rent_price' => 17,
             'dimension' => 28,
             'weight' => 16,
-            'status' => 26,
+            'location' => 26,
             'date' => 22,
             'adherent' => 26,
             'forecast' => 22
@@ -208,8 +208,10 @@ class PdfObjects extends Pdf
             }
 
             $fill = null;
-            if (!$object->inStock()) {
+            if ($object->getRentId() !== null) {
                 $fill = $row % 2 == 0 ? '#ffbd40' : '#ffd687';
+            } elseif ($object->isInMaintenance()) {
+                $fill = $row % 2 == 0 ? '#c8c8c8' : '#e0e0e0';
             }
             $row++;
 
@@ -237,7 +239,7 @@ class PdfObjects extends Pdf
                     decimal_separator: ',',
                     thousands_separator: ' '
                 ), 'R'],
-                'status' => [$object->getStatusText(), 'L'],
+                'location' => [$object->getLocationName() ?? '', 'L'],
                 'date' => [$object->getDateBegin(), 'L'],
                 'adherent' => [$object->getMemberName(), 'L'],
                 'forecast' => [$object->getDateForecast(), 'L']

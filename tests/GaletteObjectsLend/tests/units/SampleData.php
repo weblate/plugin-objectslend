@@ -14,7 +14,7 @@ use Galette\Tests\GaletteTestCase;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\Repository\Rents;
 
 /**
@@ -46,12 +46,12 @@ class SampleData extends GaletteTestCase
     }
 
     /**
-     * Remove objects, rents, categories and statuses
+     * Remove objects, rents, categories and locations
      */
     private function emptyCatalog(): void
     {
         $this->zdb->execute($this->zdb->update(LEND_PREFIX . LendObject::TABLE)->set([LendRent::PK => null]));
-        foreach ([LendRent::TABLE, LendObject::TABLE, LendCategory::TABLE, LendStatus::TABLE] as $table) {
+        foreach ([LendRent::TABLE, LendObject::TABLE, LendCategory::TABLE, LendLocation::TABLE] as $table) {
             $this->zdb->execute($this->zdb->delete(LEND_PREFIX . $table));
         }
     }
@@ -94,7 +94,7 @@ class SampleData extends GaletteTestCase
         $this->assertSame(
             [
                 'categories' => count($data['categories']) - 1,
-                'statuses' => count($data['statuses']),
+                'locations' => count($data['locations']),
                 'objects' => count($data['objects']),
                 'rents' => $nb_rents
             ],
@@ -104,20 +104,31 @@ class SampleData extends GaletteTestCase
         $this->assertSame(count($data['objects']), $this->countRows(LendObject::TABLE));
         $this->assertSame($nb_rents, $this->countRows(LendRent::TABLE));
 
-        //every object has a current rent, the last one, still open
+        //a rent left open is the object current one, objects without are available
         $rents_repo = new Rents($this->zdb);
+        $lent = 0;
         foreach ($this->zdb->execute($this->zdb->select(LEND_PREFIX . LendObject::TABLE)) as $row) {
-            $this->assertNotNull($row['rent_id'], $row['name']);
             $rents = $rents_repo->getForObject((int)$row['object_id']);
-            $open = array_filter($rents, fn(LendRent $rent) => $rent->getDateEnd() === '');
+            $open = array_values(array_filter($rents, fn(LendRent $rent) => $rent->getDateEnd() === ''));
+            if ($row['rent_id'] === null) {
+                $this->assertCount(0, $open, $row['name']);
+                continue;
+            }
+            ++$lent;
             $this->assertCount(1, $open, $row['name']);
-            $this->assertSame((int)$row['rent_id'], array_values($open)[0]->getId());
+            $this->assertSame((int)$row['rent_id'], $open[0]->getId());
         }
+        $this->assertGreaterThan(0, $lent);
 
-        //rents with a member are given to the only one available
-        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE);
-        $select->where->isNotNull('adherent_id');
-        foreach ($this->zdb->execute($select) as $row) {
+        //some objects are in maintenance, stored somewhere
+        $select = $this->zdb->select(LEND_PREFIX . LendObject::TABLE)->where(['in_maintenance' => true]);
+        $this->assertGreaterThan(0, $this->zdb->execute($select)->count());
+        $select = $this->zdb->select(LEND_PREFIX . LendObject::TABLE);
+        $select->where->isNotNull(LendLocation::PK);
+        $this->assertGreaterThan(0, $this->zdb->execute($select)->count());
+
+        //rents are given to the only member available
+        foreach ($this->zdb->execute($this->zdb->select(LEND_PREFIX . LendRent::TABLE)) as $row) {
             $this->assertSame((int)$member->id, (int)$row['adherent_id']);
         }
     }
@@ -137,26 +148,26 @@ class SampleData extends GaletteTestCase
         $sample = new \GaletteObjectsLend\SampleData($this->zdb);
         $created = $sample->load([(int)$this->getMemberOne()->id]);
 
-        //an object of the user, in a sample category and rented with a sample status
+        //an object of the user, in a sample category and location, and rented
         $select = $this->zdb->select(LEND_PREFIX . LendCategory::TABLE)
             ->where(['name' => $data['categories'][0]['name']]);
         $category_id = (int)$this->zdb->execute($select)->current()[LendCategory::PK];
-        $select = $this->zdb->select(LEND_PREFIX . LendStatus::TABLE)
-            ->where(['status_text' => $data['statuses'][0]['text']]);
-        $status_id = (int)$this->zdb->execute($select)->current()[LendStatus::PK];
+        $select = $this->zdb->select(LEND_PREFIX . LendLocation::TABLE)
+            ->where(['name' => $data['locations'][0]['name']]);
+        $location_id = (int)$this->zdb->execute($select)->current()[LendLocation::PK];
 
         $object = new LendObject($this->zdb);
-        $object->setName('User object')->setSerialNumber('USER-001')->setCategoryId($category_id);
+        $object->setName('User object')->setSerialNumber('USER-001')->setCategoryId($category_id)->setLocationId($location_id);
         $object->store();
         $rent = new LendRent($this->zdb);
-        $rent->setObjectId((int)$object->getId())->setStatusId($status_id)->setComments('');
+        $rent->setObjectId((int)$object->getId())->setAdherentId((int)$this->getMemberOne()->id)->setComments('');
         $rent->store();
 
         $removed = $sample->remove();
         $this->assertSame(
             [
                 'categories' => $created['categories'] - 1,
-                'statuses' => $created['statuses'] - 1,
+                'locations' => $created['locations'] - 1,
                 'objects' => $created['objects'],
                 'rents' => $created['rents']
             ],
@@ -165,25 +176,26 @@ class SampleData extends GaletteTestCase
         $this->assertSame(1, $this->countRows(LendObject::TABLE));
         $this->assertSame(1, $this->countRows(LendRent::TABLE));
         $this->assertSame(1, $this->countRows(LendCategory::TABLE));
-        $this->assertSame(1, $this->countRows(LendStatus::TABLE));
+        $this->assertSame(1, $this->countRows(LendLocation::TABLE));
 
         //nothing left to remove
         $this->assertSame(
-            ['categories' => 0, 'statuses' => 0, 'objects' => 0, 'rents' => 0],
+            ['categories' => 0, 'locations' => 0, 'objects' => 0, 'rents' => 0],
             $sample->remove()
         );
     }
 
     /**
-     * Rents are anonymous without members
+     * No rents without members: every object is available
      */
     public function testLoadWithoutMembers(): void
     {
-        (new \GaletteObjectsLend\SampleData($this->zdb))->load([]);
-        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE);
-        $select->where->isNotNull('adherent_id');
+        $created = (new \GaletteObjectsLend\SampleData($this->zdb))->load([]);
+        $this->assertSame(0, $created['rents']);
+        $this->assertSame(0, $this->countRows(LendRent::TABLE));
+        $select = $this->zdb->select(LEND_PREFIX . LendObject::TABLE);
+        $select->where->isNotNull(LendRent::PK);
         $this->assertCount(0, $this->zdb->execute($select));
-        $this->assertGreaterThan(0, $this->countRows(LendRent::TABLE));
     }
 
     /**

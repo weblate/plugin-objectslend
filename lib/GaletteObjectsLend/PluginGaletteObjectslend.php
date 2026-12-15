@@ -24,7 +24,6 @@ use Galette\Core\GalettePlugin;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendRent;
-use GaletteObjectsLend\Entity\LendStatus;
 
 /**
  * Plugin Galette Objects Lend
@@ -66,13 +65,13 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
             ),
             new Permission(
                 name: 'objectslend:configure',
-                label: _T('Manage objects categories and borrow statuses', 'objectslend'),
+                label: _T('Manage objects categories and storage locations', 'objectslend'),
                 level: Authentication::ACCESS_STAFF,
                 group: false
             ),
             new Permission(
                 name: 'objectslend:remove',
-                label: _T('Remove objects, categories and borrow statuses', 'objectslend'),
+                label: _T('Remove objects, categories and storage locations', 'objectslend'),
                 level: Authentication::ACCESS_ADMIN,
                 group: false
             )
@@ -109,10 +108,10 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
 
         if ($this->accessControl->can('objectslend:configure')) {
             $menus['galetteplugin_objectslends']['items'][] = [
-                'label' => _T("Borrow status", "objectslend"),
+                'label' => _T("Storage locations", "objectslend"),
                 'route' => [
-                    'name' => 'objectslend_statuses',
-                    'aliases' => ['objectslend_status_add', 'objectslend_status_edit']
+                    'name' => 'objectslend_locations',
+                    'aliases' => ['objectslend_location_add', 'objectslend_location_edit']
                 ]
             ];
         }
@@ -178,7 +177,6 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
             $this->zdb->tableExists(LEND_PREFIX . LendCategory::TABLE)
                 && $this->zdb->tableExists(LEND_PREFIX . LendObject::TABLE)
                 && $this->zdb->tableExists(LEND_PREFIX . LendRent::TABLE)
-                && $this->zdb->tableExists(LEND_PREFIX . LendStatus::TABLE)
         ;
     }
 
@@ -187,7 +185,8 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
      *
      * Parameters table has been dropped in 1.1, when preferences moved to core;
      * pictures tables in 1.2, when pictures were stored on disk only; objects
-     * available count in 1.3.
+     * available count in 1.3; statuses in 1.4, when they were split into
+     * locations, maintenance and borrow durations.
      */
     public function getLegacyDbVersion(): ?float
     {
@@ -204,6 +203,9 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
             if ($column->getName() === 'nb_available') {
                 return 1.2;
             }
+        }
+        if ($this->zdb->tableExists(LEND_PREFIX . 'status')) {
+            return 1.3;
         }
         return null;
     }

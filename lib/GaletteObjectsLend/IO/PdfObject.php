@@ -156,11 +156,18 @@ class PdfObject extends Pdf
             );
         }
         $this->addLine(_T("Active", "objectslend"), $object->isObjectActive() ? 'X' : '', $wpic);
-        $this->addLine(_T("Location", "objectslend"), $object->getStatusText(), $wpic);
-        $this->addLine(_T("Since", "objectslend"), $object->getDateBegin(), $wpic);
-        $this->addLine(_T("Member", "objectslend"), $object->getMemberName(), $wpic);
-        if ($object->getDateForecast() !== '') {
-            $this->addLine(_T("Return", "objectslend"), $object->getDateForecast(), $wpic);
+        if ($object->getLocationName() !== null) {
+            $this->addLine(_T("Location", "objectslend"), $object->getLocationName(), $wpic);
+        }
+        if ($object->isInMaintenance()) {
+            $this->addLine(_T("In maintenance", "objectslend"), 'X', $wpic);
+        }
+        if ($object->getRentId() !== null) {
+            $this->addLine(_T("Borrowed since", "objectslend"), $object->getDateBegin(), $wpic);
+            $this->addLine(_T("Member", "objectslend"), $object->getMemberName(), $wpic);
+            if ($object->getDateForecast() !== '') {
+                $this->addLine(_T("Return", "objectslend"), $object->getDateForecast(), $wpic);
+            }
         }
 
         if ($this->getY() < 10 + $hpic) {
@@ -172,10 +179,8 @@ class PdfObject extends Pdf
 
         $col_begin = 33;
         $col_end = 33;
-        $col_status = 30;
-        $col_stock = 25;
-        $col_adh = 30;
-        $col_comments = 40;
+        $col_adh = 50;
+        $col_comments = 75;
 
         $this->setFont('B', 10);
         $this->text(text: _T("History of object loans", "objectslend"), align: 'C');
@@ -184,8 +189,6 @@ class PdfObject extends Pdf
         $columns = [
             [_T("Begin", "objectslend"), $col_begin],
             [_T("End", "objectslend"), $col_end],
-            [_T("Status", "objectslend"), $col_status],
-            [_T("In stock", "objectslend"), $col_stock],
             [_T("Member", "objectslend"), $col_adh],
             [_T("Comments", "objectslend"), $col_comments]
         ];
@@ -199,8 +202,6 @@ class PdfObject extends Pdf
             $this->checkPageBreak();
             $this->text(text: $this->cut($rt->getDateBegin(), $col_begin), w: $col_begin, ln: false, border: 'B', wrap: false);
             $this->text(text: $this->cut($rt->getDateEnd(), $col_end), w: $col_end, ln: false, border: 'B', wrap: false);
-            $this->text(text: $this->cut($rt->getStatusText(), $col_status), w: $col_status, ln: false, border: 'B', wrap: false);
-            $this->text(text: $rt->isInStock() ? '    X' : '', w: $col_stock, ln: false, border: 'B', wrap: false);
             $this->text(text: $this->cut($rt->getMemberName(), $col_adh), w: $col_adh, ln: false, border: 'B', wrap: false);
             $this->text(text: $this->cut($rt->getComments(), $col_comments), w: $col_comments, border: 'B', wrap: false);
         }

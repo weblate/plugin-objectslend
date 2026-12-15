@@ -15,20 +15,20 @@ use DI\Attribute\Inject;
 use Galette\Controllers\Crud\AbstractPluginController;
 use Galette\Core\Pagination;
 use GaletteObjectsLend\Entity\LendCategory;
-use GaletteObjectsLend\Entity\LendStatus;
+use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\Filters\CategoriesList;
-use GaletteObjectsLend\Filters\StatusList;
+use GaletteObjectsLend\Filters\LocationsList;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Throwable;
 
 /**
- * Common code for categories and statuses: list, filter, edit and delete
+ * Common code for categories and storage locations: list, filter, edit and delete
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *
- * @template TEntity of LendCategory|LendStatus
- * @template TFilters of CategoriesList|StatusList
+ * @template TEntity of LendCategory|LendLocation
+ * @template TFilters of CategoriesList|LocationsList
  */
 abstract class AbstractListController extends AbstractPluginController
 {
@@ -81,7 +81,7 @@ abstract class AbstractListController extends AbstractPluginController
      *
      * @return TEntity
      */
-    abstract protected function loadEntity(?int $id): LendCategory|LendStatus;
+    abstract protected function loadEntity(?int $id): LendCategory|LendLocation;
 
     /**
      * Fill entity from posted values
@@ -89,7 +89,7 @@ abstract class AbstractListController extends AbstractPluginController
      * @param TEntity             $entity Entity
      * @param array<string,mixed> $post   Posted values
      */
-    abstract protected function fillEntity(LendCategory|LendStatus $entity, array $post): void;
+    abstract protected function fillEntity(LendCategory|LendLocation $entity, array $post): void;
 
     /**
      * Get edit template name and parameters
@@ -99,7 +99,7 @@ abstract class AbstractListController extends AbstractPluginController
      *
      * @return array{0: string, 1: array<string,mixed>}
      */
-    abstract protected function getEditView(LendCategory|LendStatus $entity, string $action): array;
+    abstract protected function getEditView(LendCategory|LendLocation $entity, string $action): array;
 
     /**
      * Additional work once the entity has been stored
@@ -110,7 +110,7 @@ abstract class AbstractListController extends AbstractPluginController
      *
      * @return array<string> Errors
      */
-    protected function afterStore(LendCategory|LendStatus $entity, Request $request, array $post): array
+    protected function afterStore(LendCategory|LendLocation $entity, Request $request, array $post): array
     {
         return [];
     }
@@ -390,7 +390,7 @@ abstract class AbstractListController extends AbstractPluginController
      *
      * @param TEntity $entity Entity
      */
-    protected function getRemovalRefusal(LendCategory|LendStatus $entity): ?string
+    protected function getRemovalRefusal(LendCategory|LendLocation $entity): ?string
     {
         return null;
     }
@@ -402,7 +402,7 @@ abstract class AbstractListController extends AbstractPluginController
      * @param TEntity   $entity Entity
      * @param Throwable $e      Error
      */
-    private function logError(string $action, LendCategory|LendStatus $entity, Throwable $e): void
+    private function logError(string $action, LendCategory|LendLocation $entity, Throwable $e): void
     {
         Analog::log(
             sprintf(

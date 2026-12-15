@@ -22,7 +22,7 @@ use Laminas\Db\Sql\Predicate\Expression as PredicateExpression;
 use Laminas\Db\Sql\Select;
 
 /**
- * Common code for lists of objects, categories and statuses
+ * Common code for lists of objects, categories and storage locations
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *

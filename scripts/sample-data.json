@@ -1,19 +1,15 @@
 {
-    "_comment": "Sample data for Galette Objects Lend. Dates are days relative to the import; the last rent of each object is its current one. Members are picked among existing ones, by position.",
+    "_comment": "Sample data for Galette Objects Lend. Dates are days relative to the import; a rent without end is the object current one. Members are picked among existing ones, by position.",
     "categories": [
-        {"key": "tools", "name": "Outillage", "active": true},
-        {"key": "garden", "name": "Jardin", "active": true},
-        {"key": "party", "name": "Fêtes et événements", "active": true},
-        {"key": "books", "name": "Ludothèque", "active": true},
+        {"key": "tools", "name": "Outillage", "active": true, "days": 7},
+        {"key": "garden", "name": "Jardin", "active": true, "days": 7},
+        {"key": "party", "name": "Fêtes et événements", "active": true, "days": 7},
+        {"key": "books", "name": "Ludothèque", "active": true, "days": 30},
         {"key": "old", "name": "Ancien matériel", "active": false}
     ],
-    "statuses": [
-        {"key": "shelf", "text": "Local associatif", "in_stock": true, "active": true},
-        {"key": "cellar", "text": "Cave de la mairie", "in_stock": true, "active": true},
-        {"key": "loan", "text": "Prêt courte durée", "in_stock": false, "active": true, "days": 7},
-        {"key": "long", "text": "Prêt longue durée", "in_stock": false, "active": true, "days": 30},
-        {"key": "repair", "text": "En réparation", "in_stock": false, "active": true, "days": 21},
-        {"key": "lost", "text": "Perdu", "in_stock": false, "active": false}
+    "locations": [
+        {"key": "shelf", "name": "Local associatif", "active": true},
+        {"key": "cellar", "name": "Cave de la mairie", "active": true}
     ],
     "objects": [
         {
@@ -23,12 +19,11 @@
             "price": 129.90, "rent_price": 2.00, "per_day": true,
             "dimension": "30x25x10", "weight": 1.8,
             "category": "tools", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "loan", "member": 0, "begin": -95, "end": -90, "comment": "Rendue avec les deux batteries"},
-                {"status": "shelf", "begin": -90, "end": -40},
-                {"status": "loan", "member": 1, "begin": -40, "end": -33},
-                {"status": "shelf", "begin": -33, "end": -3},
-                {"status": "loan", "member": 2, "begin": -3}
+                {"member": 0, "begin": -95, "end": -90, "comment": "Rendue avec les deux batteries"},
+                {"member": 1, "begin": -40, "end": -33},
+                {"member": 2, "begin": -3, "forecast": 3}
             ]
         },
         {
@@ -38,10 +33,9 @@
             "price": 89.00, "rent_price": 1.50, "per_day": true,
             "dimension": "25x20x8", "weight": 2.1,
             "category": "tools", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "loan", "member": 3, "begin": -60, "end": -52, "comment": "Une lame cassée"},
-                {"status": "repair", "begin": -52, "end": -30, "comment": "Changement du guide"},
-                {"status": "shelf", "begin": -30}
+                {"member": 3, "begin": -60, "end": -52, "comment": "Une lame cassée"}
             ]
         },
         {
@@ -51,9 +45,8 @@
             "price": 65.00, "rent_price": 0, "per_day": false,
             "dimension": "150x45x10", "weight": 5.5,
             "category": "tools", "active": true,
-            "rents": [
-                {"status": "cellar", "begin": -200}
-            ]
+            "location": "cellar",
+            "rents": []
         },
         {
             "name": "Ponceuse orbitale",
@@ -62,8 +55,9 @@
             "price": 75.00, "rent_price": 1.00, "per_day": true,
             "dimension": "20x15x15", "weight": 1.6,
             "category": "tools", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "long", "member": 4, "begin": -45, "comment": "Rénovation d'un parquet"}
+                {"member": 4, "begin": -45, "forecast": -16, "comment": "Rénovation d'un parquet"}
             ]
         },
         {
@@ -73,10 +67,9 @@
             "price": 349.00, "rent_price": 5.00, "per_day": false,
             "dimension": "150x50x100", "weight": 28,
             "category": "garden", "active": true,
+            "location": "shelf", "maintenance": true,
             "rents": [
-                {"status": "loan", "member": 1, "begin": -150, "end": -145},
-                {"status": "shelf", "begin": -145, "end": -20},
-                {"status": "repair", "begin": -20, "comment": "Démarreur à changer"}
+                {"member": 1, "begin": -150, "end": -145}
             ]
         },
         {
@@ -86,9 +79,9 @@
             "price": 99.00, "rent_price": 2.00, "per_day": false,
             "dimension": "100x20x20", "weight": 3.9,
             "category": "garden", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "loan", "member": 0, "begin": -12, "end": -10},
-                {"status": "shelf", "begin": -10}
+                {"member": 0, "begin": -12, "end": -10}
             ]
         },
         {
@@ -98,9 +91,8 @@
             "price": 55.00, "rent_price": 0, "per_day": false,
             "dimension": "140x60x60", "weight": 12,
             "category": "garden", "active": true,
-            "rents": [
-                {"status": "shelf", "begin": -300}
-            ]
+            "location": "shelf",
+            "rents": []
         },
         {
             "name": "Barnum 3x6 m",
@@ -109,11 +101,10 @@
             "price": 420.00, "rent_price": 15.00, "per_day": false,
             "dimension": "120x40x40", "weight": 35,
             "category": "party", "active": true,
+            "location": "cellar",
             "rents": [
-                {"status": "loan", "member": 2, "begin": -80, "end": -78, "comment": "Fête de quartier"},
-                {"status": "cellar", "begin": -78, "end": -8},
-                {"status": "loan", "member": 5, "begin": -8, "end": -6, "comment": "Mariage"},
-                {"status": "cellar", "begin": -6}
+                {"member": 2, "begin": -80, "end": -78, "comment": "Fête de quartier"},
+                {"member": 5, "begin": -8, "end": -6, "comment": "Mariage"}
             ]
         },
         {
@@ -123,10 +114,10 @@
             "price": 499.00, "rent_price": 10.00, "per_day": false,
             "dimension": "60x40x35", "weight": 14,
             "category": "party", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "loan", "member": 3, "begin": -30, "end": -29},
-                {"status": "shelf", "begin": -29, "end": -2},
-                {"status": "loan", "member": 0, "begin": -2}
+                {"member": 3, "begin": -30, "end": -29},
+                {"member": 0, "begin": -2, "forecast": 4}
             ]
         },
         {
@@ -136,9 +127,8 @@
             "price": 600.00, "rent_price": 8.00, "per_day": false,
             "dimension": "180x75x5", "weight": 120,
             "category": "party", "active": true,
-            "rents": [
-                {"status": "cellar", "begin": -365}
-            ]
+            "location": "cellar",
+            "rents": []
         },
         {
             "name": "Machine à barbe à papa",
@@ -147,9 +137,9 @@
             "price": 110.00, "rent_price": 4.00, "per_day": false,
             "dimension": "50x50x40", "weight": 8,
             "category": "party", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "loan", "member": 6, "begin": -15, "end": -14},
-                {"status": "shelf", "begin": -14}
+                {"member": 6, "begin": -15, "end": -14}
             ]
         },
         {
@@ -159,12 +149,11 @@
             "price": 45.00, "rent_price": 0, "per_day": false,
             "dimension": "30x30x8", "weight": 1.5,
             "category": "books", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "loan", "member": 4, "begin": -50, "end": -43},
-                {"status": "shelf", "begin": -43, "end": -21},
-                {"status": "loan", "member": 1, "begin": -21, "end": -14},
-                {"status": "shelf", "begin": -14, "end": -5},
-                {"status": "loan", "member": 7, "begin": -5}
+                {"member": 4, "begin": -50, "end": -43},
+                {"member": 1, "begin": -21, "end": -14},
+                {"member": 7, "begin": -5, "forecast": 1}
             ]
         },
         {
@@ -174,9 +163,9 @@
             "price": 35.00, "rent_price": 0, "per_day": false,
             "dimension": "40x20x20", "weight": 3,
             "category": "books", "active": true,
+            "location": null, "maintenance": true,
             "rents": [
-                {"status": "loan", "member": 2, "begin": -70, "end": -60, "comment": "Une quille manquante au retour"},
-                {"status": "lost", "begin": -60, "comment": "Quille numéro 7 jamais retrouvée"}
+                {"member": 2, "begin": -70, "end": -60, "comment": "Une quille manquante au retour"}
             ]
         },
         {
@@ -186,9 +175,8 @@
             "price": 150.00, "rent_price": 0, "per_day": false,
             "dimension": "40x40x50", "weight": 9,
             "category": "old", "active": false,
-            "rents": [
-                {"status": "cellar", "begin": -1000}
-            ]
+            "location": "cellar",
+            "rents": []
         },
         {
             "name": "Vidéoprojecteur",
@@ -197,9 +185,9 @@
             "price": 550.00, "rent_price": 6.00, "per_day": true,
             "dimension": "30x25x10", "weight": 2.8,
             "category": "party", "active": true,
+            "location": "shelf",
             "rents": [
-                {"status": "long", "member": 5, "begin": -35, "end": -5, "comment": "Cycle de projections"},
-                {"status": "shelf", "begin": -5}
+                {"member": 5, "begin": -35, "end": -5, "comment": "Cycle de projections"}
             ]
         },
         {
@@ -209,9 +197,8 @@
             "price": 0, "rent_price": 3.00, "per_day": false,
             "dimension": "", "weight": 0,
             "category": null, "active": true,
-            "rents": [
-                {"status": "shelf", "begin": -7}
-            ]
+            "location": "shelf",
+            "rents": []
         }
     ]
 }

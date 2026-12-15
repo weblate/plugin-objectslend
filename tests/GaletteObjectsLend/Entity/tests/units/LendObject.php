@@ -13,7 +13,7 @@ namespace GaletteObjectsLend\Entity\tests\units;
 use Galette\Tests\GaletteTestCase;
 
 /**
- * Status tests
+ * Object tests
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -24,7 +24,7 @@ class LendObject extends GaletteTestCase
 
     private int $active_category_id;
     private int $inactive_category_id;
-    private int $active_instock_status;
+    private int $location_id;
 
     /**
      * Set up tests
@@ -33,7 +33,10 @@ class LendObject extends GaletteTestCase
     {
         parent::setUp();
         $this->createCategories();
-        $this->createStatus();
+        $location = new \GaletteObjectsLend\Entity\LendLocation($this->zdb);
+        $location->setName('Shed');
+        $location->store();
+        $this->location_id = (int)$location->getId();
     }
 
     /**
@@ -50,7 +53,11 @@ class LendObject extends GaletteTestCase
         $delete = $this->zdb->delete(LEND_PREFIX . \GaletteObjectsLend\Entity\LendCategory::TABLE);
         $this->zdb->execute($delete);
 
-        $delete = $this->zdb->delete(LEND_PREFIX . \GaletteObjectsLend\Entity\LendStatus::TABLE);
+        $delete = $this->zdb->delete(LEND_PREFIX . \GaletteObjectsLend\Entity\LendLocation::TABLE);
+        $this->zdb->execute($delete);
+
+        $delete = $this->zdb->delete(\Galette\Entity\Adherent::TABLE);
+        $delete->where(['fingerprint' => 'FAKER' . $this->seed]);
         $this->zdb->execute($delete);
 
         parent::tearDown();
@@ -75,8 +82,10 @@ class LendObject extends GaletteTestCase
         $this->assertSame(0.0, $object->getRentPrice());
         $this->assertFalse($object->isPricePerDay());
         $this->assertSame(0.0, $object->getWeight());
-        $this->assertSame('', $object->getStatusText());
-        $this->assertTrue($object->inStock());
+        $this->assertNull($object->getLocationId());
+        $this->assertNull($object->getLocationName());
+        $this->assertFalse($object->isInMaintenance());
+        $this->assertNull($object->getCategoryRentDays());
         $this->assertSame('', $object->getDateBegin());
         $this->assertSame('', $object->getDateForecast());
         $this->assertNull($object->getIdAdh());
@@ -104,6 +113,8 @@ class LendObject extends GaletteTestCase
         $object->setRentPrice(10.00);
         $object->setPricePerDay(price_per_day: true);
         $object->setWeight(186.00);
+        $object->setLocationId($this->location_id);
+        $object->setInMaintenance(in_maintenance: true);
 
         $object->store();
         $oid = $object->getId();
@@ -114,8 +125,8 @@ class LendObject extends GaletteTestCase
         $rent->setDateBegin($bdate->format('Y-m-d H:i:s'));
         $edate = clone $bdate;
         $edate->add(new \DateInterval('P1Y'));
-        $rent->setDateEnd($edate->format('Y-m-d H:i:s'));
-        $rent->setStatusId($this->active_instock_status);
+        $rent->setDateForecast($edate->format('Y-m-d'));
+        $rent->setAdherentId($this->getMemberOne()->id);
         $rent->setObjectId($oid);
         $rent->store();
         //current rent is set by LendService
@@ -130,15 +141,21 @@ class LendObject extends GaletteTestCase
         $this->assertSame(10.00, $object->getRentPrice());
         $this->assertSame(186.00, $object->getWeight());
         $this->assertSame('Active test category', $object->getCategoryName());
-        $this->assertSame('One active status', $object->getStatusText());
-        $this->assertTrue($object->inStock());
+        $this->assertSame(7, $object->getCategoryRentDays());
+        $this->assertSame($this->location_id, $object->getLocationId());
+        $this->assertSame('Shed', $object->getLocationName());
+        $this->assertTrue($object->isInMaintenance());
         $this->assertSame('2024-05-22', $object->getDateBegin());
+        $this->assertSame('2025-05-22', $object->getDateForecast());
+        $this->assertSame($this->getMemberOne()->id, $object->getIdAdh());
 
         //loaded alone, without its current rent
         $object = new \GaletteObjectsLend\Entity\LendObject($this->zdb, $oid);
         $this->assertSame($rent->getId(), $object->getRentId());
-        $this->assertSame('', $object->getStatusText());
+        $this->assertSame($this->location_id, $object->getLocationId());
+        $this->assertNull($object->getLocationName());
         $this->assertSame('', $object->getDateBegin());
+        $object->setInMaintenance(in_maintenance: false);
         $object->setName('An object (edited)');
         $object->setDescription('An object description');
         $object->setSerialNumber('SE-aBc-RI@L');
@@ -150,6 +167,7 @@ class LendObject extends GaletteTestCase
         $this->assertSame('An object description', $object->getDescription());
         $this->assertSame('SE-aBc-RI@L', $object->getSerialNumber());
         $this->assertSame('10x50', $object->getDimension());
+        $this->assertFalse($object->isInMaintenance());
 
         //edit category to inactive one
         $object->setCategoryId($this->inactive_category_id);
@@ -190,38 +208,13 @@ class LendObject extends GaletteTestCase
     }
 
     /**
-     * Create few status
-     */
-    private function createStatus(): void
-    {
-        $status = new \GaletteObjectsLend\Entity\LendStatus($this->zdb);
-        $status->setText('One active status');
-        $status->setInStock(in_stock: true);
-        $status->setActive(active: true);
-        $status->store();
-        $this->active_instock_status = $status->getId();
-
-        $status = new \GaletteObjectsLend\Entity\LendStatus($this->zdb);
-        $status->setText('Another active status');
-        $status->setInStock(in_stock: false);
-        $status->setActive(active: true);
-        $status->store();
-
-        $status = new \GaletteObjectsLend\Entity\LendStatus($this->zdb);
-        $status->setText('One inactive status');
-        $status->setInStock(in_stock: true);
-        $status->setActive(active: false);
-        $status->store();
-    }
-
-    /**
      * Create few categories
      */
     private function createCategories(): void
     {
         $category = new \GaletteObjectsLend\Entity\LendCategory($this->zdb);
 
-        $category->setName('Active test category');
+        $category->setName('Active test category')->setRentDays(7);
         $category->setActive(active: true);
 
         $category->store();

@@ -44,17 +44,11 @@
     </div>
 {% endmacro %}
 
-{# Status menu; detail adds the rent days ("days") or the stock state ("stock") to each status; current is preselected #}
-{% macro statusSelect(id, label, statuses, empty_value, detail, current) %}
-    {% set values = {(empty_value): _T("--- Select a status ---", "objectslend")} %}
-    {% for sta in statuses %}
-        {% set text = sta.getText() %}
-        {% if detail == 'days' and sta.getRentDayNumber() %}
-            {% set text = text ~ ' (' ~ _T("%days days", "objectslend")|replace({'%days': sta.getRentDayNumber()}) ~ ')' %}
-        {% elseif detail == 'stock' and sta.isInStock() %}
-            {% set text = text ~ ' (' ~ _T("In stock", "objectslend") ~ ')' %}
-        {% endif %}
-        {% set values = values + {(sta.getId()): text} %}
+{# Storage locations menu; with empty, objects may be stored nowhere #}
+{% macro locationSelect(id, label, locations, current, empty) %}
+    {% set values = empty ? {'': _T("--- None ---", "objectslend")} : {} %}
+    {% for location in locations %}
+        {% set values = values + {(location.getId()): location.getName()} %}
     {% endfor %}
 
     {% include "components/forms/select.html.twig" with {

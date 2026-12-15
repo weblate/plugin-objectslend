@@ -18,7 +18,7 @@ use Galette\Util\Html;
 /**
  * Object
  *
- * Information on the current rent (status, member, dates) and on the category
+ * Information on the current rent (member, dates), the category and the location
  * are only available when the object has been loaded from the Objects repository.
  *
  * @author Mélissa Djebel <melissa.djebel@gmx.net>
@@ -42,6 +42,8 @@ class LendObject
         'weight' => 'decimal',
         'is_active' => 'boolean',
         'category_id' => 'int',
+        'location_id' => 'int',
+        'in_maintenance' => 'boolean',
     ];
     private ?int $object_id = null;
     private string $name = '';
@@ -54,13 +56,13 @@ class LendObject
     private float $weight = 0.0;
     private bool $is_active = true;
     private ?int $category_id = null;
+    private ?int $location_id = null;
+    private bool $in_maintenance = false;
 
     //current rent
     private ?int $rent_id = null;
     private ?string $date_begin = null;
     private ?string $date_forecast = null;
-    private string $status_text = '';
-    private bool $in_stock = true;
     private ?int $id_adh = null;
     private string $nom_adh = '';
     private string $prenom_adh = '';
@@ -68,6 +70,10 @@ class LendObject
     //category
     private bool $cat_active = true;
     private ?string $cat_name = null;
+    private ?int $cat_rent_days = null;
+
+    //location
+    private ?string $location_name = null;
 
     private ?ObjectPicture $picture = null;
 
@@ -110,21 +116,25 @@ class LendObject
         $this->is_active = $r['is_active'] == '1';
         $this->category_id = $r['category_id'] !== null ? (int)$r['category_id'] : null;
         $this->rent_id = $r['rent_id'] !== null ? (int)$r['rent_id'] : null;
+        $this->location_id = isset($r['location_id']) ? (int)$r['location_id'] : null;
+        $this->in_maintenance = ($r['in_maintenance'] ?? '0') == '1';
 
         //category, when joined
         $this->cat_active = !isset($r['cat_active']) || $r['cat_active'] == '1';
         if (isset($r['cat_name']) && $r['cat_name'] !== '') {
             $this->cat_name = (string)$r['cat_name'];
         }
+        if (is_numeric($r['cat_rent_days'] ?? null)) {
+            $this->cat_rent_days = (int)$r['cat_rent_days'];
+        }
+
+        //location, when joined
+        if (isset($r['location_name']) && $r['location_name'] !== '') {
+            $this->location_name = (string)$r['location_name'];
+        }
 
         //current rent, when joined
         if ($this->rent_id !== null) {
-            if (isset($r['status_text'])) {
-                $this->status_text = (string)$r['status_text'];
-            }
-            if (isset($r['in_stock'])) {
-                $this->in_stock = (bool)$r['in_stock'];
-            }
             if (isset($r['date_begin'])) {
                 $this->date_begin = (string)$r['date_begin'];
             }
@@ -152,7 +162,7 @@ class LendObject
 
         foreach (array_keys($this->fields) as $k) {
             if (
-                ($k === 'is_active' || $k === 'price_per_day')
+                ($k === 'is_active' || $k === 'price_per_day' || $k === 'in_maintenance')
                 && $this->$k === false
             ) {
                 //Handle booleans for postgres ; bugs #18899 and #19354
@@ -483,19 +493,57 @@ class LendObject
     }
 
     /**
-     * Get current status text
+     * Get default number of borrow days of the object category
      */
-    public function getStatusText(): string
+    public function getCategoryRentDays(): ?int
     {
-        return $this->status_text;
+        return $this->cat_rent_days;
     }
 
     /**
-     * Is object in stock?
+     * Get storage location ID
      */
-    public function inStock(): bool
+    public function getLocationId(): ?int
     {
-        return $this->in_stock;
+        return $this->location_id;
+    }
+
+    /**
+     * Set storage location ID
+     *
+     * @param ?int $location_id Location ID, null for none
+     */
+    public function setLocationId(?int $location_id): self
+    {
+        $this->location_id = $location_id;
+        return $this;
+    }
+
+    /**
+     * Get storage location name
+     */
+    public function getLocationName(): ?string
+    {
+        return $this->location_name;
+    }
+
+    /**
+     * Is object in maintenance, and cannot be borrowed?
+     */
+    public function isInMaintenance(): bool
+    {
+        return $this->in_maintenance;
+    }
+
+    /**
+     * Set in maintenance
+     *
+     * @param bool $in_maintenance In maintenance
+     */
+    public function setInMaintenance(bool $in_maintenance): self
+    {
+        $this->in_maintenance = $in_maintenance;
+        return $this;
     }
 
     /**

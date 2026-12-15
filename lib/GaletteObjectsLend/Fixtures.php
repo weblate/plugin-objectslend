@@ -29,9 +29,9 @@ class Fixtures implements FixturesProviderInterface
     {
         $created = (new SampleData($context->zdb))->load(array_values($context->members));
         return sprintf(
-            'Created %d categories, %d statuses, %d objects and %d rents',
+            'Created %d categories, %d locations, %d objects and %d rents',
             $created['categories'],
-            $created['statuses'],
+            $created['locations'],
             $created['objects'],
             $created['rents']
         );

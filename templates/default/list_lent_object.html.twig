@@ -15,17 +15,16 @@
         'label': _T("Id", "objectslend"),
         'collapse': true
     },
-    {'label': _T("Status", "objectslend")},
     {
         'label': _T("Begin date", "objectslend"),
         'collapse': true
     },
     {
-        'label': _T("End date", "objectslend"),
+        'label': _T("Return", "objectslend"),
         'collapse': true
     },
     {
-        'label': _T("Return", "objectslend"),
+        'label': _T("End date", "objectslend"),
         'collapse': true
     },
     {'label': _T("Name", "objectslend")},
@@ -40,7 +39,6 @@
     {% for rent in rents %}
         <tr class="{% if loop.index is odd %}even{% else %}odd{% endif %}">
             <td class="collapsing">{{ rent.getId() }}</td>
-            <td>{{ rent.getStatusText() }}{% if rent.isInStock() %} ({{ _T("In stock", "objectslend") }}){% endif %}</td>
             <td class="collapsing">{{ rent.getDateBegin() }}</td>
             <td class="collapsing">{{ rent.getDateForecast() }}</td>
             <td class="collapsing">{{ rent.getDateEnd() }}</td>

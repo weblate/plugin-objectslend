@@ -46,18 +46,18 @@ class ObjectsList extends GaletteTestCase
         $this->testDefaults($filters);
 
         //change order field
-        $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_STATUS;
-        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_STATUS, $filters->orderby);
+        $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_LOCATION;
+        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_LOCATION, $filters->orderby);
         $this->assertSame(\Galette\Enums\SQLOrder::ASC->value, $filters->getDirection());
 
         //same order field again: direction inverted
-        $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_STATUS;
-        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_STATUS, $filters->orderby);
+        $filters->orderby = \GaletteObjectsLend\Repository\Objects::ORDERBY_LOCATION;
+        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_LOCATION, $filters->orderby);
         $this->assertSame(\Galette\Enums\SQLOrder::DESC->value, $filters->getDirection());
 
         //not existing order, same kept
         $filters->setDirection('abcde');
-        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_STATUS, $filters->orderby);
+        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_LOCATION, $filters->orderby);
         $this->assertSame(\Galette\Enums\SQLOrder::DESC->value, $filters->getDirection());
         $this->expectLogEntry(
             Analog::INFO,
@@ -66,7 +66,7 @@ class ObjectsList extends GaletteTestCase
 
         //change direction only
         $filters->setDirection(\Galette\Enums\SQLOrder::ASC);
-        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_STATUS, $filters->orderby);
+        $this->assertSame(\GaletteObjectsLend\Repository\Objects::ORDERBY_LOCATION, $filters->orderby);
         $this->assertSame(\Galette\Enums\SQLOrder::ASC->value, $filters->getDirection());
 
         //set string filter
