@@ -151,7 +151,7 @@ class CategoriesController extends AbstractListController
         $errors = [];
         $picture = (new CategoryPicture($entity->getId()))
             ->setMaxLength((new LendPreferences($this->preferences))->getUploadSize());
-        if (!$picture->upload($request->getUploadedFiles(), 'picture')) {
+        if (!$picture->upload($request->getUploadedFiles(), 'picture', $this->preferences)) {
             $errors = $picture->uploadErrors();
         }
 

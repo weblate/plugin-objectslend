@@ -120,7 +120,8 @@ class LendService extends GaletteTestCase
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: new LendPreferences($this->preferences)
+            lendsprefs: new LendPreferences($this->preferences),
+            factory: $this->container->get(\Galette\Core\ObjectFactory::class)
         );
     }
 
@@ -277,7 +278,7 @@ class LendService extends GaletteTestCase
         $service->changeStatus($service->getObject((int)$repair->getId()), $this->lent_status);
         $repair_rent = $service->getObject((int)$repair->getId())->getRentId();
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $this->assertTrue($members->removeMembers($member->id));
 
         $object = $service->getObject($this->object_id);
@@ -313,7 +314,7 @@ class LendService extends GaletteTestCase
         $service = $this->getService();
         $service->take($service->getObject($this->object_id), $this->lent_status, member_id: $member->id);
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $this->assertTrue($members->removeMembers($member->id));
 
         $object = $service->getObject($this->object_id);

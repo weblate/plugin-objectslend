@@ -12,6 +12,8 @@ namespace GaletteObjectsLend\IO;
 
 use Galette\IO\Pdf;
 use Galette\Core\Db;
+use Galette\Core\I18n;
+use Galette\Core\Logo;
 use Galette\Core\Preferences;
 use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Entity\LendObject;
@@ -36,11 +38,18 @@ class PdfObject extends Pdf
      *
      * @param Db              $zdb    Database instance
      * @param Preferences     $prefs  Preferences instance
+     * @param I18n            $i18n   I18n instance
+     * @param Logo            $logo   Logo instance
      * @param LendPreferences $lprefs Plugin Preferences instance
      */
-    public function __construct(private readonly Db $zdb, Preferences $prefs, LendPreferences $lprefs)
-    {
-        parent::__construct($prefs);
+    public function __construct(
+        private readonly Db $zdb,
+        Preferences $prefs,
+        I18n $i18n,
+        Logo $logo,
+        LendPreferences $lprefs
+    ) {
+        parent::__construct($prefs, $i18n, $logo);
         $this->lprefs = $lprefs;
         //TRANS: this is a filename
         $this->filename = _T('object_card', 'objectslend') . '.pdf';

@@ -13,6 +13,7 @@ namespace GaletteObjectsLend;
 use Analog\Analog;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences as CorePreferences;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
@@ -42,12 +43,14 @@ class LendService
      * @param CorePreferences $preferences Preferences
      * @param Login           $login       Logged in instance
      * @param LendPreferences $lendsprefs  Plugin preferences
+     * @param ObjectFactory   $factory     Object factory
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly CorePreferences $preferences,
         private readonly Login $login,
-        private readonly LendPreferences $lendsprefs
+        private readonly LendPreferences $lendsprefs,
+        private readonly ObjectFactory $factory
     ) {
     }
 
@@ -457,7 +460,7 @@ class LendService
         ];
 
         //borrower has already been checked: members can only borrow for themselves
-        $contrib = new Contribution($this->zdb, $this->login);
+        $contrib = $this->factory->make(Contribution::class);
         $contrib->setNoCheckLogin();
         $valid = $contrib->check($values, [], []);
         if ($valid !== true) {

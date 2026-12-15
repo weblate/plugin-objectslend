@@ -45,11 +45,7 @@ class PdfController extends GPdfController
             lendsprefs: $lendsprefs
         ))->getWithCurrentRent($id);
 
-        $pdf = new PdfObject(
-            $this->zdb,
-            $this->preferences,
-            $lendsprefs
-        );
+        $pdf = $this->factory->make(PdfObject::class, ['lprefs' => $lendsprefs]);
         $pdf->drawCards([$object]);
         return $this->sendResponse($response, $pdf);
     }
@@ -79,12 +75,7 @@ class PdfController extends GPdfController
         );
         $list = $objects->getObjectsList(as_objects: true, count: true, limit: false);
 
-        $pdf = new PdfObjects(
-            zdb: $this->zdb,
-            prefs: $this->preferences,
-            lendsprefs: $lendsprefs,
-            login: $this->login
-        );
+        $pdf = $this->factory->make(PdfObjects::class, ['lendsprefs' => $lendsprefs]);
 
         $pdf->drawList($list);
         return $this->sendResponse($response, $pdf);

@@ -36,6 +36,7 @@ class Picture extends \Galette\Core\Picture
     private string $thumb_path;
     private int $thumb_optimal_height;
     private int $thumb_optimal_width;
+    private ?int $plugin_maxlength = null;
 
     /**
      * Set maximum size of an uploaded picture
@@ -44,8 +45,22 @@ class Picture extends \Galette\Core\Picture
      */
     public function setMaxLength(int $maxlength): self
     {
+        $this->plugin_maxlength = $maxlength;
         $this->maxlength = $maxlength;
         return $this;
+    }
+
+    /**
+     * Set upload limits, keeping the plugin maximum size when one has been set
+     *
+     * Galette sets its own pictures size when uploading.
+     *
+     * @param int            $maxlength  Maximum size, in Ko
+     * @param ?array<string> $extensions Allowed extensions
+     */
+    public function setUploadLimits(int $maxlength, ?array $extensions = null): void
+    {
+        parent::setUploadLimits($this->plugin_maxlength ?? $maxlength, $extensions);
     }
 
     /**

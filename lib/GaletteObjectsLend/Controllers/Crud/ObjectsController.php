@@ -346,10 +346,8 @@ class ObjectsController extends AbstractPluginController
         ];
 
         // members
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
             ($this->login->isSuperadmin() ? null : $this->login->id)
         );
 
@@ -410,7 +408,7 @@ class ObjectsController extends AbstractPluginController
 
             // picture upload
             $object->getPicture()->setMaxLength((new LendPreferences($this->preferences))->getUploadSize());
-            if (!$object->getPicture()->upload($request->getUploadedFiles(), 'picture')) {
+            if (!$object->getPicture()->upload($request->getUploadedFiles(), 'picture', $this->preferences)) {
                 $error_detected = $object->getPicture()->uploadErrors();
             }
 
@@ -627,7 +625,7 @@ class ObjectsController extends AbstractPluginController
             'ajax'          => $this->isAjax($request),
             'takeorgive'    => $action,
             'adh_selected'  => ($this->login->isSuperadmin() ? null : $this->login->id),
-            'contribution'  => new Contribution($this->zdb, $this->login)
+            'contribution'  => $this->factory->make(Contribution::class)
 
         ];
 
@@ -659,10 +657,8 @@ class ObjectsController extends AbstractPluginController
             }
 
             // members
-            $m = new Members();
+            $m = $this->factory->make(Members::class);
             $members = $m->getDropdownMembers(
-                $this->zdb,
-                $this->login,
                 ($this->login->isSuperadmin() ? null : $this->login->id)
             );
 
@@ -852,7 +848,8 @@ class ObjectsController extends AbstractPluginController
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: $lendsprefs ?? new LendPreferences($this->preferences)
+            lendsprefs: $lendsprefs ?? new LendPreferences($this->preferences),
+            factory: $this->factory
         );
     }
 

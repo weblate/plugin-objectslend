@@ -51,7 +51,7 @@ class PdfObject extends GaletteTestCase
         //no picture of its own: any image in the card would come from the description
         $this->assertFalse($object->getPicture()->hasPicture());
 
-        $pdf = new \GaletteObjectsLend\IO\PdfObject($this->zdb, $this->preferences, $lendsprefs);
+        $pdf = $this->container->make(\GaletteObjectsLend\IO\PdfObject::class, ['lprefs' => $lendsprefs]);
         $pdf->drawCards([$object]);
         $output = $pdf->getContents();
 
