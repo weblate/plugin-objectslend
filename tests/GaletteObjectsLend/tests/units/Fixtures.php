@@ -85,7 +85,7 @@ class Fixtures extends GaletteTestCase
         $select->where->isNotNull('adherent_id');
         $members = [];
         foreach ($this->zdb->execute($select) as $row) {
-            $members[] = (int)$row->adherent_id;
+            $members[] = (int)$row['adherent_id'];
         }
         sort($members);
         $this->assertSame([$member_one->id, $member_two->id], $members);

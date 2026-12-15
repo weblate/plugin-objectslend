@@ -133,7 +133,7 @@ class ObjectsController extends GaletteRoutingTestCase
     {
         $select = $this->zdb->select(LEND_PREFIX . LendObject::TABLE);
         $select->where([LendObject::PK => $this->object_id]);
-        $rent_id = $this->zdb->execute($select)->current()->{LendRent::PK};
+        $rent_id = $this->zdb->execute($select)->current()[LendRent::PK];
         return $rent_id === null ? null : (int)$rent_id;
     }
 
@@ -546,7 +546,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $select->where(['name' => 'New object']);
         $result = $this->zdb->execute($select);
         $this->assertSame(1, $result->count());
-        return new LendObject($this->zdb, (int)$result->current()->{LendObject::PK});
+        return new LendObject($this->zdb, (int)$result->current()[LendObject::PK]);
     }
 
     /**

@@ -107,18 +107,18 @@ class SampleData extends GaletteTestCase
         //every object has a current rent, the last one, still open
         $rents_repo = new Rents($this->zdb);
         foreach ($this->zdb->execute($this->zdb->select(LEND_PREFIX . LendObject::TABLE)) as $row) {
-            $this->assertNotNull($row->rent_id, $row->name);
-            $rents = $rents_repo->getForObject((int)$row->object_id);
+            $this->assertNotNull($row['rent_id'], $row['name']);
+            $rents = $rents_repo->getForObject((int)$row['object_id']);
             $open = array_filter($rents, fn(LendRent $rent) => $rent->getDateEnd() === '');
-            $this->assertCount(1, $open, $row->name);
-            $this->assertSame((int)$row->rent_id, array_values($open)[0]->getId());
+            $this->assertCount(1, $open, $row['name']);
+            $this->assertSame((int)$row['rent_id'], array_values($open)[0]->getId());
         }
 
         //rents with a member are given to the only one available
         $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE);
         $select->where->isNotNull('adherent_id');
         foreach ($this->zdb->execute($select) as $row) {
-            $this->assertSame((int)$member->id, (int)$row->adherent_id);
+            $this->assertSame((int)$member->id, (int)$row['adherent_id']);
         }
     }
 
@@ -140,10 +140,10 @@ class SampleData extends GaletteTestCase
         //an object of the user, in a sample category and rented with a sample status
         $select = $this->zdb->select(LEND_PREFIX . LendCategory::TABLE)
             ->where(['name' => $data['categories'][0]['name']]);
-        $category_id = (int)$this->zdb->execute($select)->current()->{LendCategory::PK};
+        $category_id = (int)$this->zdb->execute($select)->current()[LendCategory::PK];
         $select = $this->zdb->select(LEND_PREFIX . LendStatus::TABLE)
             ->where(['status_text' => $data['statuses'][0]['text']]);
-        $status_id = (int)$this->zdb->execute($select)->current()->{LendStatus::PK};
+        $status_id = (int)$this->zdb->execute($select)->current()[LendStatus::PK];
 
         $object = new LendObject($this->zdb);
         $object->setName('User object')->setSerialNumber('USER-001')->setCategoryId($category_id);

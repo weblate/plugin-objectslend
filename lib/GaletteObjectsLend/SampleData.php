@@ -94,7 +94,7 @@ final class SampleData
 
         $ids = [];
         foreach ($this->zdb->execute($select) as $row) {
-            $ids[] = (int)$row->{Adherent::PK};
+            $ids[] = (int)$row[Adherent::PK];
         }
         return $ids;
     }
@@ -166,7 +166,7 @@ final class SampleData
             $select->where->in('serial_number', array_column($data['objects'], 'serial'));
             $objects = [];
             foreach ($this->zdb->execute($select) as $row) {
-                $objects[] = (int)$row->{LendObject::PK};
+                $objects[] = (int)$row[LendObject::PK];
             }
 
             if ($objects !== []) {
@@ -279,7 +279,7 @@ final class SampleData
             ->limit(1);
         $row = $this->zdb->execute($select)->current();
         if ($row) {
-            $this->categories[$data['key']] = (int)$row->{LendCategory::PK};
+            $this->categories[$data['key']] = (int)$row[LendCategory::PK];
             return false;
         }
 
@@ -304,7 +304,7 @@ final class SampleData
             ->limit(1);
         $row = $this->zdb->execute($select)->current();
         if ($row) {
-            $this->statuses[$data['key']] = (int)$row->{LendStatus::PK};
+            $this->statuses[$data['key']] = (int)$row[LendStatus::PK];
             return false;
         }
 
