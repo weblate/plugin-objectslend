@@ -10,13 +10,13 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\IO;
 
+use Galette\Access\AccessControl;
 use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Logo;
 use Galette\IO\Pdf;
 use Galette\Util\Html;
 use Galette\Core\Preferences;
-use Galette\Core\Login;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\LendPreferences;
@@ -39,7 +39,7 @@ class PdfObjects extends Pdf
      * @param I18n            $i18n       I18n instance
      * @param Logo            $logo       Logo instance
      * @param LendPreferences $lendsprefs Plugin preferences
-     * @param Login           $login      Login instance
+     * @param AccessControl   $access     Access control
      */
     public function __construct(
         private readonly Db $zdb,
@@ -47,7 +47,7 @@ class PdfObjects extends Pdf
         I18n $i18n,
         Logo $logo,
         LendPreferences $lendsprefs,
-        private readonly Login $login,
+        private readonly AccessControl $access,
     ) {
         //TRANS: this is a filename
         $this->filename = _T('objects_cards', 'objectslend') . '.pdf';
@@ -166,7 +166,7 @@ class PdfObjects extends Pdf
         ];
         $subtotal_width = $widths['checkbox'] + $widths['name'] + $widths['description']
             + $widths['serial'] + $widths['price'];
-        $show_prices = $this->login->isAdmin() || $this->login->isStaff();
+        $show_prices = $this->access->can('objectslend:edit');
 
         $this->drawListHeader($widths);
 

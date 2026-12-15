@@ -1042,6 +1042,61 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Members are granted management pages from the plugin permissions
+     */
+    public function testPermissions(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $id = ['id' => (string)$this->object_id];
+        $handle = fn(string $route, array $args = []) => $this->app->handle(
+            $this->createRequest(route_name: $route, route_args: $args)
+        );
+
+        //borrowing only
+        $test_response = $handle('objectslend_objects');
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('/object/take/' . $this->object_id, $body);
+        $this->assertStringNotContainsString('/object/add', $body);
+        $this->assertStringNotContainsString('/object/remove/', $body);
+        $this->assertStringNotContainsString('/object/show/', $body);
+        foreach (['objectslend_object_edit', 'objectslend_show_object_lend', 'objectslend_remove_object'] as $route) {
+            $this->expectAuthMiddlewareRefused($handle($route, $id));
+        }
+        foreach (['objectslend_object_add', 'objectslend_categories', 'objectslend_statuses'] as $route) {
+            $this->expectAuthMiddlewareRefused($handle($route));
+        }
+
+        $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:edit');
+        $this->expectOK($handle('objectslend_object_add'));
+        $this->expectOK($handle('objectslend_object_edit', $id));
+        $body = (string)$handle('objectslend_objects')->getBody();
+        $this->assertStringContainsString('/object/add', $body);
+        $this->assertStringNotContainsString('/object/remove/', $body);
+        $this->expectAuthMiddlewareRefused($handle('objectslend_show_object_lend', $id));
+        $this->expectAuthMiddlewareRefused($handle('objectslend_categories'));
+
+        $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:lend');
+        $this->expectOK($handle('objectslend_show_object_lend', $id));
+        $this->assertStringContainsString('/object/show/', (string)$handle('objectslend_objects')->getBody());
+
+        $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:configure');
+        $this->expectOK($handle('objectslend_categories'));
+        $this->expectOK($handle('objectslend_statuses'));
+        $this->expectAuthMiddlewareRefused($handle('objectslend_remove_object', $id));
+
+        $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:remove');
+        $this->expectOK($handle('objectslend_remove_object', $id));
+        $this->assertStringContainsString('/object/remove/', (string)$handle('objectslend_objects')->getBody());
+
+        //preferences stay for administrators
+        $this->expectAuthMiddlewareRefused($handle('objectslend_preferences'));
+        $this->expectNoLogEntry();
+    }
+
+    /**
      * Scripts of plugin pages carry the Content Security Policy nonce
      */
     public function testScriptsHaveNonce(): void

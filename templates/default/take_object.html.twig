@@ -53,7 +53,7 @@
                         </tr>
             {% endif %}
                         <tr>
-            {% if takeorgive == 'take' and (login.isAdmin() or login.isStaff()) %}
+            {% if takeorgive == 'take' and can('objectslend:lend') %}
                             <th scope="row"><label for="rent_price">{{ _T("Borrow price:", "objectslend") }}</label></th>
                             <td>
                                 <div class="ui right labeled input">
@@ -85,7 +85,7 @@
                 {{ _T("Borrow information", "objectslend") }}
             </div>
             <div class="active content">
-                {% if login.isAdmin() or login.isStaff() %}
+                {% if can('objectslend:lend') %}
                     {% include 'components/forms/member_dropdown.html.twig' with {
                         'id': 'id_adh',
                         'label': _T("Member:", "objectslend"),

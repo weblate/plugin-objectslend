@@ -11,10 +11,14 @@ declare(strict_types=1);
 namespace GaletteObjectsLend;
 
 use DI\Attribute\Inject;
+use Galette\Access\AccessControl;
+use Galette\Access\Permission;
+use Galette\Core\Authentication;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\Plugins\InstallableInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
+use Galette\Core\Plugins\PermissionsProviderInterface;
 use Galette\Core\Plugins\PreferencesProviderInterface;
 use Galette\Core\GalettePlugin;
 use GaletteObjectsLend\Entity\LendObject;
@@ -28,12 +32,52 @@ use GaletteObjectsLend\Entity\LendStatus;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 
-class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, PreferencesProviderInterface
+class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, PreferencesProviderInterface, PermissionsProviderInterface
 {
     #[Inject]
     private readonly Db $zdb; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
     #[Inject]
     private readonly Login $login; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
+    #[Inject]
+    private readonly AccessControl $accessControl; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
+
+    /**
+     * Get the permissions of the plugin
+     *
+     * Objects are not attached to groups: permissions are granted on every object, or on none.
+     * Members borrow and give back objects as plugin preferences allow, without any permission.
+     *
+     * @return array<Permission>
+     */
+    public function getPermissions(): array
+    {
+        return [
+            new Permission(
+                name: 'objectslend:edit',
+                label: _T('Create, edit and print objects', 'objectslend'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'objectslend:lend',
+                label: _T('Lend objects to members, give them back and see their history', 'objectslend'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'objectslend:configure',
+                label: _T('Manage objects categories and borrow statuses', 'objectslend'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'objectslend:remove',
+                label: _T('Remove objects, categories and borrow statuses', 'objectslend'),
+                level: Authentication::ACCESS_ADMIN,
+                group: false
+            )
+        ];
+    }
 
     /**
      * Extra menus entries
@@ -63,7 +107,7 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
             ]
         ];
 
-        if ($this->login->isAdmin() || $this->login->isStaff()) {
+        if ($this->accessControl->can('objectslend:configure')) {
             $menus['galetteplugin_objectslends']['items'][] = [
                 'label' => _T("Borrow status", "objectslend"),
                 'route' => [
@@ -71,27 +115,34 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
                     'aliases' => ['objectslend_status_add', 'objectslend_status_edit']
                 ]
             ];
-            //settings go to the configuration menu, among other plugins ones:
-            //named after the plugin, not just "Preferences"
+        }
+
+        //settings go to the configuration menu, among other plugins ones:
+        //named after the plugin, not just "Preferences"
+        $settings = [];
+        if ($this->login->isAdmin()) {
+            $settings[] = [
+                'label' => _T("Objects lend", "objectslend"),
+                'title' => _T("Preferences", "objectslend"),
+                'keywords' => [_T("Preferences", "objectslend")],
+                'route' => [
+                    'name' => 'objectslend_preferences'
+                ]
+            ];
+        }
+        if ($this->accessControl->can('objectslend:configure')) {
+            $settings[] = [
+                'label' => _T("Object categories", "objectslend"),
+                'route' => [
+                    'name' => 'objectslend_categories',
+                    'aliases' => ['objectslend_category_add', 'objectslend_category_edit']
+                ]
+            ];
+        }
+        if (count($settings) > 0) {
             $menus['configuration'] = [
                 'title' => _T("Objects lend", "objectslend"),
-                'items' => [
-                    [
-                        'label' => _T("Objects lend", "objectslend"),
-                        'title' => _T("Preferences", "objectslend"),
-                        'keywords' => [_T("Preferences", "objectslend")],
-                        'route' => [
-                            'name' => 'objectslend_preferences'
-                        ]
-                    ],
-                    [
-                        'label' => _T("Object categories", "objectslend"),
-                        'route' => [
-                            'name' => 'objectslend_categories',
-                            'aliases' => ['objectslend_category_add', 'objectslend_category_edit']
-                        ]
-                    ]
-                ]
+                'items' => $settings
             ];
         }
 

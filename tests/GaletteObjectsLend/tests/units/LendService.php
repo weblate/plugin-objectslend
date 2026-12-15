@@ -121,7 +121,8 @@ class LendService extends GaletteTestCase
             preferences: $this->preferences,
             login: $this->login,
             lendsprefs: new LendPreferences($this->preferences),
-            factory: $this->container->get(\Galette\Core\ObjectFactory::class)
+            factory: $this->container->get(\Galette\Core\ObjectFactory::class),
+            access: $this->container->get(\Galette\Access\AccessControl::class)
         );
     }
 

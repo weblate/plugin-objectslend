@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace GaletteObjectsLend;
 
 use Analog\Analog;
+use Galette\Access\AccessControl;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
@@ -44,13 +45,15 @@ class LendService
      * @param Login           $login       Logged in instance
      * @param LendPreferences $lendsprefs  Plugin preferences
      * @param ObjectFactory   $factory     Object factory
+     * @param AccessControl   $access      Access control
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly CorePreferences $preferences,
         private readonly Login $login,
         private readonly LendPreferences $lendsprefs,
-        private readonly ObjectFactory $factory
+        private readonly ObjectFactory $factory,
+        private readonly AccessControl $access
     ) {
     }
 
@@ -547,11 +550,11 @@ class LendService
     }
 
     /**
-     * Is current user staff or admin?
+     * Can current user lend objects to members?
      */
     private function isManager(): bool
     {
-        return $this->login->isAdmin() || $this->login->isStaff();
+        return $this->access->can('objectslend:lend');
     }
 
     /**

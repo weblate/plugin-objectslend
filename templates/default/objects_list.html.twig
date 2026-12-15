@@ -12,7 +12,7 @@
 
 {% set columns = [] %}
 
-{% if login.isAdmin() or login.isStaff() %}
+{% if can('objectslend:edit') %}
     {% set columns = columns|merge([
         {
             'label': '#',
@@ -82,7 +82,7 @@
     ]) %}
 {% endif %}
 
-{% if login.isAdmin() or login.isStaff() %}
+{% if can('objectslend:edit') %}
     {% set columns = columns|merge([
         {
             'label': _T("Active", "objectslend"),
@@ -111,7 +111,7 @@
 {% endblock %}
 
 {% block infoline_actions %}
-    {% if login.isAdmin() or login.isStaff() %}
+    {% if can('objectslend:edit') %}
     <a
             class="ui tiny labeled icon button"
             href="{{ url_for("objectslend_object_add") }}"
@@ -149,7 +149,7 @@
                                 </div>
                                 {% for categ in categories %}
                                     <div class="item" data-value="{{ categ.getId() }}">
-                                        {% if lendsprefs.view_list_price_sum and lendsprefs.view_price and (login.isAdmin() or login.isStaff()) %}
+                                        {% if lendsprefs.view_list_price_sum and lendsprefs.view_price and can('objectslend:edit') %}
                                             <span class="description">{{ categ.getSum()|format_currency('EUR', {}, i18n.getWebID()) }}</span>
                                         {% endif %}
                                         <img class="ui avatar image" src="{{ url_for("objectslend_photo", {"type": "category", "mode": "thumbnail", "id": categ.getId()}) }}" alt=""/>
@@ -172,7 +172,7 @@
 {% block body %}
     {% for object in objects %}
         <tr class="{% if loop.index is odd %}even{% else %}odd{% endif %}">
-            {% if login.isAdmin() or login.isStaff() %}
+            {% if can('objectslend:edit') %}
                 <td class="center collapsing" data-scope="row">
                     <span class="ui checkbox">
                         <input type="checkbox" name="entries_sel[]" id="object_checkbox_{{ object.getId() }}" value="{{ object.getId() }}">
@@ -239,7 +239,7 @@
                     {{ object.getDateForecast() }}
                 </td>
             {% endif %}
-            {% if login.isAdmin() or login.isStaff() %}
+            {% if can('objectslend:edit') %}
                 <td class="center collapsing" data-col-label="{{ _T("Active", "objectslend") }}">
                     <i
                         class="{% if object.isActive() %}check circle green{% else %}times circle red{% endif %} icon tooltip"
@@ -251,8 +251,8 @@
             {% endif %}
             <td class="center actions_row collapsing">
                 {% set actions = [] %}
-                {% if login.isAdmin() or login.isStaff() %}
-                    {% set actions = [
+                {% if can('objectslend:edit') %}
+                    {% set actions = actions|merge([
                         {
                             'label': _T("Edit object", "objectslend"),
                             'route': {
@@ -268,7 +268,11 @@
                                 'args': {'id': object.getId()}
                             },
                             'icon': 'clone grey'
-                        },
+                        }
+                    ]) %}
+                {% endif %}
+                {% if can('objectslend:lend') %}
+                    {% set actions = actions|merge([
                         {
                             'label': _T("Show object lends", "objectslend"),
                             'extra_class': 'object_hist',
@@ -277,7 +281,11 @@
                                 'args': {'id': object.getId()}
                             },
                             'icon': 'history grey'
-                        },
+                        }
+                    ]) %}
+                {% endif %}
+                {% if can('objectslend:edit') %}
+                    {% set actions = actions|merge([
                         {
                             'label': _T("Object card in PDF", "objectslend"),
                             'route': {
@@ -285,7 +293,11 @@
                                 'args': {'id': object.getId()}
                             },
                             'icon': 'file pdf grey'
-                        },
+                        }
+                    ]) %}
+                {% endif %}
+                {% if can('objectslend:remove') %}
+                    {% set actions = actions|merge([
                         {
                             'label': _T("Remove %object from database", "objectslend")|replace({'%object': object.getName()}),
                             'route': {
@@ -295,11 +307,11 @@
                             'icon': 'trash red',
                             'extra_class': 'delete'
                         }
-                    ] %}
+                    ]) %}
                 {% endif %}
 
                 {% if not object.getRentId() or object.inStock() %}
-                    {% if lendsprefs.enable_member_rent_object or login.isAdmin() or login.isStaff() %}
+                    {% if lendsprefs.enable_member_rent_object or can('objectslend:lend') %}
                         {% set actions = [
                             {
                                 'label': _T("Take away", "objectslend"),
@@ -314,7 +326,7 @@
                             }
                         ]|merge(actions) %}
                     {% endif %}
-                {% elseif login.isAdmin() or login.isStaff() or login.id == object.getIdAdh() %}
+                {% elseif can('objectslend:lend') or login.id == object.getIdAdh() %}
                     {% set actions = [
                         {
                             'label': _T("Give back", "objectslend"),
@@ -343,7 +355,7 @@
 {% endblock %}
 
 {% if nb_objects > 0 %}
-    {% if login.isAdmin() or login.isStaff() %}
+    {% if can('objectslend:edit') %}
         {% set batch = {
             'route': {
                 'name': 'objectslend_batch-objectslist'
@@ -359,13 +371,17 @@
                 'name': 'print_list__directdownload',
                 'label': _T("Print objects list", "objectslend"),
                 'icon': 'file pdf'
-            },
-            {
-                'name': 'delete',
-                'label': _T("Delete"),
-                'icon': 'red trash'
             }
         ] %}
+        {% if can('objectslend:remove') %}
+            {% set batch_actions = batch_actions|merge([
+                {
+                    'name': 'delete',
+                    'label': _T("Delete"),
+                    'icon': 'red trash'
+                }
+            ]) %}
+        {% endif %}
     {% endif %}
 {% endif %}
 

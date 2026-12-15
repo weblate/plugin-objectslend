@@ -930,7 +930,8 @@ class ObjectsController extends AbstractPluginController
             preferences: $this->preferences,
             login: $this->login,
             lendsprefs: $lendsprefs ?? new LendPreferences($this->preferences),
-            factory: $this->factory
+            factory: $this->factory,
+            access: $this->accessControl
         );
     }
 
