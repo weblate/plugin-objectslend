@@ -8,8 +8,9 @@
 
 declare(strict_types=1);
 
-/** @var \Galette\Core\Plugins $this */
-$this->register(
+use Galette\Core\Plugins\PluginDefinition;
+
+return new PluginDefinition(
     name: 'Galette Objects Lend',               //Name
     desc: 'Manage rent/lend of object',         //Short description
     author: 'Mélissa Djebel, Johan Cwiklinski', //Author
