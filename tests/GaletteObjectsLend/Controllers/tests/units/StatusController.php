@@ -185,7 +185,7 @@ class StatusController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['An error occurred while storing the status.']]);
         $this->expectLogEntry(Analog::ERROR, 'Unable to store status #new');
         $this->expectLogEntry(Analog::ERROR, 'Query error');
-        $this->assertSame($text, $this->session->objectslend_status_data['text']);
+        $this->assertSame($text, $this->session->form_values_objectslend_status_new['text']);
         $this->assertCount(0, (new Status($this->zdb, $this->preferences, $this->login))->getList(
             as_stt: true
         ));

@@ -353,11 +353,10 @@ class ObjectsController extends AbstractPluginController
     {
         $object = new LendObject($this->zdb, $id);
         //values posted before an error
-        $data = $this->session->objectslend_object_data ?? null;
-        if (is_array($data)) {
+        $data = $this->pullFormValues('objectslend_object_' . ($object->getId() ?? 'new'));
+        if ($data !== null) {
             $this->fillObject($object, $data);
         }
-        unset($this->session->objectslend_object_data);
 
         $categories = new Categories($this->zdb, $this->preferences, $this->login);
         $categories_list = $categories->getCategoriesList(as_cat: true);
@@ -479,7 +478,7 @@ class ObjectsController extends AbstractPluginController
         }
 
         if (count($error_detected)) {
-            $this->session->objectslend_object_data = $post;
+            $this->keepFormValues('objectslend_object_' . ($object->getId() ?? 'new'), $post);
             foreach ($error_detected as $error) {
                 $this->flash->addMessage(
                     'error_detected',

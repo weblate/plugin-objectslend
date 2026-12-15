@@ -262,12 +262,10 @@ abstract class AbstractListController extends AbstractPluginController
     {
         $entity = $this->loadEntity($id);
         //values posted before an error
-        $data_key = $this->getDataSessionKey();
-        $data = $this->session->$data_key ?? null;
-        if (is_array($data)) {
+        $data = $this->pullFormValues($this->getFormName($entity->getId()));
+        if ($data !== null) {
             $this->fillEntity($entity, $data);
         }
-        unset($this->session->$data_key);
 
         [$template, $params] = $this->getEditView($entity, $action);
         $this->view->render(
@@ -307,8 +305,7 @@ abstract class AbstractListController extends AbstractPluginController
                 ->withHeader('Location', $this->routeparser->urlFor($this->getListRouteName()));
         }
 
-        $data_key = $this->getDataSessionKey();
-        $this->session->$data_key = $post;
+        $this->keepFormValues($this->getFormName($entity->getId()), $post);
         foreach ($errors as $error) {
             $this->flash->addMessage('error_detected', $error);
         }
@@ -326,11 +323,13 @@ abstract class AbstractListController extends AbstractPluginController
     }
 
     /**
-     * Session key for values posted before an error
+     * Name of the form of an entity, under which posted values are kept
+     *
+     * @param ?int $id Entity identifier, null for a new one
      */
-    private function getDataSessionKey(): string
+    private function getFormName(?int $id): string
     {
-        return 'objectslend_' . $this->getEntityRouteName() . '_data';
+        return 'objectslend_' . $this->getEntityRouteName() . '_' . ($id ?? 'new');
     }
 
     // /CRUD - Update

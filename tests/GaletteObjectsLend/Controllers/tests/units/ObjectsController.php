@@ -578,7 +578,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['This status cannot be set.']]);
         $this->expectLogEntry(Analog::WARNING, 'Trying to change an object status to an invalid one!');
         $this->assertCount(0, (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getForObject($object->getId()));
-        $this->assertSame('New object', $this->session->objectslend_object_data['name']);
+        $this->assertSame('New object', $this->session->{'form_values_objectslend_object_' . $object->getId()}['name']);
 
         //object has been stored: posted values go to its edit form
         $request = $this->createRequest(
