@@ -64,11 +64,11 @@
                     {{ categ.getId() }}
                 </td>
                 <td data-col-label="{{ _T("Name", "objectslend") }}">
-        {% if olendsprefs.imagesInLists() %}
+        {% if categ.getPicture().hasPicture() %}
                     <img src="{{ url_for("objectslend_photo", {"type": "category", "mode": "thumbnail", "id": categ.getId()}) }}"
                         class="ui middle aligned image"
-                        width="{{ categ.getPicture().getOptimalThumbWidth(olendsprefs) }}"
-                        height="{{ categ.getPicture().getOptimalThumbHeight(olendsprefs) }}"
+                        width="{{ categ.getPicture().getOptimalThumbWidth() }}"
+                        height="{{ categ.getPicture().getOptimalThumbHeight() }}"
                         alt=""/>
         {% endif %}
                     {{ categ.getName(false) }}

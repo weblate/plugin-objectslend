@@ -79,7 +79,7 @@ parameters:
 			path: lib/GaletteObjectsLend/IO/PdfObject.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteObjectsLend\\IO\\PdfObjects\:\:drawList\(\)" is 30, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteObjectsLend\\IO\\PdfObjects\:\:drawList\(\)" is 27, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteObjectsLend/IO/PdfObjects.php

@@ -13,7 +13,6 @@ namespace GaletteObjectsLend\Controllers;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\PdfController as GPdfController;
 use GaletteObjectsLend\Controllers\Crud\ObjectsController;
-use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Filters\ObjectsList;
 use GaletteObjectsLend\Repository\Objects;
 use GaletteObjectsLend\IO\PdfObject;
@@ -42,15 +41,13 @@ class PdfController extends GPdfController
     )]
     public function printObject(Request $request, Response $response, int $id): Response
     {
-        $lendsprefs = new LendPreferences($this->preferences);
         $object = (new Objects(
             zdb: $this->zdb,
             preferences: $this->preferences,
-            login: $this->login,
-            lendsprefs: $lendsprefs
+            login: $this->login
         ))->getWithCurrentRent($id);
 
-        $pdf = $this->factory->make(PdfObject::class, ['lprefs' => $lendsprefs]);
+        $pdf = $this->factory->make(PdfObject::class);
         $pdf->drawCards([$object]);
         return $this->sendResponse($response, $pdf);
     }
@@ -67,8 +64,6 @@ class PdfController extends GPdfController
     )]
     public function printObjects(Request $request, Response $response): Response
     {
-        $lendsprefs = new LendPreferences($this->preferences);
-
         $filters = clone ($this->session->{$this->getFilterName(ObjectsController::getDefaultFilterName())}
             ?? new ObjectsList($this->preferences));
 
@@ -79,12 +74,11 @@ class PdfController extends GPdfController
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: $lendsprefs,
             filters: $filters
         );
         $list = $objects->getObjectsList(as_objects: true, count: true, limit: false);
 
-        $pdf = $this->factory->make(PdfObjects::class, ['lendsprefs' => $lendsprefs]);
+        $pdf = $this->factory->make(PdfObjects::class);
 
         $pdf->drawList($list);
         return $this->sendResponse($response, $pdf);

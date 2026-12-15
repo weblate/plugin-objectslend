@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace GaletteObjectsLend\Entity;
 
 use Analog\Analog;
-use GaletteObjectsLend\LendPreferences;
 use Slim\Psr7\Response;
 use Slim\Psr7\Stream;
 
@@ -32,6 +31,9 @@ class Picture extends \Galette\Core\Picture
 {
     protected int $max_width = 800;
     protected int $max_height = 800;
+
+    /** Largest side of a thumbnail, in pixels; pages scale it down as they need */
+    public const int THUMB_SIZE = 128;
 
     private string $thumb_path;
     private int $thumb_optimal_height;
@@ -77,12 +79,11 @@ class Picture extends \Galette\Core\Picture
     /**
      * Display a thumbnail image, create it if necessary
      *
-     * @param Response        $response Response
-     * @param LendPreferences $prefs    Plugin preferences
+     * @param Response $response Response
      */
-    public function displayThumb(Response $response, LendPreferences $prefs): Response
+    public function displayThumb(Response $response): Response
     {
-        $this->setThumbSizes($prefs);
+        $this->setThumbSizes();
         $response = $response->withHeader('Content-Type', $this->mime)
             ->withHeader('Content-Transfer-Encoding', 'binary')
             ->withHeader('Expires', '0')
@@ -126,14 +127,14 @@ class Picture extends \Galette\Core\Picture
     /**
      * Set picture thumbnail sizes, (re)create thumbnail if needed
      *
-     * @param LendPreferences $prefs Plugin preferences
+     * A thumbnail of another size, made when its size was a preference, is made again.
      */
-    private function setThumbSizes(LendPreferences $prefs): void
+    private function setThumbSizes(): void
     {
         $source = $this->getPath();
         $thumb = $this->getThumbPath();
-        $max_width = $prefs->getThumbWidth();
-        $max_height = $prefs->getThumbHeight();
+        $max_width = self::THUMB_SIZE;
+        $max_height = self::THUMB_SIZE;
 
         //same computation as resizeImage()
         $ratio = $this->getWidth() / $this->getHeight();
@@ -176,13 +177,11 @@ class Picture extends \Galette\Core\Picture
 
     /**
      * Get thumbnail path, created if needed; picture itself if it cannot be created
-     *
-     * @param LendPreferences $prefs Plugin preferences
      */
-    public function getThumb(LendPreferences $prefs): string
+    public function getThumb(): string
     {
         if (!isset($this->thumb_path)) {
-            $this->setThumbSizes($prefs);
+            $this->setThumbSizes();
         }
         return $this->thumb_path;
     }
@@ -190,14 +189,12 @@ class Picture extends \Galette\Core\Picture
     /**
      * Returns current thumbnail optimal height
      *
-     * @param LendPreferences $prefs Plugin preferences
-     *
      * @return int optimal height
      */
-    public function getOptimalThumbHeight(LendPreferences $prefs): int
+    public function getOptimalThumbHeight(): int
     {
         if (!isset($this->thumb_optimal_height)) {
-            $this->setThumbSizes($prefs);
+            $this->setThumbSizes();
         }
         return $this->thumb_optimal_height;
     }
@@ -205,14 +202,12 @@ class Picture extends \Galette\Core\Picture
     /**
      * Returns current thumbnail optimal width
      *
-     * @param LendPreferences $prefs Plugin preferences
-     *
      * @return int optimal width
      */
-    public function getOptimalThumbWidth(LendPreferences $prefs): int
+    public function getOptimalThumbWidth(): int
     {
         if (!isset($this->thumb_optimal_width)) {
-            $this->setThumbSizes($prefs);
+            $this->setThumbSizes();
         }
         return $this->thumb_optimal_width;
     }

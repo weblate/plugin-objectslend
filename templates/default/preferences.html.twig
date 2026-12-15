@@ -38,117 +38,68 @@
 
 {% block content %}
 <form action="{{ url_for("store_objectlend_preferences") }}" method="post" class="ui form">
-    <div class="ui stackable pointing inverted menu tabbed">
-        <a class="item active" data-tab="plugin_preferences">{{ _T("Plugin preferences", "objectslend") }}</a>
-        <a class="item" data-tab="plugin_images">{{ _T("Images related", "objectslend") }}</a>
-        <a class="item" data-tab="plugin_display">{{ _T("Display preferences", "objectslend") }}</a>
-    </div>
+    <div class="ui segment">
+        <h2 class="ui small dividing header">{{ _T("Borrowing", "objectslend") }}</h2>
+        {{ _self.toggles([
+            {
+                label: _T("Members can borrow:", "objectslend"),
+                name: 'enable_member_rent_object',
+                tip: _T("Allow a member (not staff neither admin) to borrow an object. If set to 'No', only admin and staff members can access the 'Take object' page", "objectslend"),
+            }
+        ], lendsprefs) }}
 
-    <div class="ui active tab segment" data-tab="plugin_preferences">
-        <div class="ui stackable grid">
-            <div class="column">
-                {{ _self.toggles([
-                    {
-                        label: _T("Members can borrow:", "objectslend"),
-                        name: 'enable_member_rent_object',
-                        tip: _T("Allow a member (not staff neither admin) to borrow an object. If set to 'No', only admin and staff members can access the 'Take object' page", "objectslend"),
-                    },
-                    {
-                        label: _T("Generate contribution:", "objectslend"),
-                        name: 'auto_generate_contribution',
-                        tip: _T("Automatically generate a contribution for the member of the amount of the rental price of the object", "objectslend"),
-                    }
-                ], lendsprefs) }}
+        <div class="field">
+            <label for="terms">{{ _T("Terms and conditions:", "objectslend") }}</label>
+            <textarea name="pref_objectslend_terms" id="terms" rows="6" aria-describedby="terms-description">{{ lendsprefs.terms }}</textarea>
+            <p id="terms-description" class="ui tiny grey text">{{ _T("Members have to accept them each time they borrow an object. Leave empty to ask for nothing.", "objectslend") }}</p>
+        </div>
 
-                {# shown only when a contribution is generated, hence always marked required; the attribute follows the toggle #}
-                <div id="generated_contribution_fields"{% if not lendsprefs.auto_generate_contribution %} class="displaynone"{% endif %}>
-                    <div class="field required">
-                        <label for="contribution_type">{{ _T("Contribution type:") }}</label>
-                        <div id="contribution_type" class="ui dropdown selection">
-                            {% set selectedid = lendsprefs.generated_contribution_type_id %}
-                            <input id="id_type_cotis_input" type="hidden" name="pref_objectslend_generated_contribution_type_id" value="{{ selectedid }}"{% if lendsprefs.auto_generate_contribution %} required="required"{% endif %}>
-                            <i class="dropdown icon" aria-hidden="true"></i>
-                            <div class="text">{% for key, values in type_cotis_options %}{% if key == selectedid %}{{ values.label }}{% endif %}{% endfor %}</div>
-                            <div class="menu">
-                                {% for key, values in type_cotis_options %}
-                                    <div class="item{% if key == selectedid %} active selected{% endif %}" data-value="{{ key }}">{{ values.label }}</div>
-                                {% endfor %}
-                            </div>
-                        </div>
+        <h2 class="ui small dividing header">{{ _T("Generated contribution", "objectslend") }}</h2>
+        {{ _self.toggles([
+            {
+                label: _T("Generate contribution:", "objectslend"),
+                name: 'auto_generate_contribution',
+                tip: _T("Automatically generate a contribution for the member of the amount of the rental price of the object", "objectslend"),
+            }
+        ], lendsprefs) }}
+
+        {# shown only when a contribution is generated, hence always marked required; the attribute follows the toggle #}
+        <div id="generated_contribution_fields"{% if not lendsprefs.auto_generate_contribution %} class="displaynone"{% endif %}>
+            <div class="field required">
+                <label for="contribution_type">{{ _T("Contribution type:") }}</label>
+                <div id="contribution_type" class="ui dropdown selection">
+                    {% set selectedid = lendsprefs.generated_contribution_type_id %}
+                    <input id="id_type_cotis_input" type="hidden" name="pref_objectslend_generated_contribution_type_id" value="{{ selectedid }}"{% if lendsprefs.auto_generate_contribution %} required="required"{% endif %}>
+                    <i class="dropdown icon" aria-hidden="true"></i>
+                    <div class="text">{% for key, values in type_cotis_options %}{% if key == selectedid %}{{ values.label }}{% endif %}{% endfor %}</div>
+                    <div class="menu">
+                        {% for key, values in type_cotis_options %}
+                            <div class="item{% if key == selectedid %} active selected{% endif %}" data-value="{{ key }}">{{ values.label }}</div>
+                        {% endfor %}
                     </div>
-
-                    {% include "components/forms/text.html.twig" with {
-                        id: 'contrib_text',
-                        name: 'pref_objectslend_generated_contrib_info_text',
-                        value: lendsprefs.generated_contrib_info_text,
-                        label: _T("Contribution text:", "objectslend"),
-                        title: _T("Comment text to add on generated contribution", "objectslend"),
-                        tip_html: _T("Comment text to add on generated contribution. Automatically replaced values (put into curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- RENT_PRICE: Borrow price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions", "objectslend"),
-                        required: lendsprefs.auto_generate_contribution,
-                        component_class: lendsprefs.auto_generate_contribution ? 'field' : 'required field',
-                    } %}
                 </div>
-
             </div>
+
+            {% include "components/forms/text.html.twig" with {
+                id: 'contrib_text',
+                name: 'pref_objectslend_generated_contrib_info_text',
+                value: lendsprefs.generated_contrib_info_text,
+                label: _T("Contribution text:", "objectslend"),
+                title: _T("Comment text to add on generated contribution", "objectslend"),
+                tip_html: _T("Comment text to add on generated contribution. Automatically replaced values (put into curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- RENT_PRICE: Borrow price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions", "objectslend"),
+                required: lendsprefs.auto_generate_contribution,
+                component_class: lendsprefs.auto_generate_contribution ? 'field' : 'required field',
+            } %}
         </div>
-    </div>
 
-    <div class="ui tab segment" data-tab="plugin_images">
-        <div class="ui stackable grid">
-            <div class="column">
-                {% include "components/forms/number.html.twig" with {
-                    id: 'max_thumb_height',
-                    name: 'pref_objectslend_thumb_max_height',
-                    value: lendsprefs.thumb_max_height,
-                    label: _T("Max thumb height (in px)", "objectslend"),
-                } %}
-
-                {% include "components/forms/number.html.twig" with {
-                    id: 'max_thumb_width',
-                    name: 'pref_objectslend_thumb_max_width',
-                    value: lendsprefs.thumb_max_width,
-                    label: _T("Max thumb width (in px)", "objectslend"),
-                } %}
-
-                {% include "components/forms/number.html.twig" with {
-                    id: 'upload_size_images',
-                    name: 'pref_objectslend_upload_size_images',
-                    value: lendsprefs.upload_size_images,
-                    label: _T("Max picture size (in Ko)", "objectslend"),
-                    description: _T("0 to use the Galette setting for pictures, currently %1$s", "objectslend")|format(callstatic('\\Galette\\Util\\Filesize', 'fromKilobytes', preferences.pref_upload_size_images))|e,
-                } %}
-
-                {{ _self.toggles([
-                    {
-                        label: _T("Images in lists:", "objectslend"),
-                        name: 'view_thumbnail',
-                        tip: _T("Display images in objects and categories lists", "objectslend"),
-                    }
-                ], lendsprefs) }}
-            </div>
-        </div>
-    </div>
-
-    <div class="ui tab segment" data-tab="plugin_display">
-        <div class="ui stackable grid">
-            <div class="column">
-                {{ _self.toggles([
-                    {label: _T("View category:", "objectslend"), name: 'view_category'},
-                    {label: _T("View forecast return date:", "objectslend"), name: 'view_date_forecast'},
-                    {label: _T("View description", "objectslend"), name: 'view_description'},
-                    {label: _T("View dimensions:", "objectslend"), name: 'view_dimension'},
-                    {label: _T("View borrow price:", "objectslend"), name: 'view_lend_price'},
-                    {
-                        label: _T("View price sum:", "objectslend"),
-                        name: 'view_list_price_sum',
-                        tip: _T("View the objects buy price sum on the list under the category", "objectslend"),
-                    },
-                    {label: _T("View buy price:", "objectslend"), name: 'view_price'},
-                    {label: _T("View serial number:", "objectslend"), name: 'view_serial'},
-                    {label: _T("View weight", "objectslend"), name: 'view_weight'},
-                ], lendsprefs) }}
-            </div>
-        </div>
+        <h2 class="ui small dividing header">{{ _T("Pictures", "objectslend") }}</h2>
+        {% include "components/forms/number.html.twig" with {
+            id: 'upload_size_images',
+            name: 'pref_objectslend_upload_size_images',
+            value: lendsprefs.upload_size_images,
+            label: _T("Max picture size (in Ko)", "objectslend"),
+            description: _T("0 to use the Galette setting for pictures, currently %1$s", "objectslend")|format(callstatic('\\Galette\\Util\\Filesize', 'fromKilobytes', preferences.pref_upload_size_images))|e,
+        } %}
     </div>
 
     <div class="ui basic center aligned segment">
@@ -172,4 +123,12 @@
     </div>
 </form>
 {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+<script nonce="{{ csp_nonce() }}" type="text/javascript">
+    $(function() {
+        activateHtmlEditor($('#terms'), true);
+    });
+</script>
 {% endblock %}

@@ -15,7 +15,6 @@ use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Logo;
 use Galette\Core\Preferences;
-use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Repository\Rents;
 
@@ -31,26 +30,22 @@ class PdfObject extends Pdf
         'a', 'b', 'blockquote', 'br', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'i',
         'li', 'ol', 'p', 's', 'span', 'strong', 'sub', 'sup', 'u', 'ul'
     ];
-    private readonly LendPreferences $lprefs;
 
     /**
      * Main constructor
      *
-     * @param Db              $zdb    Database instance
-     * @param Preferences     $prefs  Preferences instance
-     * @param I18n            $i18n   I18n instance
-     * @param Logo            $logo   Logo instance
-     * @param LendPreferences $lprefs Plugin Preferences instance
+     * @param Db          $zdb   Database instance
+     * @param Preferences $prefs Preferences instance
+     * @param I18n        $i18n  I18n instance
+     * @param Logo        $logo  Logo instance
      */
     public function __construct(
         private readonly Db $zdb,
         Preferences $prefs,
         I18n $i18n,
-        Logo $logo,
-        LendPreferences $lprefs
+        Logo $logo
     ) {
         parent::__construct($prefs, $i18n, $logo);
-        $this->lprefs = $lprefs;
         //TRANS: this is a filename
         $this->filename = _T('object_card', 'objectslend') . '.pdf';
     }
@@ -106,8 +101,8 @@ class PdfObject extends Pdf
         $pic = $object->getPicture();
         if ($pic->hasPicture()) {
             // Set picture size to max width 30 mm or max height 30 mm
-            $tw = $pic->getOptimalThumbWidth($this->lprefs);
-            $th = $pic->getOptimalThumbHeight($this->lprefs);
+            $tw = $pic->getOptimalThumbWidth();
+            $th = $pic->getOptimalThumbHeight();
             $ratio = $tw / $th;
             if ($ratio < 1) {
                 if ($tw > 16) {
@@ -125,56 +120,46 @@ class PdfObject extends Pdf
                 $hpic = (int)round($wpic / $ratio);
             }
 
-            $this->image(file: $pic->getThumb($this->lprefs), x: 10, y: 10, w: $wpic, h: $hpic);
+            $this->image(file: $pic->getThumb(), x: 10, y: 10, w: $wpic, h: $hpic);
         }
 
         $this->addLine(_T("Name", "objectslend"), $object->getName(), $wpic);
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_DESCRIPTION)) {
+        //a field is printed only when it is filled
+        if ($object->getDescription() !== '') {
             $this->addHtmlLine(_T("Description", "objectslend"), $object->getDescriptionHtml(), $wpic);
         }
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_CATEGORY)) {
-            $this->addLine(_T("Category", "objectslend"), $object->getCategoryName() ?? '', $wpic);
+        if ($object->getCategoryName() !== null) {
+            $this->addLine(_T("Category", "objectslend"), $object->getCategoryName(), $wpic);
         }
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_SERIAL)) {
+        if ($object->getSerialNumber() !== '') {
             $this->addLine(_T("Serial number", "objectslend"), $object->getSerialNumber(), $wpic);
         }
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_PRICE)) {
-            $this->addLine(_T("Price", "objectslend"), number_format(
-                num: $object->getPrice(),
-                decimals: 2,
-                decimal_separator: ',',
-                thousands_separator: ' '
-            ), $wpic);
+        if ($object->getPrice() > 0) {
+            $this->addLine(_T("Price", "objectslend"), $this->formatNumber($object->getPrice(), 2), $wpic);
         }
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_LEND_PRICE)) {
+        if ($object->getRentPrice() > 0) {
             $this->addLine(
                 _T("Borrow price", "objectslend"),
-                number_format(
-                    num: $object->getRentPrice(),
-                    decimals: 2,
-                    decimal_separator: ',',
-                    thousands_separator: ' '
-                ) . ' €'
+                $this->formatNumber($object->getRentPrice(), 2)
                     . ($object->isPricePerDay() ? ' ' . _T("(per day)", "objectslend") : ''),
                 $wpic
             );
         }
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_DIMENSION)) {
-            $this->addLine(_T("Dimensions", "objectslend"), $object->getDimension() . ' ' . _T('Cm', 'objectslend'), $wpic);
+        if ($object->getDimension() !== '') {
+            $this->addLine(_T("Dimensions", "objectslend"), $object->getDimension(), $wpic);
         }
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_WEIGHT)) {
-            $this->addLine(_T("Weight", "objectslend"), number_format(
-                num: $object->getWeight(),
-                decimals: 3,
-                decimal_separator: ',',
-                thousands_separator: ' '
-            ) . ' ' . _T('Kg', 'objectslend'), $wpic);
+        if ($object->getWeight() > 0) {
+            $this->addLine(
+                _T("Weight", "objectslend"),
+                $this->formatNumber($object->getWeight(), 3) . ' ' . _T('Kg', 'objectslend'),
+                $wpic
+            );
         }
         $this->addLine(_T("Active", "objectslend"), $object->isObjectActive() ? 'X' : '', $wpic);
         $this->addLine(_T("Location", "objectslend"), $object->getStatusText(), $wpic);
         $this->addLine(_T("Since", "objectslend"), $object->getDateBegin(), $wpic);
         $this->addLine(_T("Member", "objectslend"), $object->getMemberName(), $wpic);
-        if ($this->lprefs->isEnabled(LendPreferences::VIEW_DATE_FORECAST)) {
+        if ($object->getDateForecast() !== '') {
             $this->addLine(_T("Return", "objectslend"), $object->getDateForecast(), $wpic);
         }
 
@@ -221,6 +206,22 @@ class PdfObject extends Pdf
         }
     }
 
+
+    /**
+     * Format a number, as the objects list printout does
+     *
+     * @param float $value    Value
+     * @param int   $decimals Number of decimals
+     */
+    private function formatNumber(float $value, int $decimals): string
+    {
+        return number_format(
+            num: $value,
+            decimals: $decimals,
+            decimal_separator: ',',
+            thousands_separator: ' '
+        );
+    }
 
     /**
      * Add a line in the array

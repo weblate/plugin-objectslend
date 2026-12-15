@@ -12,7 +12,6 @@ namespace GaletteObjectsLend\Filters;
 
 use Analog\Analog;
 use Galette\Core\Pagination;
-use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Repository\Objects;
 use Slim\Views\Twig;
 
@@ -155,21 +154,16 @@ class ObjectsList extends Pagination
     /**
      * Set commons filters for templates
      *
-     * @param LendPreferences $prefs Plugin preferences
-     * @param Twig            $view  Template reference
+     * @param Twig $view Template reference
      */
-    public function setViewCommonsFilters(LendPreferences $prefs, Twig $view): void
+    public function setViewCommonsFilters(Twig $view): void
     {
         $options = [
-            Objects::FILTER_NAME    => ($prefs->isEnabled(LendPreferences::VIEW_DESCRIPTION)
-                ? _T("Name/description", "objectslend") : _T("Name", "objectslend")),
+            Objects::FILTER_NAME    => _T("Name/description", "objectslend"),
             Objects::FILTER_SERIAL  => _T("Serial number", "objectslend"),
+            Objects::FILTER_DIM     => _T("Dimensions", "objectslend"),
             Objects::FILTER_ID      => _T("Id", "objectslend")
         ];
-
-        if ($prefs->isEnabled(LendPreferences::VIEW_DIMENSION)) {
-            $options[Objects::FILTER_DIM] = _T("Dimensions", "objectslend");
-        }
 
         $view->getEnvironment()->addGlobal('field_filter_options', $options);
     }

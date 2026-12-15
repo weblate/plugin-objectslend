@@ -15,12 +15,13 @@ use GaletteObjectsLend\Entity\CategoryPicture;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\ObjectPicture;
-use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Repository\Objects;
 
 use function Safe\copy;
 use function Safe\filesize;
 use function Safe\getimagesize;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagejpeg;
 use function Safe\unlink;
 
 /**
@@ -94,7 +95,6 @@ class Picture extends GaletteTestCase
      */
     public function testThumbnail(): void
     {
-        $prefs = new LendPreferences($this->preferences);
         $object = $this->createObject();
         $id = $object->getId();
         $this->storePicture(new ObjectPicture($id), $id);
@@ -108,22 +108,23 @@ class Picture extends GaletteTestCase
         $picture = new ObjectPicture($id);
         $this->assertTrue($picture->hasPicture());
         $this->assertFalse(is_file($thumb));
-        $this->assertSame(128, $picture->getOptimalThumbWidth($prefs));
-        $this->assertSame(64, $picture->getOptimalThumbHeight($prefs));
-        $this->assertSame(realpath($thumb), realpath($picture->getThumb($prefs)));
+        $this->assertSame(128, $picture->getOptimalThumbWidth());
+        $this->assertSame(64, $picture->getOptimalThumbHeight());
+        $this->assertSame(realpath($thumb), realpath($picture->getThumb()));
         [$width, $height] = getimagesize($thumb);
         $this->assertSame([128, 64], [$width, $height]);
 
-        //thumbnail is generated again when preferences change
-        $this->assertTrue($this->preferences->setValue(LendPreferences::THUMB_MAX_WIDTH, 64, $this->login));
+        //a thumbnail of another size, made when its size was a preference, is generated again
+        $former = imagecreatetruecolor(64, 32);
+        imagejpeg($former, $thumb);
         $picture = new ObjectPicture($id);
-        $this->assertSame(64, $picture->getOptimalThumbWidth($prefs));
-        $this->assertSame(32, $picture->getOptimalThumbHeight($prefs));
+        $this->assertSame(128, $picture->getOptimalThumbWidth());
+        $this->assertSame(64, $picture->getOptimalThumbHeight());
         $this->expectLogEntry(\Analog\Analog::INFO, 'Picture thumbnail must be generated again.');
         [$width, $height] = getimagesize($thumb);
-        $this->assertSame([64, 32], [$width, $height]);
+        $this->assertSame([128, 64], [$width, $height]);
 
-        $response = $picture->displayThumb(new \Slim\Psr7\Response(), $prefs);
+        $response = $picture->displayThumb(new \Slim\Psr7\Response());
         $this->assertSame('image/jpeg', $response->getHeaderLine('Content-Type'));
         $this->assertSame(\Safe\file_get_contents($thumb), (string)$response->getBody());
 
@@ -172,18 +173,17 @@ class Picture extends GaletteTestCase
      */
     public function testDefaultThumbnail(): void
     {
-        $prefs = new LendPreferences($this->preferences);
         $object = $this->createObject();
 
         $picture = $object->getPicture();
         $this->assertFalse($picture->hasPicture());
 
         //default picture is 512x512
-        $this->assertSame(128, $picture->getOptimalThumbWidth($prefs));
-        $this->assertSame(128, $picture->getOptimalThumbHeight($prefs));
+        $this->assertSame(128, $picture->getOptimalThumbWidth());
+        $this->assertSame(128, $picture->getOptimalThumbHeight());
         $this->assertSame(
             realpath(GALETTE_PHOTOS_PATH . 'objectslend/objects/1f5bc_th.png'),
-            realpath($picture->getThumb($prefs))
+            realpath($picture->getThumb())
         );
 
         //default thumbnail is shared, it is kept
@@ -196,12 +196,11 @@ class Picture extends GaletteTestCase
      */
     public function testRemoveObjects(): void
     {
-        $prefs = new LendPreferences($this->preferences);
         $ids = [];
         for ($i = 0; $i < 2; $i++) {
             $id = $this->createObject()->getId();
             $this->storePicture(new ObjectPicture($id), $id);
-            (new ObjectPicture($id))->getThumb($prefs);
+            (new ObjectPicture($id))->getThumb();
             $ids[] = $id;
         }
         $id = $this->createObject()->getId();
@@ -217,8 +216,7 @@ class Picture extends GaletteTestCase
         $objects = new Objects(
             zdb: $this->zdb,
             preferences: $this->preferences,
-            login: $this->login,
-            lendsprefs: $prefs
+            login: $this->login
         );
         $objects->removeObjects($ids);
 
@@ -233,7 +231,6 @@ class Picture extends GaletteTestCase
      */
     public function testCategoryDelete(): void
     {
-        $prefs = new LendPreferences($this->preferences);
         $category = new LendCategory($this->zdb);
         $category->setName('A category');
         $category->store();
@@ -246,7 +243,7 @@ class Picture extends GaletteTestCase
         $this->files[] = $file;
         $this->files[] = $thumb;
 
-        (new CategoryPicture($id))->getThumb($prefs);
+        (new CategoryPicture($id))->getThumb();
         $this->assertTrue(is_file($thumb));
 
         $category->delete();

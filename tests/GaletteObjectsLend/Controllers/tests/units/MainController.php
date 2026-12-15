@@ -58,14 +58,16 @@ class MainController extends GaletteRoutingTestCase
     public function testPreferences(): void
     {
         $this->logSuperAdmin();
-        $this->assertTrue($this->preferences->setValue(LendPreferences::THUMB_MAX_WIDTH, 321, $this->login));
+        $this->assertTrue($this->preferences->setValue(LendPreferences::UPLOAD_SIZE_IMAGES, 321, $this->login));
 
         $test_response = $this->app->handle($this->createRequest(route_name: 'objectslend_preferences'));
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString('name="pref_objectslend_thumb_max_width"', $body);
+        $this->assertStringContainsString('name="pref_objectslend_upload_size_images"', $body);
         $this->assertStringContainsString('value="321"', $body);
-        $this->assertStringContainsString('name="pref_objectslend_view_serial"', $body);
+        $this->assertStringContainsString('name="pref_objectslend_terms"', $body);
+        //display preferences are gone
+        $this->assertStringNotContainsString('pref_objectslend_view_', $body);
     }
 
     /**
@@ -76,10 +78,10 @@ class MainController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         $request = $this->createRequest(route_name: 'store_objectlend_preferences', method: 'POST')
             ->withParsedBody([
-                LendPreferences::VIEW_SERIAL => '1',
+                LendPreferences::ENABLE_MEMBER_RENT_OBJECT => '1',
                 LendPreferences::GENERATED_CONTRIBUTION_TYPE_ID => '3',
                 LendPreferences::GENERATED_CONTRIB_INFO_TEXT => ' Rent of {NAME} ',
-                LendPreferences::THUMB_MAX_WIDTH => '200',
+                LendPreferences::TERMS => '<p>Handle with care</p>',
                 'pref_nom' => 'Hijacked',
             ]);
         $test_response = $this->app->handle($request);
@@ -91,15 +93,17 @@ class MainController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['Preferences have been successfully stored!']]);
 
         $lendsprefs = new LendPreferences($this->preferences);
-        $this->assertTrue($lendsprefs->isEnabled(LendPreferences::VIEW_SERIAL));
-        //defaults on, but not posted
-        $this->assertFalse($lendsprefs->isEnabled(LendPreferences::ENABLE_MEMBER_RENT_OBJECT));
-        $this->assertFalse($lendsprefs->imagesInLists());
+        $this->assertTrue($lendsprefs->isEnabled(LendPreferences::ENABLE_MEMBER_RENT_OBJECT));
+        //default on, but not posted
+        $this->assertFalse($lendsprefs->isEnabled(LendPreferences::AUTO_GENERATE_CONTRIBUTION));
         $this->assertSame(3, $lendsprefs->getContributionTypeId());
         $this->assertSame('Rent of {NAME}', $lendsprefs->getContributionText());
-        $this->assertSame(200, $lendsprefs->getThumbWidth());
+        $this->assertSame('<p>Handle with care</p>', $lendsprefs->getTerms());
         //not posted: kept
-        $this->assertSame($this->orig_prefs[LendPreferences::THUMB_MAX_HEIGHT], $lendsprefs->getThumbHeight());
+        $this->assertSame(
+            $this->orig_prefs[LendPreferences::UPLOAD_SIZE_IMAGES],
+            $this->preferences->getPluginValue(LendPreferences::UPLOAD_SIZE_IMAGES)
+        );
         $this->assertNotSame('Hijacked', $this->preferences->pref_nom);
     }
 
@@ -110,12 +114,12 @@ class MainController extends GaletteRoutingTestCase
     {
         $this->logSuperAdmin();
         $request = $this->createRequest(route_name: 'store_objectlend_preferences', method: 'POST')
-            ->withParsedBody([LendPreferences::THUMB_MAX_WIDTH => '0']);
+            ->withParsedBody([LendPreferences::UPLOAD_SIZE_IMAGES => '-1']);
         $test_response = $this->app->handle($request);
         $this->assertSame(302, $test_response->getStatusCode());
         //an invalid value is not stored
         $this->preferences->load();
-        $this->assertNotSame(0, (new LendPreferences($this->preferences))->getThumbWidth());
+        $this->assertNotSame(-1, (int)$this->preferences->getPluginValue(LendPreferences::UPLOAD_SIZE_IMAGES));
 
         $flash = $this->flash_data['slimFlash'] ?? [];
         $this->assertArrayNotHasKey('success_detected', $flash);
@@ -141,7 +145,7 @@ class MainController extends GaletteRoutingTestCase
             ->withParsedBody([
                 LendPreferences::AUTO_GENERATE_CONTRIBUTION => '1',
                 LendPreferences::GENERATED_CONTRIBUTION_TYPE_ID => '1',
-                LendPreferences::THUMB_MAX_WIDTH => '210',
+                LendPreferences::UPLOAD_SIZE_IMAGES => '210',
             ]);
         $test_response = $this->app->handle($request);
         $this->assertSame(302, $test_response->getStatusCode());
@@ -151,7 +155,7 @@ class MainController extends GaletteRoutingTestCase
         $lendsprefs = new LendPreferences($this->preferences);
         $this->assertSame(5, $lendsprefs->getContributionTypeId());
         //other values are stored
-        $this->assertSame(210, $lendsprefs->getThumbWidth());
+        $this->assertSame(210, $lendsprefs->getUploadSize());
     }
 
     /**
@@ -163,9 +167,9 @@ class MainController extends GaletteRoutingTestCase
         $this->getMemberOne();
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
         $request = $this->createRequest(route_name: 'store_objectlend_preferences', method: 'POST')
-            ->withParsedBody([LendPreferences::THUMB_MAX_WIDTH => '222']);
+            ->withParsedBody([LendPreferences::UPLOAD_SIZE_IMAGES => '222']);
         $this->app->handle($request);
-        $this->assertNotSame(222, (new LendPreferences($this->preferences))->getThumbWidth());
+        $this->assertNotSame(222, (new LendPreferences($this->preferences))->getUploadSize());
     }
 
     /**

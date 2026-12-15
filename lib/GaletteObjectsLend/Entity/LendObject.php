@@ -42,7 +42,6 @@ class LendObject
         'weight' => 'decimal',
         'is_active' => 'boolean',
         'category_id' => 'int',
-        'nb_available' => 'int',
     ];
     private ?int $object_id = null;
     private string $name = '';
@@ -55,7 +54,6 @@ class LendObject
     private float $weight = 0.0;
     private bool $is_active = true;
     private ?int $category_id = null;
-    private int $nb_available = 1;
 
     //current rent
     private ?int $rent_id = null;
@@ -111,7 +109,6 @@ class LendObject
         $this->weight = is_numeric($r['weight']) ? (float)$r['weight'] : 0.0;
         $this->is_active = $r['is_active'] == '1';
         $this->category_id = $r['category_id'] !== null ? (int)$r['category_id'] : null;
-        $this->nb_available = (int)$r['nb_available'];
         $this->rent_id = $r['rent_id'] !== null ? (int)$r['rent_id'] : null;
 
         //category, when joined

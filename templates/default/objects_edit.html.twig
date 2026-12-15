@@ -26,7 +26,7 @@
                         label: _T("Description:", "objectslend")
                     } %}
 
-                    {% if lendsprefs.view_category %}
+                    {% if categories|length > 0 %}
                         {% set category_list_values = {(0): _T("--- Select a category ---", "objectslend")} %}
                         {% for categ in categories %}
                             {% set category_list_values = category_list_values + {(categ.getId()): categ.getName()} %}
@@ -50,15 +50,13 @@
                     {% include "components/forms/text.html.twig" with {
                         id: 'price',
                         value: object.getPrice()|number_format(2, '.', ''),
-                        label: _T("Price:", "objectslend"),
-                        rightlabel: '€'
+                        label: _T("Price:", "objectslend")
                     } %}
 
                     {% include "components/forms/text.html.twig" with {
                         id: 'rent_price',
                         value: object.getRentPrice()|number_format(2, '.', ''),
-                        label: _T("Borrow price:", "objectslend"),
-                        rightlabel: '€'
+                        label: _T("Borrow price:", "objectslend")
                     } %}
 
                     {% include "components/forms/checkbox.html.twig" with {
@@ -73,7 +71,7 @@
                         id: 'dimension',
                         value: object.getDimension(),
                         label: _T("Dimensions:", "objectslend"),
-                        rightlabel: _T("Cm", "objectslend")
+                        placeholder: _T("e.g. 120 x 60 x 75 cm", "objectslend")
                     } %}
 
                     {% include "components/forms/text.html.twig" with {
@@ -128,7 +126,7 @@
                         </span>
                     </div>
                     <div class="ui center aligned basic fitted segment">
-                        {{ lend.thumbnail("object", object.getId(), picture, olendsprefs, _T("Object's photo", "objectslend")) }}
+                        {{ lend.thumbnail("object", object.getId(), picture, _T("Object's photo", "objectslend")) }}
                     </div>
                     <div class="ui form">
                 {% if picture.hasPicture() %}
@@ -170,8 +168,7 @@
                                 id: 'new_comment',
                                 value: '',
                                 label: _T("Comments", "objectslend"),
-                                size: 100,
-                                maxlength: 200
+                                size: 100
                             } %}
 
                             {% include 'components/forms/member_dropdown.html.twig' with {

@@ -34,7 +34,7 @@ class LendRent
         'date_end' => 'datetime',
         'status_id' => 'integer',
         'adherent_id' => 'integer',
-        'comments' => 'varchar(200)'
+        'comments' => 'text'
     ];
     private ?int $rent_id = null;
     private ?int $object_id = null;
@@ -231,13 +231,13 @@ class LendRent
     }
 
     /**
-     * Set comments, cut to the column size
+     * Set comments
      *
      * @param string $comments Comments
      */
     public function setComments(string $comments): self
     {
-        $this->comments = mb_substr($comments, 0, 200);
+        $this->comments = $comments;
         return $this;
     }
 

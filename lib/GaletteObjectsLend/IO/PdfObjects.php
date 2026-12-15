@@ -19,7 +19,6 @@ use Galette\Util\Html;
 use Galette\Core\Preferences;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendCategory;
-use GaletteObjectsLend\LendPreferences;
 
 /**
  * Object labels PDF
@@ -29,29 +28,25 @@ use GaletteObjectsLend\LendPreferences;
 class PdfObjects extends Pdf
 {
     public const int LIST_FONT = self::FONT_SIZE - 2;
-    private readonly LendPreferences $lendsprefs;
 
     /**
      * Main constructor, set creator and author
      *
-     * @param Db              $zdb        Database instance
-     * @param Preferences     $prefs      Preferences
-     * @param I18n            $i18n       I18n instance
-     * @param Logo            $logo       Logo instance
-     * @param LendPreferences $lendsprefs Plugin preferences
-     * @param AccessControl   $access     Access control
+     * @param Db            $zdb    Database instance
+     * @param Preferences   $prefs  Preferences
+     * @param I18n          $i18n   I18n instance
+     * @param Logo          $logo   Logo instance
+     * @param AccessControl $access Access control
      */
     public function __construct(
         private readonly Db $zdb,
         Preferences $prefs,
         I18n $i18n,
         Logo $logo,
-        LendPreferences $lendsprefs,
         private readonly AccessControl $access,
     ) {
         //TRANS: this is a filename
         $this->filename = _T('objects_cards', 'objectslend') . '.pdf';
-        $this->lendsprefs = $lendsprefs;
         parent::__construct($prefs, $i18n, $logo);
     }
 
@@ -171,7 +166,8 @@ class PdfObjects extends Pdf
         $this->drawListHeader($widths);
 
         //objects come ordered by category: a heading, and the previous
-        //category subtotal, each time it changes
+        //category subtotal, each time it changes; none when no object has one
+        $grouped = array_filter($objects, fn($object) => $object->getCategoryId() !== null) !== [];
         $current_category = null;
         $sum_price = 0;
         $grant_total = 0;
@@ -180,7 +176,7 @@ class PdfObjects extends Pdf
         foreach ($objects as $object) {
             $category_id = (int)$object->getCategoryId();
             if (
-                $this->lendsprefs->isEnabled(LendPreferences::VIEW_CATEGORY)
+                $grouped
                 && $current_category !== $category_id
             ) {
                 $this->setFont('B');
@@ -248,9 +244,6 @@ class PdfObjects extends Pdf
             ];
             foreach ($cells as $key => [$value, $align]) {
                 $value = $key === 'checkbox' ? $value : $this->cut($value, $widths[$key]);
-                if ($key === 'rent_price') {
-                    $value .= '€';
-                }
                 $this->text(
                     text: $value,
                     w: $widths[$key],

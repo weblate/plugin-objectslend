@@ -29,25 +29,22 @@ class LendPreferences extends GaletteTestCase
     public function testDefaults(): void
     {
         $schema = \GaletteObjectsLend\LendPreferences::getSchema();
-        $this->assertCount(17, $schema);
+        $this->assertCount(6, $schema);
         foreach (array_keys($schema) as $name) {
             $this->assertStringStartsWith(\GaletteObjectsLend\LendPreferences::PREFIX, $name);
             $this->assertSame('objectslend', PreferencesSchema::getOwner($name));
         }
 
         $prefs = new \GaletteObjectsLend\LendPreferences($this->preferences);
-        $this->assertSame(128, $prefs->getThumbWidth());
-        $this->assertSame(128, $prefs->getThumbHeight());
-        $this->assertTrue($prefs->imagesInLists());
         $this->assertTrue($prefs->isEnabled(\GaletteObjectsLend\LendPreferences::ENABLE_MEMBER_RENT_OBJECT));
-        $this->assertFalse($prefs->isEnabled(\GaletteObjectsLend\LendPreferences::VIEW_SERIAL));
+        $this->assertSame('', $prefs->getTerms());
         $this->assertSame(5, $prefs->getContributionTypeId());
         $this->assertSame('Location de {NAME} {DESCRIPTION} {SERIAL_NUMBER}', $prefs->getContributionText());
 
         $values = $prefs->toArray();
-        $this->assertCount(17, $values);
-        $this->assertSame(128, $values['thumb_max_width']);
-        $this->assertFalse($values['view_serial']);
+        $this->assertCount(6, $values);
+        $this->assertSame(0, $values['upload_size_images']);
+        $this->assertSame('', $values['terms']);
     }
 
     /**
@@ -57,20 +54,20 @@ class LendPreferences extends GaletteTestCase
     {
         $prefs = new \GaletteObjectsLend\LendPreferences($this->preferences);
         $this->assertTrue(
-            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::THUMB_MAX_WIDTH, 256, $this->login)
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::GENERATED_CONTRIBUTION_TYPE_ID, 3, $this->login)
         );
         $this->assertTrue(
-            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::VIEW_SERIAL, 1, $this->login)
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::ENABLE_MEMBER_RENT_OBJECT, 0, $this->login)
         );
-        $this->assertSame(256, $prefs->getThumbWidth());
-        $this->assertTrue($prefs->isEnabled(\GaletteObjectsLend\LendPreferences::VIEW_SERIAL));
+        $this->assertSame(3, $prefs->getContributionTypeId());
+        $this->assertFalse($prefs->isEnabled(\GaletteObjectsLend\LendPreferences::ENABLE_MEMBER_RENT_OBJECT));
 
         $this->assertFalse(
-            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::THUMB_MAX_HEIGHT, -3, $this->login)
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::GENERATED_CONTRIBUTION_TYPE_ID, -3, $this->login)
         );
         //an invalid value is not stored
         $this->preferences->load();
-        $this->assertSame(128, $prefs->getThumbHeight());
+        $this->assertSame(3, $prefs->getContributionTypeId());
     }
 
     /**
@@ -91,5 +88,27 @@ class LendPreferences extends GaletteTestCase
 
         $picture = (new \GaletteObjectsLend\Entity\ObjectPicture())->setMaxLength($prefs->getUploadSize());
         $this->assertSame(512, $picture->getMaxLength());
+    }
+
+    /**
+     * Terms are purified markup; an emptied editor means there are none
+     */
+    public function testTerms(): void
+    {
+        $prefs = new \GaletteObjectsLend\LendPreferences($this->preferences);
+
+        $this->assertTrue(
+            $this->preferences->setValue(
+                \GaletteObjectsLend\LendPreferences::TERMS,
+                '<p>Bring it back <strong>clean</strong></p><script>alert(1)</script>',
+                $this->login
+            )
+        );
+        $this->assertSame('<p>Bring it back <strong>clean</strong></p>', $prefs->getTerms());
+
+        $this->assertTrue(
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::TERMS, '<p><br></p>', $this->login)
+        );
+        $this->assertSame('', $prefs->getTerms());
     }
 }

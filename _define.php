@@ -60,5 +60,5 @@ return new PluginDefinition(
         'objectslend_object_dotake'         => 'member',
         'objectslend_object_doreturn'       => 'member'
     ],
-    dbver: 1.2
+    dbver: 1.3
 );

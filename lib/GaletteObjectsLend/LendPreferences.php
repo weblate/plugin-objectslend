@@ -35,32 +35,10 @@ final readonly class LendPreferences
     public const string GENERATED_CONTRIBUTION_TYPE_ID = self::PREFIX . 'generated_contribution_type_id';
     /** Information text of the generated contribution, with placeholders */
     public const string GENERATED_CONTRIB_INFO_TEXT = self::PREFIX . 'generated_contrib_info_text';
-    /** Maximum width of a thumbnail, in pixels */
-    public const string THUMB_MAX_WIDTH = self::PREFIX . 'thumb_max_width';
-    /** Maximum height of a thumbnail, in pixels */
-    public const string THUMB_MAX_HEIGHT = self::PREFIX . 'thumb_max_height';
     /** Maximum size of an uploaded picture, in Ko; 0 follows core images one */
     public const string UPLOAD_SIZE_IMAGES = self::PREFIX . 'upload_size_images';
-    /** Show images in objects and categories lists */
-    public const string VIEW_THUMBNAIL = self::PREFIX . 'view_thumbnail';
-    /** Show categories on the objects list */
-    public const string VIEW_CATEGORY = self::PREFIX . 'view_category';
-    /** Show the forecast return date */
-    public const string VIEW_DATE_FORECAST = self::PREFIX . 'view_date_forecast';
-    /** Show the description */
-    public const string VIEW_DESCRIPTION = self::PREFIX . 'view_description';
-    /** Show dimensions */
-    public const string VIEW_DIMENSION = self::PREFIX . 'view_dimension';
-    /** Show the rent price */
-    public const string VIEW_LEND_PRICE = self::PREFIX . 'view_lend_price';
-    /** Show the sum of prices on the objects list */
-    public const string VIEW_LIST_PRICE_SUM = self::PREFIX . 'view_list_price_sum';
-    /** Show the buy price */
-    public const string VIEW_PRICE = self::PREFIX . 'view_price';
-    /** Show the serial number */
-    public const string VIEW_SERIAL = self::PREFIX . 'view_serial';
-    /** Show the weight */
-    public const string VIEW_WEIGHT = self::PREFIX . 'view_weight';
+    /** Terms members accept when they borrow an object; none to ask nothing */
+    public const string TERMS = self::PREFIX . 'terms';
 
     /**
      * Constructor
@@ -92,23 +70,16 @@ final readonly class LendPreferences
                 'type' => PreferencesSchema::TYPE_STRING,
                 'default' => 'Location de {NAME} {DESCRIPTION} {SERIAL_NUMBER}',
             ],
-            self::THUMB_MAX_WIDTH => [
-                'type' => PreferencesSchema::TYPE_INT,
-                'default' => 128,
-                'min' => 1,
-                'error' => PreferencesSchema::ERR_POSITIVE_NUMBER,
-            ],
-            self::THUMB_MAX_HEIGHT => [
-                'type' => PreferencesSchema::TYPE_INT,
-                'default' => 128,
-                'min' => 1,
-                'error' => PreferencesSchema::ERR_POSITIVE_NUMBER,
-            ],
             self::UPLOAD_SIZE_IMAGES => [
                 'type' => PreferencesSchema::TYPE_INT,
                 'default' => 0,
                 'min' => 0,
                 'error' => PreferencesSchema::ERR_POSITIVE_NUMBER,
+            ],
+            //markup, purified by core on the way in and out
+            self::TERMS => [
+                'type' => PreferencesSchema::TYPE_HTML,
+                'default' => '',
             ],
         ];
 
@@ -135,16 +106,6 @@ final readonly class LendPreferences
         return [
             self::ENABLE_MEMBER_RENT_OBJECT => true,
             self::AUTO_GENERATE_CONTRIBUTION => true,
-            self::VIEW_THUMBNAIL => true,
-            self::VIEW_CATEGORY => false,
-            self::VIEW_DATE_FORECAST => true,
-            self::VIEW_DESCRIPTION => true,
-            self::VIEW_DIMENSION => false,
-            self::VIEW_LEND_PRICE => false,
-            self::VIEW_LIST_PRICE_SUM => false,
-            self::VIEW_PRICE => false,
-            self::VIEW_SERIAL => false,
-            self::VIEW_WEIGHT => false,
         ];
     }
 
@@ -175,22 +136,6 @@ final readonly class LendPreferences
     }
 
     /**
-     * Get thumbnail maximum width
-     */
-    public function getThumbWidth(): int
-    {
-        return (int)$this->preferences->getPluginValue(self::THUMB_MAX_WIDTH);
-    }
-
-    /**
-     * Get thumbnail maximum height
-     */
-    public function getThumbHeight(): int
-    {
-        return (int)$this->preferences->getPluginValue(self::THUMB_MAX_HEIGHT);
-    }
-
-    /**
      * Get maximum size of an uploaded picture, in Ko
      *
      * Unless set, it is the one core applies to its own pictures.
@@ -202,11 +147,17 @@ final readonly class LendPreferences
     }
 
     /**
-     * Whether to display images (as thumbnails) in lists
+     * Get terms members accept when they borrow an object, as purified markup
+     *
+     * An empty string when there are none: nothing is then asked. The HTML
+     * editor leaves markup behind once emptied, which counts as none.
      */
-    public function imagesInLists(): bool
+    public function getTerms(): string
     {
-        return $this->isEnabled(self::VIEW_THUMBNAIL);
+        $terms = trim((string)$this->preferences->getPluginValue(self::TERMS));
+        //non-breaking spaces are not text either
+        $text = str_replace("\u{a0}", '', html_entity_decode(strip_tags($terms)));
+        return trim($text) === '' ? '' : $terms;
     }
 
     /**

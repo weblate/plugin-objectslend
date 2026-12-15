@@ -22,49 +22,48 @@
                             <th scope="row">{{ _T("Name:", "objectslend") }}</th>
                             <td>{{ object.getName() }}</td>
                         </tr>
-            {% if lendsprefs.view_description %}
+            {% if object.getDescription() != '' %}
                         <tr>
                             <th scope="row">{{ _T("Description:", "objectslend") }}</th>
                             <td>{{ object.getDescriptionHtml()|raw }}</td>
                         </tr>
             {% endif %}
-            {% if lendsprefs.view_serial %}
+            {% if object.getSerialNumber() != '' %}
                         <tr>
                             <th scope="row">{{ _T("Serial number:", "objectslend") }}</th>
                             <td>{{ object.getSerialNumber() }}</td>
                         </tr>
             {% endif %}
-            {% if lendsprefs.view_price %}
+            {% if object.getPrice() > 0 and can('objectslend:edit') %}
                         <tr>
                             <th scope="row">{{ _T("Price:", "objectslend") }}</th>
-                            <td>{{ object.getPrice()|format_currency('EUR', {}, i18n.getWebID()) }}</td>
+                            <td>{{ object.getPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}</td>
                         </tr>
             {% endif %}
-            {% if lendsprefs.view_dimension %}
+            {% if object.getDimension() != '' %}
                         <tr>
                             <th scope="row">{{ _T("Dimensions:", "objectslend") }}</th>
-                            <td>{% if object.getDimension() != '' %}{{ object.getDimension() }} {{ _T("Cm", "objectslend") }}{% else %}-{% endif %}</td>
+                            <td>{{ object.getDimension() }}</td>
                         </tr>
             {% endif %}
-            {% if lendsprefs.view_weight %}
+            {% if object.getWeight() > 0 %}
                         <tr>
                             <th scope="row">{{ _T("Weight:", "objectslend") }}</th>
-                            <td>{% if object.getWeight() %}{{ object.getWeight()|format_number({fraction_digit: 3}, 'decimal', 'default', i18n.getWebID()) }} {{ _T("Kg", "objectslend") }}{% else %}-{% endif %}</td>
+                            <td>{{ object.getWeight()|format_number({fraction_digit: 3}, 'decimal', 'default', i18n.getWebID()) }} {{ _T("Kg", "objectslend") }}</td>
                         </tr>
             {% endif %}
                         <tr>
             {% if takeorgive == 'take' and can('objectslend:lend') %}
                             <th scope="row"><label for="rent_price">{{ _T("Borrow price:", "objectslend") }}</label></th>
                             <td>
-                                <div class="ui right labeled input">
+                                <div class="ui input">
                                     <input type="text" name="rent_price" id="rent_price" value="{{ object.getRentPrice()|number_format(2, '.', '') }}" size="10">
-                                    <div class="ui basic label">€</div>
                                 </div>
             {% else %}
                             <th scope="row">{{ _T("Borrow price:", "objectslend") }}</th>
                             <td>
                                 <input type="hidden" name="rent_price" id="rent_price" value="{{ object.getRentPrice()|number_format(2, '.', '') }}">
-                                {{ object.getRentPrice()|format_currency('EUR', {}, i18n.getWebID()) }}
+                                {{ object.getRentPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}
             {% endif %}
                                 {% if object.isPricePerDay() %}{{ _T("(per day)", "objectslend") }}{% else %}{{ _T("(at once)", "objectslend") }}{% endif %}
                             </td>
@@ -72,7 +71,7 @@
                     </table>
                 </div>
                 <div class="four wide right aligned column">
-                    {{ lend.thumbnail("object", object.getId(), object.getPicture(), olendsprefs, _T("Object photo", "objectslend")) }}
+                    {{ lend.thumbnail("object", object.getId(), object.getPicture(), _T("Object photo", "objectslend")) }}
                 </div>
             </div>
         </div>
@@ -136,28 +135,26 @@
                     {% include "components/forms/textarea.html.twig" with {
                         id: 'comments',
                         value: '',
-                        label: _T("Comments:", "objectslend"),
-                        maxlength: 200
+                        label: _T("Comments:", "objectslend")
                     } %}
-                    <span class="exemple"><span id="remaining">200</span> {{ _T("remaining characters", "objectslend") }}</span>
                 </div>
             </div>
         </div>
     {% endif %}
 
-    {% if takeorgive == 'take' %}
-    <div class="disclaimer center">
-        <div class="ui checkbox">
-            <input type="checkbox" name="agreement" id="agreement" value="1" required="required"/>
-            <label for="agreement">{{ _T("I have read and I agree with terms and conditions", "objectslend") }}</label>
+    {% if takeorgive == 'take' and terms != '' %}
+    <div class="ui styled fluid accordion field">
+        <div class="active title" role="heading" aria-level="2">
+            <i class="icon dropdown" aria-hidden="true"></i>
+            {{ _T("Terms and conditions", "objectslend") }}
         </div>
-        <div id="attach-checkbox" class="ui toggle checkbox">
-            <input type="checkbox" name="show_terms" id="show_terms" value="1"/>
-            <label for="show_terms">{{ _T("Show terms and conditions", "objectslend") }}</label>
-        </div>
-        <div id="show_terms_elt" class="">
-            <div class="ui info message">
-                {{ _T("The items offered for rent are in good condition and verification rental contradictory to their status is at the time of withdrawal. No claims will be accepted after the release of the object. Writing by the store a list of reservation does not exempt the customer checking his retrait. The payment of rent entitles the purchaser to make normal use of the loaned object. If the object is rendered in a degraded state, the seller reserves the right to collect all or part of the security deposit. In case of deterioration of the rented beyond the standard object, a financial contribution will be required for additional cleaning caused. In case of damage, loss or theft of the rented property, the deposit will not be refunded automatically to 'the company as damages pursuant to Article 1152 of the Civil Code and without that it need for any other judicial or extra-judicial formality. In some other cases not listed above and at the discretion of the seller, the deposit check may also be collected in whole or party.", "objectslend") }}
+        <div class="active content">
+            <div class="ui basic segment">{{ terms|raw }}</div>
+            <div class="required field">
+                <div class="ui checkbox">
+                    <input type="checkbox" name="agreement" id="agreement" value="1" required="required"/>
+                    <label for="agreement">{{ _T("I have read and I agree with terms and conditions", "objectslend") }}</label>
+                </div>
             </div>
         </div>
     </div>

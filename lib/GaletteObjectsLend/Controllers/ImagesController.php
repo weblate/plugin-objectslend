@@ -12,7 +12,6 @@ namespace GaletteObjectsLend\Controllers;
 
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\ImagesController as GImagesController;
-use GaletteObjectsLend\LendPreferences;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
@@ -24,8 +23,6 @@ use Slim\Psr7\Response;
 
 class ImagesController extends GImagesController
 {
-    private LendPreferences $lendsprefs;
-
     /**
      * Objects lends category or object route
      *
@@ -46,9 +43,8 @@ class ImagesController extends GImagesController
             . ($type == 'category' ? 'CategoryPicture' : 'ObjectPicture');
         $picture = new $class($id);
 
-        $this->lendsprefs = new LendPreferences($this->preferences);
         if ($mode == 'thumbnail') {
-            return $picture->displayThumb($response, $this->lendsprefs);
+            return $picture->displayThumb($response);
         } else {
             return $picture->display($response);
         }

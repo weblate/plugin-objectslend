@@ -21,7 +21,6 @@ use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\Entity\LendStatus;
 use GaletteObjectsLend\Entity\ObjectPicture;
-use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Filters\ObjectsList;
 use Laminas\Db\ResultSet\ResultSet;
 use Laminas\Db\Sql\Select;
@@ -66,17 +65,15 @@ class Objects extends AbstractRepository
     /**
      * Default constructor
      *
-     * @param Db              $zdb         Database instance
-     * @param Preferences     $preferences Preferences instance
-     * @param Login           $login       Logged in instance
-     * @param LendPreferences $lendsprefs  Lends preferences instance
-     * @param ?ObjectsList    $filters     Filtering
+     * @param Db           $zdb         Database instance
+     * @param Preferences  $preferences Preferences instance
+     * @param Login        $login       Logged in instance
+     * @param ?ObjectsList $filters     Filtering
      */
     public function __construct(
         Db $zdb,
         Preferences $preferences,
         Login $login,
-        private readonly LendPreferences $lendsprefs,
         ?ObjectsList $filters = null
     ) {
         parent::__construct(
@@ -86,6 +83,40 @@ class Objects extends AbstractRepository
             entity: 'LendObject',
             filters: $filters ?? new ObjectsList($preferences)
         );
+    }
+
+    /**
+     * Tell which optional fields at least one of the objects fills
+     *
+     * A list shows a column only when one of its rows has something to put in it.
+     *
+     * @param array<LendObject> $objects Objects
+     *
+     * @return array<string, bool>
+     */
+    public static function getFilledFields(array $objects): array
+    {
+        $filled = [
+            'picture' => false,
+            'serial' => false,
+            'price' => false,
+            'rent_price' => false,
+            'dimension' => false,
+            'weight' => false,
+            'date_forecast' => false,
+        ];
+
+        foreach ($objects as $object) {
+            $filled['picture'] = $filled['picture'] || $object->getPicture()->hasPicture();
+            $filled['serial'] = $filled['serial'] || $object->getSerialNumber() !== '';
+            $filled['price'] = $filled['price'] || $object->getPrice() > 0;
+            $filled['rent_price'] = $filled['rent_price'] || $object->getRentPrice() > 0;
+            $filled['dimension'] = $filled['dimension'] || $object->getDimension() !== '';
+            $filled['weight'] = $filled['weight'] || $object->getWeight() > 0;
+            $filled['date_forecast'] = $filled['date_forecast'] || $object->getDateForecast() !== '';
+        }
+
+        return $filled;
     }
 
     /**
@@ -323,15 +354,11 @@ class Objects extends AbstractRepository
 
         switch ($this->filters->field_filter) {
             case self::FILTER_NAME:
-                if ($this->lendsprefs->isEnabled(LendPreferences::VIEW_DESCRIPTION)) {
-                    $select->where
-                        ->nest()
-                            ->addPredicate($this->contains('o.name', $search))
-                            ->orPredicate($this->contains('o.description', $search))
-                        ->unnest();
-                } else {
-                    $select->where($this->contains('o.name', $search));
-                }
+                $select->where
+                    ->nest()
+                        ->addPredicate($this->contains('o.name', $search))
+                        ->orPredicate($this->contains('o.description', $search))
+                    ->unnest();
                 break;
             case self::FILTER_SERIAL:
                 $select->where($this->contains('o.serial_number', $search));

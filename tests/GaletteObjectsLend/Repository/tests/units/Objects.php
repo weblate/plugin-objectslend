@@ -22,15 +22,12 @@ class Objects extends GaletteTestCase
     protected int $seed = 20240526224135;
     protected bool $load_plugins = true;
 
-    protected \GaletteObjectsLend\LendPreferences $lend_prefs;
-
     /**
      * Set up tests
      */
     public function setUp(): void
     {
         parent::setUp();
-        $this->lend_prefs = new \GaletteObjectsLend\LendPreferences($this->preferences);
     }
 
     /**
@@ -55,8 +52,7 @@ class Objects extends GaletteTestCase
         $objects = new \GaletteObjectsLend\Repository\Objects(
             zdb: $this->zdb,
             preferences: $this->preferences,
-            login: $this->login,
-            lendsprefs: $this->lend_prefs
+            login: $this->login
         );
 
         $rs_list = $objects->getList();
@@ -118,7 +114,6 @@ class Objects extends GaletteTestCase
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: $this->lend_prefs,
             filters: $filters
         );
 
@@ -163,20 +158,6 @@ class Objects extends GaletteTestCase
         $filters->filter_str = 'first';
         $this->assertCount(2, $objects->getObjectsList(as_objects: true));
         $this->assertSame(2, $objects->getCount());
-
-        //disable view description
-        $this->assertTrue(
-            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::VIEW_DESCRIPTION, 0, $this->login)
-        );
-
-        //only one result (first in name only)
-        $this->assertCount(1, $objects->getObjectsList(as_objects: true));
-        $this->assertSame(1, $objects->getCount());
-
-        //reset prefs
-        $this->assertTrue(
-            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::VIEW_DESCRIPTION, 1, $this->login)
-        );
 
         $filters->field_filter = \GaletteObjectsLend\Repository\Objects::FILTER_ID;
         $filters->filter_str = (string)$third_object_id;
@@ -263,7 +244,6 @@ class Objects extends GaletteTestCase
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: $this->lend_prefs,
             filters: $filters
         );
         $list = $objects->getObjectsList(as_objects: true, count: true, limit: false);
@@ -277,5 +257,37 @@ class Objects extends GaletteTestCase
             }
         }
         $this->assertSame(1, $changes, 'Categories order: ' . implode(', ', $sequence));
+    }
+
+    /**
+     * Optional fields are filled when one object at least has a value
+     */
+    public function testGetFilledFields(): void
+    {
+        $empty = [
+            'picture' => false,
+            'serial' => false,
+            'price' => false,
+            'rent_price' => false,
+            'dimension' => false,
+            'weight' => false,
+            'date_forecast' => false,
+        ];
+        $this->assertSame($empty, \GaletteObjectsLend\Repository\Objects::getFilledFields([]));
+
+        $bare = new \GaletteObjectsLend\Entity\LendObject($this->zdb);
+        $bare->setName('Bare');
+        $this->assertSame($empty, \GaletteObjectsLend\Repository\Objects::getFilledFields([$bare]));
+
+        $filled = new \GaletteObjectsLend\Entity\LendObject($this->zdb);
+        $filled
+            ->setName('Filled')
+            ->setSerialNumber('SN-1')
+            ->setRentPrice(2.5)
+            ->setWeight(1.2);
+        $this->assertSame(
+            array_merge($empty, ['serial' => true, 'rent_price' => true, 'weight' => true]),
+            \GaletteObjectsLend\Repository\Objects::getFilledFields([$bare, $filled])
+        );
     }
 }

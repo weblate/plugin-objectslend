@@ -36,7 +36,7 @@
                     max_size: olendsprefs.getUploadSize(),
                     input_id: "picture_file"
                 } %}
-                {{ lend.thumbnail("category", category.getId(), picture, olendsprefs, _T("Category photo", "objectslend")) }}
+                {{ lend.thumbnail("category", category.getId(), picture, _T("Category photo", "objectslend")) }}
                 <br/>
                 {% if picture.hasPicture() %}
                     {% include "components/forms/checkbox.html.twig" with {

@@ -162,7 +162,6 @@ class ObjectsController extends AbstractPluginController
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: $lendsprefs,
             filters: $filters
         );
         $list = $objects->getObjectsList(as_objects: true);
@@ -170,7 +169,7 @@ class ObjectsController extends AbstractPluginController
         $this->session->{$this->getFiltersKey()} = $filters;
 
         //assign pagination variables to the template and add pagination links
-        $filters->setViewCommonsFilters($lendsprefs, $this->view);
+        $filters->setViewCommonsFilters($this->view);
         $filters->setViewPagination($this->routeparser, $this->view, restricted: false);
 
         $cat_filters = new CategoriesList($this->preferences);
@@ -197,6 +196,7 @@ class ObjectsController extends AbstractPluginController
                 'require_dialog' => true,
                 'objects' => $list,
                 'nb_objects' => count($list),
+                'filled' => Objects::getFilledFields($list),
                 'filters' => $filters,
                 'lendsprefs' => $lendsprefs->toArray(),
                 'olendsprefs' => $lendsprefs,
@@ -693,6 +693,7 @@ class ObjectsController extends AbstractPluginController
                 : (new Status($this->zdb, $this->preferences, $this->login))->getActiveStockStatuses()),
             'lendsprefs'    => $lendsprefs->toArray(),
             'olendsprefs'   => $lendsprefs,
+            'terms'         => $lendsprefs->getTerms(),
             'ajax'          => $this->isAjax($request),
             'takeorgive'    => $action,
             'adh_selected'  => ($this->login->isSuperadmin() ? null : $this->login->id),
@@ -812,6 +813,24 @@ class ObjectsController extends AbstractPluginController
     public function doTake(Request $request, Response $response, int $id): Response
     {
         $post = $request->getParsedBody();
+
+        //terms are accepted in the form, which does not let it be sent without
+        if (
+            (new LendPreferences($this->preferences))->getTerms() !== ''
+            && empty($post['agreement'])
+        ) {
+            $this->flash->addMessage(
+                'error_detected',
+                _T("You must accept the terms to borrow an object.", "objectslend")
+            );
+            return $response
+                ->withStatus(301)
+                ->withHeader(
+                    'Location',
+                    $this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$id])
+                );
+        }
+
         $service = $this->getLendService();
         $object = $service->getObject($id);
 
@@ -1017,12 +1036,10 @@ class ObjectsController extends AbstractPluginController
     protected function doDelete(array $args, array $post): bool
     {
         $filters = $this->getFilters();
-        $lendsprefs = new LendPreferences($this->preferences);
         $objects = new Objects(
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: $lendsprefs,
             filters: $filters
         );
 

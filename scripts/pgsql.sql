@@ -71,7 +71,7 @@ CREATE TABLE galette_lend_rents (
     date_end timestamp DEFAULT NULL,
     status_id integer NOT NULL,
     adherent_id integer,
-    comments character varying(200) NOT NULL,
+    comments text NOT NULL,
     PRIMARY KEY (rent_id),
     CONSTRAINT galette_lend_rents_status_id_fkey FOREIGN KEY (status_id)
       REFERENCES galette_lend_status (status_id) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -95,7 +95,6 @@ CREATE TABLE galette_lend_objects (
     is_active boolean NOT NULL,
     category_id integer,
     rent_price numeric(15,3) NULL,
-    nb_available integer NULL,
     rent_id integer,
     PRIMARY KEY (object_id),
     CONSTRAINT galette_lend_objects_category_id_fkey FOREIGN KEY (category_id)

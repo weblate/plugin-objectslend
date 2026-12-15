@@ -33,7 +33,7 @@ CREATE TABLE galette_lend_rents (
   date_end datetime DEFAULT NULL,
   status_id int(10) unsigned NOT NULL,
   adherent_id int(10) unsigned DEFAULT NULL,
-  comments varchar(200) NOT NULL,
+  comments text NOT NULL,
   PRIMARY KEY (rent_id),
   KEY date_begin (date_begin),
   CONSTRAINT galette_lend_rents_adherent_id_fkey FOREIGN KEY (adherent_id)
@@ -57,7 +57,6 @@ CREATE TABLE galette_lend_objects (
   is_active tinyint(1) NOT NULL,
   category_id INT(10) UNSIGNED NULL,
   rent_price DECIMAL(15,3) NULL,
-  nb_available INT NULL,
   rent_id int(10) unsigned NULL DEFAULT NULL,
   PRIMARY KEY (object_id),
   CONSTRAINT galette_lend_objects_category_id_fkey FOREIGN KEY (category_id)

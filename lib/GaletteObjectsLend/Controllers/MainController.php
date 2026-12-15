@@ -53,7 +53,8 @@ class MainController extends AbstractPluginController
             //a rent is not a membership fee
             'type_cotis_options'        => $ctypes->getList(extent: false),
             'lendsprefs'    => (new LendPreferences($this->preferences))->toArray(),
-            'sample_data'   => !(new SampleData($this->zdb))->hasObjects()
+            'sample_data'   => !(new SampleData($this->zdb))->hasObjects(),
+            'html_editor'   => true
         ];
 
         // display page

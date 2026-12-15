@@ -44,16 +44,6 @@ var _lendTakeForm = function() {
     };
     $form.on('change', _validate);
     _validate();
-
-    var $terms = $('#show_terms_elt').addClass('displaynone');
-    $('#show_terms').on('change', function() {
-        $terms.toggleClass('displaynone', !this.checked);
-    });
-
-    var $comments = $('#comments');
-    $comments.on('input', function() {
-        $('#remaining').text($comments.attr('maxlength') - $comments.val().length);
-    });
 };
 
 /* Preferences: contribution fields only matter when a contribution is generated */

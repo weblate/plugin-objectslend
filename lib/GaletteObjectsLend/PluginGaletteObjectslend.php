@@ -186,13 +186,25 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
      * Database version of tables installed before versions tracking
      *
      * Parameters table has been dropped in 1.1, when preferences moved to core;
-     * pictures tables in 1.2, when pictures were stored on disk only.
+     * pictures tables in 1.2, when pictures were stored on disk only; objects
+     * available count in 1.3.
      */
     public function getLegacyDbVersion(): ?float
     {
         if ($this->zdb->tableExists(LEND_PREFIX . 'parameters')) {
             return 1.0;
         }
-        return $this->zdb->tableExists(LEND_PREFIX . 'pictures') ? 1.1 : null;
+        if ($this->zdb->tableExists(LEND_PREFIX . 'pictures')) {
+            return 1.1;
+        }
+        if (!$this->zdb->tableExists(LEND_PREFIX . LendObject::TABLE)) {
+            return null;
+        }
+        foreach ($this->zdb->getColumns(LEND_PREFIX . LendObject::TABLE) as $column) {
+            if ($column->getName() === 'nb_available') {
+                return 1.2;
+            }
+        }
+        return null;
     }
 }

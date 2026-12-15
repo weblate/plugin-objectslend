@@ -21,7 +21,7 @@
     ]) %}
 {% endif %}
 
-{% if olendsprefs.imagesInLists() %}
+{% if filled.picture %}
     {% set columns = columns|merge([
         {
             'label': _T("Picture"),
@@ -34,31 +34,31 @@
     {'label': _T("Name", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_NAME")},
 ]) %}
 
-{% if lendsprefs.view_serial %}
+{% if filled.serial %}
     {% set columns = columns|merge([
         {'label': _T("Serial", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_SERIAL")},
     ]) %}
 {% endif %}
 
-{% if lendsprefs.view_price %}
+{% if filled.price and can('objectslend:edit') %}
     {% set columns = columns|merge([
         {'label': _T("Price", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_PRICE")},
     ]) %}
 {% endif %}
 
-{% if lendsprefs.view_lend_price %}
+{% if filled.rent_price %}
     {% set columns = columns|merge([
         {'label': _T("Borrow price", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_RENTPRICE")},
     ]) %}
 {% endif %}
 
-{% if lendsprefs.view_dimension %}
+{% if filled.dimension %}
     {% set columns = columns|merge([
         {'label': _T("Dimensions", "objectslend")},
     ]) %}
 {% endif %}
 
-{% if lendsprefs.view_weight %}
+{% if filled.weight %}
     {% set columns = columns|merge([
         {'label': _T("Weight", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_WEIGHT")},
     ]) %}
@@ -73,7 +73,7 @@
     {'label': _T("By", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_MEMBER")},
 ]) %}
 
-{% if lendsprefs.view_date_forecast %}
+{% if filled.date_forecast %}
     {% set columns = columns|merge([
         {
             'label': _T("Return", "objectslend"), 'order': constant("GaletteObjectsLend\\Repository\\Objects::ORDERBY_FDATE"),
@@ -125,7 +125,7 @@
 {% block search %}
     <form id="filtre" method="POST" action="{{ url_for("objectslend_filter_objects") }}" class="ui form filters">
         <div class="ui secondary yellow segment">
-            <div class="{% if lendsprefs.view_category and categories|length > 0 %}three{% else %}two{% endif %} fields">
+            <div class="{% if categories|length > 0 %}three{% else %}two{% endif %} fields">
                 {{ lend.searchField(filters.filter_str) }}
                 <div class="field">
                     <label for="field_filter">{{ _T('in:') }}</label>
@@ -135,7 +135,7 @@
                         {% endfor %}
                     </select>
                 </div>
-                {% if lendsprefs.view_category and categories|length > 0 %}
+                {% if categories|length > 0 %}
                     <div class="field">
                         <label id="category_filter_label">{{ _T("Category:", "objectslend") }}</label>
                         <div class="ui selection dropdown" aria-labelledby="category_filter_label">
@@ -149,8 +149,8 @@
                                 </div>
                                 {% for categ in categories %}
                                     <div class="item" data-value="{{ categ.getId() }}">
-                                        {% if lendsprefs.view_list_price_sum and lendsprefs.view_price and can('objectslend:edit') %}
-                                            <span class="description">{{ categ.getSum()|format_currency('EUR', {}, i18n.getWebID()) }}</span>
+                                        {% if can('objectslend:edit') and categ.getSum() > 0 %}
+                                            <span class="description">{{ categ.getSum()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}</span>
                                         {% endif %}
                                         <img class="ui avatar image" src="{{ url_for("objectslend_photo", {"type": "category", "mode": "thumbnail", "id": categ.getId()}) }}" alt=""/>
                                         {{ categ.getName() }}
@@ -180,30 +180,30 @@
                     </span>
                 </td>
             {% endif %}
-            {% if olendsprefs.imagesInLists() %}
+            {% if filled.picture %}
                 <td class="center collapsing" data-col-label="{{ _T("Picture") }}">
-                    {{ lend.thumbnail("object", object.getId(), object.getPicture(), olendsprefs, _T("Object photo", "objectslend")) }}
+                    {{ lend.thumbnail("object", object.getId(), object.getPicture(), _T("Object photo", "objectslend")) }}
                 </td>
             {% endif %}
             <td data-col-label="{{ _T("Name", "objectslend") }}">
                 <strong>{{ filters.highlight(object.getName()|e, 'name')|raw }}</strong>
-                {% if lendsprefs.view_description %}
+                {% if object.getDescription() != '' %}
                     <br/>{{ filters.highlight(object.getDescriptionHtml(), 'description')|raw }}
                 {% endif %}
             </td>
-            {% if lendsprefs.view_serial %}
+            {% if filled.serial %}
                 <td data-col-label="{{ _T("Serial", "objectslend") }}">
                     {{ filters.highlight(object.getSerialNumber()|e, 'serial_number')|raw }}
                 </td>
             {% endif %}
-            {% if lendsprefs.view_price %}
+            {% if filled.price and can('objectslend:edit') %}
                 <td class="right" data-col-label="{{ _T("Price", "objectslend") }}">
-                    {{ object.getPrice()|format_currency('EUR', {}, i18n.getWebID()) }}
+                    {{ object.getPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}
                 </td>
             {% endif %}
-            {% if lendsprefs.view_lend_price %}
+            {% if filled.rent_price %}
                 <td class="right" data-col-label="{{ _T("Borrow price", "objectslend") }}">
-                    {{ object.getRentPrice()|format_currency('EUR', {}, i18n.getWebID()) }}<br/>
+                    {{ object.getRentPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}<br/>
                     {% if object.isPricePerDay() %}
                         {{ _T("(per day)", "objectslend") }}
                     {% else %}
@@ -211,12 +211,12 @@
                     {% endif %}
                 </td>
             {% endif %}
-            {% if lendsprefs.view_dimension %}
+            {% if filled.dimension %}
                 <td data-col-label="{{ _T("Dimensions", "objectslend") }}">
                     {{ filters.highlight(object.getDimension()|e, 'dimension')|raw }}
                 </td>
             {% endif %}
-            {% if lendsprefs.view_weight %}
+            {% if filled.weight %}
                 <td data-col-label="{{ _T("Weight", "objectslend") }}">
                     {{ object.getWeight()|format_number({fraction_digit: 3}, 'decimal', 'default', i18n.getWebID()) }}
                 </td>
@@ -234,7 +234,7 @@
                     <a href="{{ url_for("member", {"id": object.getIdAdh()}) }}">{{ memberName({'id': object.getIdAdh()}) }}</a>
                 {% else %}-{% endif %}
             </td>
-            {% if lendsprefs.view_date_forecast %}
+            {% if filled.date_forecast %}
                 <td class="center collapsing" data-col-label="{{ _T("Return", "objectslend") }}">
                     {{ object.getDateForecast() }}
                 </td>

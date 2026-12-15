@@ -376,7 +376,7 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Comment of the return form goes on the closed rent, cut to its column size
+     * Comment of the return form goes on the closed rent, whatever its length
      */
     public function testReturnComments(): void
     {
@@ -393,7 +393,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->lendObject($this->getMemberOne()->id);
         $this->app->handle($this->returnRequest(['comments' => str_repeat('é', 250)]));
         $comments = array_map(fn($rent) => $rent->getComments(), $this->getRents());
-        $this->assertContains(str_repeat('é', 200), $comments);
+        $this->assertContains(str_repeat('é', 250), $comments);
     }
 
     /**
@@ -496,7 +496,6 @@ class ObjectsController extends GaletteRoutingTestCase
             zdb: $this->zdb,
             preferences: $this->preferences,
             login: $this->login,
-            lendsprefs: new LendPreferences($this->preferences),
             filters: $filters
         );
         $list = $objects->getObjectsList(as_objects: true);
@@ -1069,6 +1068,82 @@ class ObjectsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->lendPageRequest('take'));
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['warning_detected' => ['Test object is currently not available']]);
+    }
+
+    /**
+     * Terms set in preferences are shown and must be accepted to borrow
+     */
+    public function testTakeRequiresTermsAgreement(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+
+        //no terms, nothing to accept
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringNotContainsString('name="agreement"', $body);
+
+        $this->assertTrue(
+            $this->preferences->setValue(LendPreferences::TERMS, '<p>Bring it back clean</p>', $this->login)
+        );
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString('<p>Bring it back clean</p>', $body);
+        $this->assertStringContainsString('name="agreement"', $body);
+
+        $test_response = $this->app->handle(
+            $this->takeRequest([\Galette\Entity\Adherent::PK => (string)$member_one->id])
+        );
+        $this->assertSame(
+            [$this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$this->object_id])],
+            $test_response->getHeader('Location')
+        );
+        $this->expectFlashData(['error_detected' => ['You must accept the terms to borrow an object.']]);
+        $this->assertCount(0, $this->getRents());
+
+        $test_response = $this->app->handle(
+            $this->takeRequest([\Galette\Entity\Adherent::PK => (string)$member_one->id, 'agreement' => '1'])
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['You have just borrowed Test object :)']]);
+        $this->assertCount(1, $this->getRents());
+    }
+
+    /**
+     * Objects list shows optional columns only when one of the objects fills them
+     */
+    public function testListShowsFilledColumns(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $this->logSuperAdmin();
+
+        $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
+        $this->assertStringContainsString('Test object', $body);
+        foreach (['Serial', 'Price', 'Borrow price', 'Dimensions', 'Weight', 'Return'] as $label) {
+            $this->assertStringNotContainsString('data-col-label="' . $label . '"', $body);
+        }
+
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object
+            ->setSerialNumber('SN-42')
+            ->setPrice(150.5)
+            ->setDimension('30 x 40 cm');
+        $object->store();
+
+        $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
+        $this->assertStringContainsString('data-col-label="Serial"', $body);
+        $this->assertStringContainsString('data-col-label="Price"', $body);
+        $this->assertStringContainsString('data-col-label="Dimensions"', $body);
+        $this->assertStringContainsString('30 x 40 cm', $body);
+        $this->assertStringNotContainsString('data-col-label="Weight"', $body);
+        $this->assertStringNotContainsString('€', $body);
+
+        //buy price is for staff
+        $this->login->logout();
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
+        $this->assertStringContainsString('data-col-label="Serial"', $body);
+        $this->assertStringNotContainsString('data-col-label="Price"', $body);
     }
 
     /**

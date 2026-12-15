@@ -67,8 +67,7 @@ class LendService
         return (new Objects(
             zdb: $this->zdb,
             preferences: $this->preferences,
-            login: $this->login,
-            lendsprefs: $this->lendsprefs
+            login: $this->login
         ))->getWithCurrentRent($id);
     }
 

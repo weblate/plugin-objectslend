@@ -93,8 +93,7 @@ class LendObject extends GaletteTestCase
         $objects = new \GaletteObjectsLend\Repository\Objects(
             zdb: $this->zdb,
             preferences: $this->preferences,
-            login: $this->login,
-            lendsprefs: new \GaletteObjectsLend\LendPreferences($this->preferences)
+            login: $this->login
         );
         $object = new \GaletteObjectsLend\Entity\LendObject($this->zdb);
 

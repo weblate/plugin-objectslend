@@ -3,6 +3,11 @@
 - Permissions to create and edit objects, to lend them to other members and to manage categories and statuses, given to staff members; to remove them, given to administrators
 - Objects and categories pictures are stored on disk only
 - Fix lists sort from columns headers
+- Display preferences removed: lists, borrow page and object card show the fields that are filled in, buy price to staff only
+- Thumbnails have a fixed size, their width and height preferences are removed
+- Terms members accept to borrow an object are set in preferences; none are asked when left empty
+- Amounts are no longer shown in euros, units of dimensions are written along with them
+- Rent comments are no longer limited to 200 characters
 
 * 2026-10-03 - 2.3.0
 - Galette 1.3 compatible
