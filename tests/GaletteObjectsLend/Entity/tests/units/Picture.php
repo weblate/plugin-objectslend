@@ -135,6 +135,39 @@ class Picture extends GaletteTestCase
     }
 
     /**
+     * Uploads follow the plugin maximum size, which Galette does not override
+     */
+    public function testUploadSize(): void
+    {
+        $object = $this->createObject();
+        $id = $object->getId();
+        $this->files[] = GALETTE_PHOTOS_PATH . 'objectslend/objects/' . $id . '.jpg';
+        $upload = function (): array {
+            $source = sys_get_temp_dir() . '/objectslend-upload-' . uniqid() . '.jpg';
+            copy(GALETTE_ROOT . '../tests/fake_image.jpg', $source);
+            $this->files[] = $source;
+            return ['picture' => new \Slim\Psr7\UploadedFile(
+                fileNameOrStream: $source,
+                name: 'fake_image.jpg',
+                type: 'image/jpeg',
+                size: filesize($source),
+                error: UPLOAD_ERR_OK
+            )];
+        };
+
+        $picture = (new ObjectPicture($id))->setMaxLength(1);
+        $this->assertFalse($picture->upload($upload(), 'picture', $this->preferences));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'File is too big');
+        $this->assertSame(1, $picture->getMaxLength());
+        $this->assertFalse((new ObjectPicture($id))->hasPicture());
+
+        //without plugin size, Galette one applies
+        $picture = new ObjectPicture($id);
+        $this->assertTrue($picture->upload($upload(), 'picture', $this->preferences));
+        $this->assertTrue((new ObjectPicture($id))->hasPicture());
+    }
+
+    /**
      * Test thumbnail of the default picture
      */
     public function testDefaultThumbnail(): void
