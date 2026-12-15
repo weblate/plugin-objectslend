@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Controllers\Crud;
 
+use Galette\Controllers\Attributes\Route;
 use Analog\Analog;
 use Galette\Core\Pagination;
 use GaletteObjectsLend\Entity\CategoryPicture;
@@ -27,6 +28,50 @@ use Slim\Psr7\Request;
  *
  * @extends AbstractListController<LendCategory, CategoriesList>
  */
+#[Route(
+    name: 'objectslend_category_add',
+    pattern: '/category/add',
+    handler: 'add'
+)]
+#[Route(
+    name: 'objectslend_category_edit',
+    pattern: '/category/edit/{id:\d+}',
+    handler: 'edit'
+)]
+#[Route(
+    name: 'objectslend_category_action_add',
+    pattern: '/category/add',
+    methods: 'POST',
+    handler: 'doAdd'
+)]
+#[Route(
+    name: 'objectslend_category_action_edit',
+    pattern: '/category/edit/{id:\d+}',
+    methods: 'POST',
+    handler: 'doEdit'
+)]
+#[Route(
+    name: 'objectslend_categories',
+    pattern: '/categories[/{option:page|order}/{value:\d+}]',
+    handler: 'list'
+)]
+#[Route(
+    name: 'objectslend_filter_categories',
+    pattern: '/categories/filter',
+    methods: 'POST',
+    handler: 'filter'
+)]
+#[Route(
+    name: 'objectslend_remove_category',
+    pattern: '/category/remove/{id:\d+}',
+    handler: 'confirmDelete'
+)]
+#[Route(
+    name: 'objectslend_doremove_category',
+    pattern: '/category/remove/{id:\d+}',
+    methods: 'POST',
+    handler: 'delete'
+)]
 class CategoriesController extends AbstractListController
 {
     /**

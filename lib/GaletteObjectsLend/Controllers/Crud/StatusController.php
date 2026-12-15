@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Controllers\Crud;
 
+use Galette\Controllers\Attributes\Route;
 use Galette\Core\Pagination;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendStatus;
@@ -23,6 +24,50 @@ use GaletteObjectsLend\Repository\Status;
  *
  * @extends AbstractListController<LendStatus, StatusList>
  */
+#[Route(
+    name: 'objectslend_status_add',
+    pattern: '/status/add',
+    handler: 'add'
+)]
+#[Route(
+    name: 'objectslend_status_edit',
+    pattern: '/status/edit/{id:\d+}',
+    handler: 'edit'
+)]
+#[Route(
+    name: 'objectslend_status_action_add',
+    pattern: '/status/add',
+    methods: 'POST',
+    handler: 'doAdd'
+)]
+#[Route(
+    name: 'objectslend_status_action_edit',
+    pattern: '/status/edit/{id:\d+}',
+    methods: 'POST',
+    handler: 'doEdit'
+)]
+#[Route(
+    name: 'objectslend_statuses',
+    pattern: '/statuses[/{option:page|order}/{value:\d+}]',
+    handler: 'list'
+)]
+#[Route(
+    name: 'objectslend_filter_statuses',
+    pattern: '/statuses/filter',
+    methods: 'POST',
+    handler: 'filter'
+)]
+#[Route(
+    name: 'objectslend_remove_status',
+    pattern: '/status/remove/{id:\d+}',
+    handler: 'confirmDelete'
+)]
+#[Route(
+    name: 'objectslend_doremove_status',
+    pattern: '/status/remove/{id:\d+}',
+    methods: 'POST',
+    handler: 'delete'
+)]
 class StatusController extends AbstractListController
 {
     /**

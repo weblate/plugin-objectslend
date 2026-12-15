@@ -1,0 +1,83 @@
+<?php
+
+/**
+ * This file is part of Galette Objects Lend plugin (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace GaletteObjectsLend\Controllers\tests\units;
+
+use Galette\Tests\GaletteRoutingTestCase;
+
+/**
+ * Plugin routes tests
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class Routes extends GaletteRoutingTestCase
+{
+    protected int $seed = 20261215231840;
+    protected bool $load_plugins = true;
+
+    /**
+     * Routes are collected from controllers attributes
+     */
+    public function testRoutesFromAttributes(): void
+    {
+        $names = [];
+        foreach ($this->app->getRouteCollector()->getRoutes() as $route) {
+            $name = (string)$route->getName();
+            if (str_starts_with($name, 'objectslend_') || $name === 'store_objectlend_preferences') {
+                $names[] = $name;
+            }
+        }
+
+        $expected = [
+            'objectslend_preferences',
+            'store_objectlend_preferences',
+            'objectslend_sample_data',
+            'objectslend_category_add',
+            'objectslend_category_edit',
+            'objectslend_category_action_add',
+            'objectslend_category_action_edit',
+            'objectslend_photo',
+            'objectslend_categories',
+            'objectslend_filter_categories',
+            'objectslend_remove_category',
+            'objectslend_doremove_category',
+            'objectslend_status_add',
+            'objectslend_status_edit',
+            'objectslend_status_action_add',
+            'objectslend_status_action_edit',
+            'objectslend_statuses',
+            'objectslend_filter_statuses',
+            'objectslend_remove_status',
+            'objectslend_doremove_status',
+            'objectslend_object_add',
+            'objectslend_object_edit',
+            'objectslend_object_updatestatus',
+            'objectslend_object_clone',
+            'objectslend_object_doclone',
+            'objectslend_object_action_add',
+            'objectslend_object_action_edit',
+            'objectslend_objects',
+            'objectslend_filter_objects',
+            'objectslend_remove_object',
+            'objectslend_doremove_object',
+            'objectslend_batch-objectslist',
+            'objectslend_remove_objects',
+            'objectslend_objects_print',
+            'objectslend_object_print',
+            'objectslend_show_object_lend',
+            'objectslend_object_take',
+            'objectslend_object_dotake',
+            'objectslend_object_doreturn',
+        ];
+        sort($expected);
+        sort($names);
+        $this->assertSame($expected, $names);
+    }
+}

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Controllers;
 
+use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\PdfController as GPdfController;
 use GaletteObjectsLend\Controllers\Crud\ObjectsController;
 use GaletteObjectsLend\LendPreferences;
@@ -35,6 +36,10 @@ class PdfController extends GPdfController
      * @param Response $response PSR Response
      * @param int      $id       Object ID
      */
+    #[Route(
+        name: 'objectslend_object_print',
+        pattern: '/object/print/{id:\d+}'
+    )]
     public function printObject(Request $request, Response $response, int $id): Response
     {
         $lendsprefs = new LendPreferences($this->preferences);
@@ -56,6 +61,10 @@ class PdfController extends GPdfController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'objectslend_objects_print',
+        pattern: '/objects/print'
+    )]
     public function printObjects(Request $request, Response $response): Response
     {
         $lendsprefs = new LendPreferences($this->preferences);

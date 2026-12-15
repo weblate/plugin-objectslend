@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Controllers;
 
+use Galette\Controllers\Attributes\Route;
 use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Controllers\AbstractPluginController;
@@ -39,6 +40,10 @@ class MainController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'objectslend_preferences',
+        pattern: '/preferences'
+    )]
     public function preferences(Request $request, Response $response): Response
     {
         $ctypes = new ContributionsTypes($this->zdb);
@@ -69,6 +74,11 @@ class MainController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'store_objectlend_preferences',
+        pattern: '/preferences',
+        methods: 'POST'
+    )]
     public function storePreferences(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -128,6 +138,11 @@ class MainController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'objectslend_sample_data',
+        pattern: '/sample-data',
+        methods: 'POST'
+    )]
     public function loadSampleData(Request $request, Response $response): Response
     {
         $sample = new SampleData($this->zdb);

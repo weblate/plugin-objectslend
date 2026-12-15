@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Controllers;
 
+use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\ImagesController as GImagesController;
 use GaletteObjectsLend\LendPreferences;
 use Slim\Psr7\Request;
@@ -34,6 +35,11 @@ class ImagesController extends GImagesController
      * @param string   $mode     Either thumbnail or photo
      * @param ?int     $id       Object id
      */
+    #[Route(
+        name: 'objectslend_photo',
+        pattern: '/{type:category|object}/{mode:photo|thumbnail}[/{id:\d+}]',
+        requiresAuth: false
+    )]
     public function lendPicture(Request $request, Response $response, string $type, string $mode, ?int $id = null): Response
     {
         $class = '\GaletteObjectsLend\Entity\\'

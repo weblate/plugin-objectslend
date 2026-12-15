@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Controllers\Crud;
 
+use Galette\Controllers\Attributes\Route;
 use Analog\Analog;
 use DI\Attribute\Inject;
 use GaletteObjectsLend\Filters\CategoriesList;
@@ -38,6 +39,22 @@ use Throwable;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 
+#[Route(
+    name: 'objectslend_remove_object',
+    pattern: '/object/remove/{id:\d+}',
+    handler: 'confirmDelete'
+)]
+#[Route(
+    name: 'objectslend_doremove_object',
+    pattern: '/object/remove[/{id:\d+}]',
+    methods: 'POST',
+    handler: 'delete'
+)]
+#[Route(
+    name: 'objectslend_remove_objects',
+    pattern: '/objects/remove',
+    handler: 'confirmDelete'
+)]
 class ObjectsController extends AbstractPluginController
 {
     /**
@@ -78,6 +95,10 @@ class ObjectsController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'objectslend_object_add',
+        pattern: '/object/add'
+    )]
     public function add(Request $request, Response $response): Response
     {
         return $this->edit(request: $request, response: $response, id: null, action: 'add');
@@ -89,6 +110,11 @@ class ObjectsController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'objectslend_object_action_add',
+        pattern: '/object/add',
+        methods: 'POST'
+    )]
     public function doAdd(Request $request, Response $response): Response
     {
         return $this->doEdit(request: $request, response: $response, id: null, action: 'add');
@@ -105,6 +131,10 @@ class ObjectsController extends AbstractPluginController
      * @param string|null     $option   One of 'page' or 'order'
      * @param int|string|null $value    Value of the option
      */
+    #[Route(
+        name: 'objectslend_objects',
+        pattern: '/objects[/{option:page|order|category}/{value:\d+}]'
+    )]
     public function list(Request $request, Response $response, ?string $option = null, int|string|null $value = null): Response
     {
         $filters = $this->getFilters();
@@ -183,6 +213,11 @@ class ObjectsController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'objectslend_filter_objects',
+        pattern: '/objects/filter',
+        methods: 'POST'
+    )]
     public function filter(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -228,6 +263,10 @@ class ObjectsController extends AbstractPluginController
      * @param Response $response PSR Response
      * @param int      $id       Object id
      */
+    #[Route(
+        name: 'objectslend_show_object_lend',
+        pattern: '/object/show/{id:\d+}'
+    )]
     public function show(Request $request, Response $response, int $id): Response
     {
         $object = new LendObject($this->zdb, $id);
@@ -255,6 +294,11 @@ class ObjectsController extends AbstractPluginController
      * @param Request  $request  PSR Request
      * @param Response $response PSR Response
      */
+    #[Route(
+        name: 'objectslend_batch-objectslist',
+        pattern: '/objects/batch',
+        methods: 'POST'
+    )]
     public function handleBatch(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -301,6 +345,10 @@ class ObjectsController extends AbstractPluginController
      * @param int|null $id       Object id
      * @param string   $action   Action
      */
+    #[Route(
+        name: 'objectslend_object_edit',
+        pattern: '/object/edit/{id:\d+}'
+    )]
     public function edit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $object = new LendObject($this->zdb, $id);
@@ -377,6 +425,11 @@ class ObjectsController extends AbstractPluginController
      * @param null|int $id       Object id for edit
      * @param string   $action   Either add or edit
      */
+    #[Route(
+        name: 'objectslend_object_action_edit',
+        pattern: '/object/edit/{id:\d+}',
+        methods: 'POST'
+    )]
     public function doEdit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();
@@ -498,6 +551,11 @@ class ObjectsController extends AbstractPluginController
      * @param null|int $id       Object id for edit
      * @param string   $action   Either add or edit
      */
+    #[Route(
+        name: 'objectslend_object_updatestatus',
+        pattern: '/object/{id:\d+}/updatestatus',
+        methods: 'POST'
+    )]
     public function doUpdateStatus(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();
@@ -534,6 +592,10 @@ class ObjectsController extends AbstractPluginController
      * @param Response $response PSR Response
      * @param int      $id       Object id to clone
      */
+    #[Route(
+        name: 'objectslend_object_clone',
+        pattern: '/object/clone/{id:\d+}'
+    )]
     public function confirmClone(Request $request, Response $response, int $id): Response
     {
         $object = new LendObject($this->zdb, $id);
@@ -556,6 +618,11 @@ class ObjectsController extends AbstractPluginController
      * @param Response $response PSR Response
      * @param int      $id       Object id for edit
      */
+    #[Route(
+        name: 'objectslend_object_doclone',
+        pattern: '/object/clone/{id:\d+}',
+        methods: 'POST'
+    )]
     public function doClone(Request $request, Response $response, int $id): Response
     {
         $object = new LendObject($this->zdb, $id);
@@ -606,6 +673,10 @@ class ObjectsController extends AbstractPluginController
      * @param string   $action   Action (either 'take' or 'return')
      * @param int      $id       Objects ID
      */
+    #[Route(
+        name: 'objectslend_object_take',
+        pattern: '/object/{action:take|return}/{id:\d+}'
+    )]
     public function lend(Request $request, Response $response, string $action, int $id): Response
     {
         $lendsprefs = new LendPreferences($this->preferences);
@@ -733,6 +804,11 @@ class ObjectsController extends AbstractPluginController
      * @param Response $response PSR Response
      * @param int      $id       Objects ID
      */
+    #[Route(
+        name: 'objectslend_object_dotake',
+        pattern: '/object/take/{id:\d+}',
+        methods: 'POST'
+    )]
     public function doTake(Request $request, Response $response, int $id): Response
     {
         $post = $request->getParsedBody();
@@ -784,6 +860,11 @@ class ObjectsController extends AbstractPluginController
      * @param Response $response PSR Response
      * @param int      $id       Objects ID
      */
+    #[Route(
+        name: 'objectslend_object_doreturn',
+        pattern: '/object/return/{id:\d+}',
+        methods: 'POST'
+    )]
     public function doReturn(Request $request, Response $response, int $id): Response
     {
         $post = $request->getParsedBody();
