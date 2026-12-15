@@ -371,7 +371,7 @@
 
 {% block javascripts %}
     {{ parent() }}
-<script type="text/javascript">
+<script nonce="{{ csp_nonce() }}" type="text/javascript">
 {% if nb_objects > 0 %}
     {% include "@PluginGaletteObjectslend/history_modal.js.twig" %}
 {% endif %}

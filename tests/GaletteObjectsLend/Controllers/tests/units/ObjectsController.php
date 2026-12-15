@@ -1042,6 +1042,31 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Scripts of plugin pages carry the Content Security Policy nonce
+     */
+    public function testScriptsHaveNonce(): void
+    {
+        $this->logSuperAdmin();
+        //requests set the current route when built: build each one before handling it
+        $requests = [
+            fn() => $this->createRequest(route_name: 'objectslend_objects'),
+            fn() => $this->createRequest(route_name: 'objectslend_object_add'),
+            fn() => $this->lendPageRequest('take')
+        ];
+        foreach ($requests as $request) {
+            $test_response = $this->app->handle($request());
+            $this->assertSame(200, $test_response->getStatusCode());
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('objectslend.js"', $body);
+            preg_match_all('/<script\b[^>]*>/', $body, $matches);
+            foreach ($matches[0] as $tag) {
+                $this->assertMatchesRegularExpression('/\snonce="[^"]+"/', $tag);
+            }
+        }
+        $this->expectNoLogEntry();
+    }
+
+    /**
      * Take page is refused to members when they cannot borrow
      */
     public function testTakePageRefusedToMember(): void
