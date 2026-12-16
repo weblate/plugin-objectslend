@@ -166,7 +166,7 @@
     {% endif %}
     <form id="filtre" method="POST" action="{{ url_for("objectslend_filter_objects") }}" class="ui form filters">
         <div class="ui secondary yellow segment">
-            <div class="{% if categories|length > 0 %}three{% else %}two{% endif %} fields">
+            <div class="{{ by_category ? 'three' : 'two' }} fields">
                 {{ lend.searchField(filters.filter_str) }}
                 <div class="field">
                     <label for="field_filter">{{ _T('in:') }}</label>
@@ -176,30 +176,16 @@
                         {% endfor %}
                     </select>
                 </div>
-                {% if categories|length > 0 %}
-                    <div class="field">
-                        <label id="category_filter_label">{{ _T("Category:", "objectslend") }}</label>
-                        <div class="ui selection dropdown" aria-labelledby="category_filter_label">
-                            <input type="hidden" name="category_filter" value="{{ filters.category_filter }}"/>
-                            <i class="dropdown icon" aria-hidden="true"></i>
-                            <div class="default text">{{ _T("All") }}</div>
-                            <div class="menu">
-                                <div class="item" data-value="">
-                                    <img class="ui avatar image" src="{{ url_for("objectslend_photo", {"type": "category", "mode": "thumbnail", "id": 0}) }}" alt=""/>
-                                    {{ _T("All") }}
-                                </div>
-                                {% for categ in categories %}
-                                    <div class="item" data-value="{{ categ.getId() }}">
-                                        {% if can('objectslend:edit') and categ.getSum() > 0 %}
-                                            <span class="description">{{ categ.getSum()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}</span>
-                                        {% endif %}
-                                        <img class="ui avatar image" src="{{ url_for("objectslend_photo", {"type": "category", "mode": "thumbnail", "id": categ.getId()}) }}" alt=""/>
-                                        {{ categ.getName() }}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
+                {% if by_category %}
+                <div class="field">
+                    <label for="category_filter">{{ _T("Category:", "objectslend") }}</label>
+                    <select name="category_filter" id="category_filter" class="ui dropdown nochosen">
+                        <option value="">{{ _T("All") }}</option>
+                        {% for categ in categories %}
+                            <option value="{{ categ.getId() }}"{% if categ.getId() == filters.category_filter %} selected="selected"{% endif %}>{{ categ.getName() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 {% endif %}
             </div>
             <div class="three fields last-child">

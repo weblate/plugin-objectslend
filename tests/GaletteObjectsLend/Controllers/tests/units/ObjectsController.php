@@ -1595,6 +1595,74 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Categories filter the list from the search form
+     */
+    public function testCategoryFilter(): void
+    {
+        $list = fn(array $args = []) => (string)$this->app->handle(
+            $this->createRequest(route_name: 'objectslend_objects', route_args: $args)
+        )->getBody();
+
+        $categories = [];
+        foreach (['Tools', 'Games'] as $name) {
+            $category = new \GaletteObjectsLend\Entity\LendCategory($this->zdb);
+            $category->setName($name);
+            $category->store();
+            $categories[$name] = $category;
+        }
+        $tools = (int)$categories['Tools']->getId();
+        $games = (int)$categories['Games']->getId();
+
+        try {
+            $this->logSuperAdmin();
+            //no category to choose while a single one holds objects
+            $object = new LendObject($this->zdb, $this->object_id);
+            $object->setCategoryId($tools);
+            $object->store();
+            $this->assertStringNotContainsString('name="category_filter"', $list());
+
+            //unless another object has none
+            $other = new LendObject($this->zdb);
+            $other->setName('Rope');
+            $other->store();
+            $this->assertStringContainsString('name="category_filter"', $list());
+
+            $other = new LendObject($this->zdb);
+            $other->setName('Board game');
+            $other->setCategoryId($games);
+            $other->store();
+
+            $body = $list();
+            $this->assertStringContainsString('name="category_filter"', $body);
+            $this->assertStringContainsString('<option value="' . $tools . '">Tools (1)</option>', $body);
+            $this->assertStringContainsString('<option value="' . $games . '">Games (1)</option>', $body);
+            $this->assertStringContainsString('Board game', $body);
+
+            $request = $this->createRequest(route_name: 'objectslend_filter_objects', method: 'POST')
+                ->withParsedBody(['filter_str' => '', 'category_filter' => (string)$games]);
+            $this->assertSame(301, $this->app->handle($request)->getStatusCode());
+            $this->assertSame((string)$games, (string)$this->session->plugin_objectslend_objects_filter->category_filter);
+            $body = $list();
+            $this->assertStringContainsString('<option value="' . $games . '" selected="selected">Games (1)</option>', $body);
+            //other categories are still offered
+            $this->assertStringContainsString('<option value="' . $tools . '">Tools (1)</option>', $body);
+            $this->assertStringContainsString('Board game', $body);
+            $this->assertStringNotContainsString('Test object', $body);
+
+            $list(['option' => 'category', 'value' => '0']);
+            $this->assertNull($this->session->plugin_objectslend_objects_filter->category_filter);
+        } finally {
+            $update = $this->zdb->update(LEND_PREFIX . LendObject::TABLE);
+            $update->set([\GaletteObjectsLend\Entity\LendCategory::PK => null]);
+            $this->zdb->execute($update);
+            foreach ($categories as $category) {
+                $category->delete();
+            }
+        }
+        $this->expectNoLogEntry();
+    }
+
+    /**
      * Object page shows details, days taken and history to staff
      */
     public function testObjectPage(): void

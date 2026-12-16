@@ -215,6 +215,11 @@ class ObjectsController extends AbstractPluginController
         );
         $categories_list = $categories->getCategoriesList(as_cat: true, count: false, limit: false);
 
+        //a single category tells nothing, unless other objects have none
+        $by_category = count($categories_list) > 1
+            || $filters->category_filter !== null
+            || (count($categories_list) === 1 && $objects->getCount() > reset($categories_list)->getObjectsNb());
+
         // display page
         $this->view->render(
             $response,
@@ -231,6 +236,7 @@ class ObjectsController extends AbstractPluginController
                 'time' => time(),
                 'module_id' => $this->getModuleId(),
                 'categories' => $categories_list,
+                'by_category' => $by_category,
                 'display' => $this->getDisplay(),
                 'nb_overdue' => $this->accessControl->can('objectslend:lend') ? $objects->countOverdue() : 0
             ]
