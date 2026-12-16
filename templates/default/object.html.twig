@@ -124,6 +124,13 @@
             </div>
         </div>
 
+        <div class="sixteen wide column">
+            <div class="ui segment">
+                <h2 class="ui small header">{{ _T("Availability calendar", "objectslend") }}</h2>
+                {{ lend.calendar(calendar, object.getId()) }}
+            </div>
+        </div>
+
         {% if can_lend %}
             <div class="sixteen wide column">
                 <div class="ui segment">

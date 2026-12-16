@@ -359,13 +359,15 @@ class ObjectsController extends AbstractPluginController
         }
 
         $can_lend = $this->accessControl->can('objectslend:lend');
+        $calendar = $service->getCalendar($object, $this->i18n->getLongID(noutf: true));
+        $month = $request->getQueryParams()['month'] ?? null;
+        $month = $calendar->getFirstMonth(is_string($month) ? $month : null);
         $params = [
             'page_title' => $object->getName(),
             'object' => $object,
             'lendsprefs' => $lendsprefs->toArray(),
             'olendsprefs' => $lendsprefs,
             'module_id' => $this->getModuleId(),
-            'busy_periods' => $service->getBusyPeriods($object),
             'can_take' => $service->canTake() && $service->isAvailable($object),
             'can_reserve' => $service->canTake() && $service->isReservable($object),
             'can_give_back' => $service->isLent($object) && $service->canGiveBack($object),
@@ -376,7 +378,14 @@ class ObjectsController extends AbstractPluginController
             'late_rent' => $can_lend && $object->isOverdue() && $object->getRentId() !== null
                 ? new LendRent($this->zdb, $object->getRentId())
                 : null,
-            'can_notify' => $notifier->isEnabled()
+            'can_notify' => $notifier->isEnabled(),
+            'busy_periods' => $service->getBusyPeriods($object),
+            'calendar' => [
+                'months' => $calendar->getMonths($month),
+                'weekdays' => $calendar->getWeekDays(),
+                'previous' => $calendar->getPreviousMonth($month),
+                'next' => $calendar->getNextMonth($month)
+            ]
         ];
 
         // display page
@@ -855,6 +864,12 @@ class ObjectsController extends AbstractPluginController
             }
             $params['reservation'] = $reservation;
             $params['busy_periods'] = $service->getBusyPeriods($object, $reservation?->getId());
+            $calendar = $service->getCalendar($object, $this->i18n->getLongID(noutf: true), $reservation?->getId());
+            $params['calendar'] = [
+                'months' => $calendar->getMonths($calendar->getFirstMonth(month: null)),
+                'weekdays' => $calendar->getWeekDays(),
+                'busy_days' => $calendar->getBusyDays()
+            ];
             $params['available_now'] = $service->isAvailable($object);
             $params['date_begin'] = $date_begin->format(__('Y-m-d'));
             $params['date_forecast'] = $date_forecast->format(__('Y-m-d'));

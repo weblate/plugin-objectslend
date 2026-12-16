@@ -104,6 +104,23 @@ var _lendTakeForm = function() {
         }
     };
 
+    /* Days already taken cannot be chosen; calendars are set up by the core, maybe later */
+    var _busyDays = ($form.data('busy-days') || []).map(function(day) {
+        var parts = String(day).split('-');
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    });
+    var _disableBusyDays = function() {
+        var $calendars = $calendar.add($beginCalendar);
+        if (!$calendars.length || !$calendars.first().data('module-calendar')) {
+            return false;
+        }
+        $calendars.calendar('setting', 'disabledDates', _busyDays).calendar('refresh');
+        return true;
+    };
+    if (_busyDays.length && !_disableBusyDays()) {
+        $(window).on('load', _disableBusyDays);
+    }
+
     $amount.on('input', function() {
         _amountChanged = true;
     });

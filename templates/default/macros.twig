@@ -134,3 +134,70 @@
         <span class="ui green label">{{ _T("Available", "objectslend") }}</span>
     {% endif %}
 {% endmacro %}
+
+{# Availability calendar of an object, month by month #}
+{% macro calendar(calendar, object_id=null, columns='two') %}
+    {% set states = {
+        'borrowed': {'color': 'orange', 'text': _T("Borrowed", "objectslend")},
+        'reserved': {'color': 'blue', 'text': _T("Reserved", "objectslend")},
+        'requested': {'color': 'yellow', 'text': _T("Awaiting acceptance", "objectslend")}
+    } %}
+    <div class="lend-calendar" id="calendar">
+        {% if object_id is not null %}
+            <div class="ui two column grid">
+                <div class="column">
+                    {% if calendar.previous %}
+                        <a href="{{ url_for("objectslend_object", {"id": object_id}) }}?month={{ calendar.previous }}#calendar" class="ui small basic labeled icon button" id="calendar_previous">
+                            <i class="angle left icon" aria-hidden="true"></i>
+                            {{ _T("Previous months", "objectslend") }}
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="right aligned column">
+                    <a href="{{ url_for("objectslend_object", {"id": object_id}) }}?month={{ calendar.next }}#calendar" class="ui small basic right labeled icon button" id="calendar_next">
+                        {{ _T("Next months", "objectslend") }}
+                        <i class="angle right icon" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+        <div class="ui stackable {{ columns }} column grid">
+        {% for month in calendar.months %}
+            <div class="column">
+                <table class="ui celled unstackable very compact small center aligned table" id="calendar_{{ month.id }}">
+                    <caption class="ui small header">{{ month.label|capitalize }}</caption>
+                    <thead>
+                        <tr>
+                        {% for weekday in calendar.weekdays %}
+                            <th scope="col"><abbr title="{{ weekday.long }}">{{ weekday.short }}</abbr></th>
+                        {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for week in month.weeks %}
+                        <tr>
+                        {% for day in week %}
+                            {% if day is null %}
+                                <td></td>
+                            {% else %}
+                                {% set state = states[day.state] ?? null %}
+                                <td class="{{ state ? state.color : '' }}{{ day.past ? ' disabled' : '' }}" data-date="{{ day.date }}" data-state="{{ day.state }}"{% if state %} title="{{ state.text }}"{% endif %}{% if day.today %} aria-current="date"{% endif %}>
+                                    {% if day.today %}<strong>{{ day.day }}</strong>{% else %}{{ day.day }}{% endif %}
+                                    <span class="visually-hidden">{{ day.label }}{% if state %}: {{ state.text }}{% endif %}</span>
+                                </td>
+                            {% endif %}
+                        {% endfor %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+        </div>
+        <div class="ui horizontal list">
+            {% for state in states %}
+                <div class="item"><span class="ui {{ state.color }} empty circular label"></span> {{ state.text }}</div>
+            {% endfor %}
+        </div>
+    </div>
+{% endmacro %}

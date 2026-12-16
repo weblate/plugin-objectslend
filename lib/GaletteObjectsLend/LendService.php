@@ -626,6 +626,18 @@ class LendService
     }
 
     /**
+     * Get availability calendar of an object
+     *
+     * @param LendObject $object    Object
+     * @param string     $locale    Locale names of months and days are given in
+     * @param ?int       $except_id Reservation to leave out
+     */
+    public function getCalendar(LendObject $object, string $locale, ?int $except_id = null): Calendar
+    {
+        return new Calendar($this->getBusyPeriods($object, $except_id), $locale);
+    }
+
+    /**
      * Refuse when an object is borrowed or reserved some of the days
      *
      * @param LendObject $object    Object

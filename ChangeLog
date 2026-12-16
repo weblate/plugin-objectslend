@@ -21,6 +21,7 @@
 - Borrowers are sent emails when they borrow or reserve an object, the day before its expected return, and when it is late, then once a week; texts are edited from the emails content page, and staff can send a late return notice from the object page
 - New objectslend:reminders console command, to run every day from a cron job to send return reminders and late notices
 - Staff can be asked to accept members borrowings and reservations: members send requests, which keep their days, and staff accept or decline them from a requests page, with a count in the plugin menu; members are told by email
+- Object page and borrow page show an availability calendar, month by month, with borrowed, reserved and requested days; taken days cannot be chosen when borrowing or reserving
 
 * 2026-10-03 - 2.3.0
 - Galette 1.3 compatible

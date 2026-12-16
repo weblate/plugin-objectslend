@@ -19,6 +19,8 @@ use GaletteObjectsLend\LendPreferences;
 use Safe\DateTime;
 use Safe\DateTimeImmutable;
 
+use function Safe\json_encode;
+
 /**
  * Objects controller tests
  *
@@ -1328,6 +1330,56 @@ class ObjectsController extends GaletteRoutingTestCase
     private function localDay(int $days): string
     {
         return (new DateTimeImmutable('today'))->modify(sprintf('%+d days', $days))->format(__('Y-m-d'));
+    }
+
+    /**
+     * Availability calendar, on the object page and the borrow page
+     */
+    public function testCalendar(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $this->app->handle(
+            $this->takeRequest(['date_begin' => $this->localDay(2), 'expected_return' => $this->localDay(3)])
+        );
+        $this->assertCount(1, $this->getRents());
+        $raw = fn(int $days): string => (new DateTimeImmutable('today'))->modify(sprintf('%+d days', $days))->format('Y-m-d');
+        $page = fn(array $query = []): string => (string)$this->app->handle(
+            $this->createRequest(route_name: 'objectslend_object', route_args: ['id' => (string)$this->object_id])
+                ->withQueryParams($query)
+        )->getBody();
+
+        //current month and the next one
+        $month = date('Y-m');
+        $next = (new DateTimeImmutable('first day of next month'))->format('Y-m');
+        $body = $page();
+        $this->assertStringContainsString('id="calendar_' . $month . '"', $body);
+        $this->assertStringContainsString('id="calendar_' . $next . '"', $body);
+        $this->assertStringNotContainsString('id="calendar_previous"', $body);
+        $this->assertStringContainsString('month=' . $next . '#calendar', $body);
+        $this->assertMatchesRegularExpression('/data-date="' . $raw(0) . '" data-state="free"[^>]*aria-current="date"/', $body);
+        foreach ([2, 3] as $day) {
+            $this->assertStringContainsString('data-date="' . $raw($day) . '" data-state="reserved"', $body);
+        }
+        $this->assertStringContainsString('data-date="' . $raw(4) . '" data-state="free"', $body);
+
+        //months can be browsed, never before the current one
+        $body = $page(['month' => $next]);
+        $this->assertStringNotContainsString('id="calendar_' . $month . '"', $body);
+        $this->assertStringContainsString('id="calendar_' . $next . '"', $body);
+        $this->assertStringContainsString('month=' . $month . '#calendar', $body);
+        $this->assertStringContainsString('id="calendar_' . $month . '"', $page(['month' => '2001-01']));
+        $this->assertStringContainsString('id="calendar_' . $month . '"', $page(['month' => 'nonsense']));
+
+        //taken days cannot be chosen on the borrow page
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString('id="calendar_' . $month . '"', $body);
+        $this->assertStringNotContainsString('id="calendar_next"', $body);
+        $this->assertStringContainsString(
+            'data-busy-days="' . htmlspecialchars(json_encode([$raw(2), $raw(3)]) ?: '') . '"',
+            $body
+        );
     }
 
     /**
