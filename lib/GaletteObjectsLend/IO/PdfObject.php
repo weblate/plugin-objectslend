@@ -17,6 +17,7 @@ use Galette\Core\Logo;
 use Galette\Core\Preferences;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Repository\Rents;
+use Slim\Routing\RouteParser;
 
 /**
  * Object card PDF
@@ -31,19 +32,26 @@ class PdfObject extends Pdf
         'li', 'ol', 'p', 's', 'span', 'strong', 'sub', 'sup', 'u', 'ul'
     ];
 
+    /** QR code size, in mm */
+    private const int QRCODE_SIZE = 30;
+    /** Width kept free on the right of the details for the QR code, in mm */
+    private const int QRCODE_SPACE = self::QRCODE_SIZE + 5;
+
     /**
      * Main constructor
      *
-     * @param Db          $zdb   Database instance
-     * @param Preferences $prefs Preferences instance
-     * @param I18n        $i18n  I18n instance
-     * @param Logo        $logo  Logo instance
+     * @param Db          $zdb         Database instance
+     * @param Preferences $prefs       Preferences instance
+     * @param I18n        $i18n        I18n instance
+     * @param Logo        $logo        Logo instance
+     * @param RouteParser $routeparser Route parser, for the object page URL
      */
     public function __construct(
         private readonly Db $zdb,
         Preferences $prefs,
         I18n $i18n,
-        Logo $logo
+        Logo $logo,
+        private readonly RouteParser $routeparser
     ) {
         parent::__construct($prefs, $i18n, $logo);
         //TRANS: this is a filename
@@ -122,6 +130,7 @@ class PdfObject extends Pdf
 
             $this->image(file: $pic->getThumb(), x: 10, y: 10, w: $wpic, h: $hpic);
         }
+        $hqr = $this->drawQrCode($object);
 
         $this->addLine(_T("Name", "objectslend"), $object->getName(), $wpic);
         //a field is printed only when it is filled
@@ -173,8 +182,8 @@ class PdfObject extends Pdf
             }
         }
 
-        if ($this->getY() < 10 + $hpic) {
-            $this->setXY(y: 10 + $hpic);
+        if ($this->getY() < 10 + max($hpic, $hqr)) {
+            $this->setXY(y: 10 + max($hpic, $hqr));
         }
         $this->ln();
 
@@ -212,6 +221,64 @@ class PdfObject extends Pdf
 
 
     /**
+     * Absolute URL of the object page
+     *
+     * @param LendObject $object Object
+     */
+    public function getObjectUrl(LendObject $object): string
+    {
+        return $this->preferences->getURL()
+            . $this->routeparser->urlFor('objectslend_object', ['id' => (string)$object->getId()]);
+    }
+
+    /**
+     * Draw a QR code to the object page in the top right corner
+     *
+     * Printed on a label stuck on the object, it opens the page to borrow
+     * or give it back.
+     *
+     * @param LendObject $object Object
+     *
+     * @return int Height used, caption included, in mm
+     */
+    private function drawQrCode(LendObject $object): int
+    {
+        $x = $this->getPageWidth() - $this->margins['right'] - self::QRCODE_SIZE;
+        $this->page->addContent(
+            $this->getBarcode(
+                type: 'QRCODE,M',
+                code: $this->getObjectUrl($object),
+                posx: $x,
+                posy: 10,
+                width: self::QRCODE_SIZE,
+                height: self::QRCODE_SIZE
+            )
+        );
+
+        $this->setFont('', 7);
+        $height = $this->text(
+            text: _T("Scan to open the object page", "objectslend"),
+            w: self::QRCODE_SIZE,
+            align: 'C',
+            x: $x,
+            y: 10 + self::QRCODE_SIZE
+        );
+        $this->setXY(x: $this->getLeft(), y: 10);
+
+        return self::QRCODE_SIZE + (int)ceil($height);
+    }
+
+    /**
+     * Width of a detail value, leaving room for the QR code
+     *
+     * @param int $width Picture width
+     */
+    private function getValueWidth(int $width): float
+    {
+        return $this->getContentWidth() - $width - 50 - self::QRCODE_SPACE;
+    }
+
+    /**
      * Format a number, as the objects list printout does
      *
      * @param float $value    Value
@@ -241,7 +308,7 @@ class PdfObject extends Pdf
         $this->text(text: $this->cut($title, $padding), w: $padding, ln: false, x: $this->getLeft() + $width);
 
         $this->setFont('', 9);
-        $this->text(text: $value);
+        $this->text(text: $value, w: $this->getValueWidth($width));
     }
 
     /**
@@ -263,6 +330,6 @@ class PdfObject extends Pdf
         $this->text(text: $this->cut($title, $padding), w: $padding, ln: false, x: $this->getLeft() + $width);
 
         $this->setFont('', 9);
-        $this->writeHTML($html, x: $this->getX());
+        $this->writeHTML($html, x: $this->getX(), w: $this->getValueWidth($width));
     }
 }

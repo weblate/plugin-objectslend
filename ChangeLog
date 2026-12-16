@@ -24,6 +24,7 @@
 - Object page and borrow page show an availability calendar, month by month, with borrowed, reserved and requested days; taken days cannot be chosen when borrowing or reserving
 - Category filter of the search form lists the categories holding listed objects, with their number of objects, and is hidden when there is only one
 - Lend statistics for staff: borrowings over time, most borrowed and unused objects, usage rate, late returns, objects and their value by category
+- Object card PDF has a QR code to the object page, to borrow or give it back by scanning a label stuck on the object
 
 * 2026-10-03 - 2.3.0
 - Galette 1.3 compatible
