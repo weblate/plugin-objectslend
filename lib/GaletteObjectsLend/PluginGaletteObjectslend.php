@@ -147,6 +147,13 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
                     ]
                 ];
             }
+
+            $menus['galetteplugin_objectslends']['items'][] = [
+                'label' => _T("Lend statistics", "objectslend"),
+                'route' => [
+                    'name' => 'objectslend_statistics'
+                ]
+            ];
         }
 
         if ($this->accessControl->can('objectslend:configure')) {

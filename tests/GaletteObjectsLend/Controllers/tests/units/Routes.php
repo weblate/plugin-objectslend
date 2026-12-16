@@ -82,6 +82,7 @@ class Routes extends GaletteRoutingTestCase
             'objectslend_request_doaccept',
             'objectslend_request_dodecline',
             'objectslend_member_borrowings',
+            'objectslend_statistics',
         ];
         sort($expected);
         sort($names);
