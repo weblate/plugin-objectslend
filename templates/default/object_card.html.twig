@@ -1,0 +1,66 @@
+{#
+ # This file is part of Galette Objects Lend plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Summary card of an object, as the member card of the core; embed it to fill its blocks #}
+{% import "@PluginGaletteObjectslend/macros.twig" as lend %}
+<div id="object_card" class="ui fluid card">
+    <div class="content">
+        <div class="ui tiny right floated image">
+            {{ lend.thumbnail("object", object.getId(), object.getPicture(), _T("Object photo", "objectslend")) }}
+        </div>
+        <h2 class="header">
+            {{ object.getName() }}
+            {% if qrcode is defined and qrcode %}
+                <button type="button" class="ui qrcode tooltip icon-only link button" title="{{ _T("Display QR Code") }}" data-modal="qrcode_object">
+                    <i class="qrcode icon" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T("Display QR Code") }}</span>
+                </button>
+            {% endif %}
+        </h2>
+        {% if object.getCategoryName() is not null %}
+            <div class="meta">{{ object.getCategoryName() }}</div>
+        {% endif %}
+        <div class="description">
+            {{ lend.availabilityLabel(object) }}
+            {% if not object.isActive() %}
+                <span class="ui red basic label">{{ _T("Inactive", "objectslend") }}</span>
+            {% endif %}
+
+            {% if object.getRentId() %}
+                <p>
+                    {% if can_lend %}
+                        {{ _T("by %member since %date", "objectslend")|replace({'%member': object.getMemberName(), '%date': object.getDateBegin()}) }}
+                    {% else %}
+                        {{ _T("Borrowed since %date", "objectslend")|replace({'%date': object.getDateBegin()}) }}
+                    {% endif %}
+                    {% if object.getDateForecast() != '' %}
+                        <br/>{{ _T("Expected return: %date", "objectslend")|replace({'%date': object.getDateForecast()}) }}
+                    {% endif %}
+                </p>
+            {% endif %}
+
+            {% block object_card_description %}{% endblock %}
+        </div>
+    </div>
+
+    {% block object_card_extra %}{% endblock %}
+
+    {% if can_lend and object.getLocationName() is not null %}
+    <div class="extra content">
+        <i class="map marker alternate icon" aria-hidden="true"></i>
+        {{ _T("Location:", "objectslend") }} {{ object.getLocationName() }}
+    </div>
+    {% endif %}
+</div>
+
+{% if qrcode is defined and qrcode %}
+    <div class="ui basic mini modal" id="qrcode_object">
+        <div class="center aligned content">
+            <img src="{{ qrcode.getImage() }}" alt="{{ qrcode.getLabel() }}" title="{{ qrcode.getLabel() }}"/>
+            <p>{{ _T("Scan to open the object page", "objectslend") }}</p>
+        </div>
+    </div>
+{% endif %}

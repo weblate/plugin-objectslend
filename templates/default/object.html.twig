@@ -7,173 +7,231 @@
 {% extends 'page.html.twig' %}
 {% import "@PluginGaletteObjectslend/macros.twig" as lend %}
 
+{# laid out as the member profile: sections on the left, actions and a summary card on the right #}
 {% block content %}
-    <div class="ui stackable grid">
-        {# the object, as members know it #}
-        <div class="sixteen wide tablet ten wide computer column">
-            <div class="ui segment">
-                <div class="ui unstackable items">
-                    <div class="item">
-                        <div class="ui small image">
-                            {{ lend.thumbnail("object", object.getId(), object.getPicture(), _T("Object photo", "objectslend")) }}
+<div class="ui stackable grid">
+    <div class="row">
+        <div class="sixteen wide tablet six wide computer five wide widescreen column order-2">
+            <div class="position-sticky">
+            {% if can('objectslend:edit') %}
+                <div class="ui basic clearing horizontally fitted segment">
+                    <div class="ui right floated basic fitted segment">
+                        <div class="ui buttons">
+                            <a href="{{ url_for("objectslend_object_edit", {"id": object.getId()}) }}" class="ui labeled icon blue small button">
+                                <i class="edit icon" aria-hidden="true"></i>
+                                {{ _T("Modification") }}
+                            </a>
+                            <div class="ui icon top right pointing dropdown small button tooltip" title="{{ _T("More actions") }}">
+                                <i class="ellipsis vertical icon" aria-hidden="true"></i>
+                                <span class="visually-hidden">{{ _T("More actions") }}</span>
+                                <div class="menu">
+                                    <a href="{{ url_for("objectslend_object_print", {"id": object.getId()}) }}" class="ui item">
+                                        <i class="file pdf icon" aria-hidden="true"></i>
+                                        {{ _T("Object card in PDF", "objectslend") }}
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        <div class="content">
-                            <h2 class="header">{{ object.getName() }}</h2>
-                            {% if object.getCategoryName() is not null %}
-                                <div class="meta">{{ object.getCategoryName() }}</div>
+                    </div>
+                </div>
+            {% endif %}
+
+                {% embed "@PluginGaletteObjectslend/object_card.html.twig" %}
+                    {% block object_card_description %}
+                        {% if busy_periods|length > 0 %}
+                            <div class="ui list" id="busy_periods">
+                                <div class="header item">{{ _T("Already taken:", "objectslend") }}</div>
+                                {% for period in busy_periods %}
+                                    <div class="item">
+                                        <i class="calendar alternate outline icon" aria-hidden="true"></i>
+                                        <div class="content">
+                                            {{ _T('from %1$s to %2$s', 'objectslend')|format(period.begin|date(_T("Y-m-d")), period.end|date(_T("Y-m-d"))) }}
+                                            {% if can_lend %}
+                                                <div class="description">{{ period.rent.getMemberName() }}</div>
+                                            {% endif %}
+                                            {% if period.rent.isRequested() %}
+                                                <span class="ui tiny yellow label">{{ _T("Awaiting acceptance", "objectslend") }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endblock %}
+
+                    {% block object_card_extra %}
+                        {% set late_notice = late_rent and (late_rent.getDateOverdueNotice() or can_notify) %}
+                        {% if late_notice or can_give_back or can_take or can_reserve %}
+                        <div class="extra content">
+                            {% if late_notice %}
+                                <form method="post" action="{{ url_for("objectslend_object_donotify", {"id": object.getId()}) }}" class="ui form" id="late_notice">
+                                    {% if late_rent.getDateOverdueNotice() %}
+                                        <p>{{ _T("Late return notice sent on %date", "objectslend")|replace({'%date': late_rent.getDateOverdueNotice()|date(_T("Y-m-d"))}) }}</p>
+                                    {% endif %}
+                                    {% if can_notify %}
+                                        <button type="submit" class="ui fluid red basic labeled icon button">
+                                            <i class="envelope outline icon" aria-hidden="true"></i>
+                                            {{ _T("Send a late return notice", "objectslend") }}
+                                        </button>
+                                    {% endif %}
+                                </form>
                             {% endif %}
-                            <div class="extra">
-                                {{ lend.availabilityLabel(object) }}
-                                {% if not object.isActive() %}
-                                    <span class="ui red basic label">{{ _T("Inactive", "objectslend") }}</span>
+
+                            {# one button a line, apart from each other #}
+                            <div class="ui list" id="object_actions">
+                                {% if can_give_back %}
+                                    <div class="item">
+                                        <a href="{{ url_for("objectslend_object_take", {"action": "return", "id": object.getId()}) }}" class="ui fluid orange labeled icon button">
+                                            <i class="share icon" aria-hidden="true"></i>
+                                            {{ _T("Give back", "objectslend") }}
+                                        </a>
+                                    </div>
+                                {% endif %}
+                                {% if can_take %}
+                                    <div class="item">
+                                        <a href="{{ url_for("objectslend_object_take", {"action": "take", "id": object.getId()}) }}" class="ui fluid primary labeled icon button">
+                                            <i class="shopping basket icon" aria-hidden="true"></i>
+                                            {% if can_lend %}{{ _T("Lend", "objectslend") }}{% else %}{{ _T("Borrow", "objectslend") }}{% endif %}
+                                        </a>
+                                    </div>
+                                {% elseif can_reserve %}
+                                    <div class="item">
+                                        <a href="{{ url_for("objectslend_object_take", {"action": "take", "id": object.getId()}) }}" class="ui fluid primary labeled icon button">
+                                            <i class="calendar plus icon" aria-hidden="true"></i>
+                                            {{ _T("Reserve for later", "objectslend") }}
+                                        </a>
+                                    </div>
                                 {% endif %}
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                {{ lend.gallery(object) }}
-
-                {{ lend.objectDetails(object) }}
-
-                {% if can_lend and object.getLocationName() is not null %}
-                    <p>{{ _T("Location:", "objectslend") }} {{ object.getLocationName() }}</p>
-                {% endif %}
+                        {% endif %}
+                    {% endblock %}
+                {% endembed %}
             </div>
         </div>
 
-        {# what can be done with it #}
-        <div class="sixteen wide tablet six wide computer column">
-            <div class="ui segment">
-                <h2 class="ui small header">{{ _T("Availability", "objectslend") }}</h2>
-
-                {% if object.getRentId() %}
-                    <p>
-                        {% if can_lend %}
-                            {{ _T("by %member since %date", "objectslend")|replace({'%member': object.getMemberName(), '%date': object.getDateBegin()}) }}
-                        {% else %}
-                            {{ _T("Borrowed since %date", "objectslend")|replace({'%date': object.getDateBegin()}) }}
-                        {% endif %}
-                        {% if object.getDateForecast() != '' %}
-                            <br/>{{ _T("Expected return: %date", "objectslend")|replace({'%date': object.getDateForecast()}) }}
-                        {% endif %}
-                    </p>
-                {% endif %}
-
-                {% if late_rent and (late_rent.getDateOverdueNotice() or can_notify) %}
-                    <form method="post" action="{{ url_for("objectslend_object_donotify", {"id": object.getId()}) }}" class="ui form" id="late_notice">
-                        {% if late_rent.getDateOverdueNotice() %}
-                            <p>{{ _T("Late return notice sent on %date", "objectslend")|replace({'%date': late_rent.getDateOverdueNotice()|date(_T("Y-m-d"))}) }}</p>
-                        {% endif %}
-                        {% if can_notify %}
-                            <button type="submit" class="ui fluid red basic labeled icon button">
-                                <i class="envelope outline icon" aria-hidden="true"></i>
-                                {{ _T("Send a late return notice", "objectslend") }}
-                            </button>
-                        {% endif %}
-                    </form>
-                {% endif %}
-
-                {% if busy_periods|length > 0 %}
-                    <div class="ui list" id="busy_periods">
-                        <div class="header item">{{ _T("Already taken:", "objectslend") }}</div>
-                        {% for period in busy_periods %}
-                            <div class="item">
-                                <i class="calendar alternate outline icon" aria-hidden="true"></i>
-                                <div class="content">
-                                    {{ _T('from %1$s to %2$s', 'objectslend')|format(period.begin|date(_T("Y-m-d")), period.end|date(_T("Y-m-d"))) }}
-                                    {% if can_lend %}
-                                        <div class="description">{{ period.rent.getMemberName() }}</div>
-                                    {% endif %}
-                                    {% if period.rent.isRequested() %}
-                                        <span class="ui tiny yellow label">{{ _T("Awaiting acceptance", "objectslend") }}</span>
-                                    {% endif %}
+        <div class="sixteen wide tablet ten wide computer eleven wide widescreen column">
+        {% if statistics %}
+            <div class="ui basic fitted segment" id="object_statistics">
+                <div class="ui styled fluid accordion row">
+                    <div class="active title" role="heading" aria-level="2">
+                        <i class="icon dropdown" aria-hidden="true"></i>
+                        {{ _T("Last twelve months", "objectslend") }}
+                    </div>
+                    <div class="active content field">
+                        <div class="ui four column doubling grid">
+                            <div class="center aligned column">
+                                <div class="ui mini statistic">
+                                    <div class="value">{{ statistics.getBorrowings() }}</div>
+                                    <div class="label">{{ _T("Borrowings", "objectslend") }}</div>
                                 </div>
                             </div>
-                        {% endfor %}
+                            <div class="center aligned column">
+                                <div class="ui mini statistic">
+                                    <div class="value">{{ statistics.getUsageRate() is null ? "-" : statistics.getUsageRate() ~ " %" }}</div>
+                                    <div class="label">{{ _T("Usage rate", "objectslend") }}</div>
+                                </div>
+                            </div>
+                            <div class="center aligned column">
+                                <div class="ui mini statistic">
+                                    <div class="value">{{ statistics.getAverageDays() is null ? "-" : statistics.getAverageDays()|format_number({fraction_digit: 1}, 'decimal', 'default', i18n.getWebID()) }}</div>
+                                    <div class="label">{{ _T("Days on average", "objectslend") }}</div>
+                                </div>
+                            </div>
+                            <div class="center aligned column">
+                                <div class="ui {% if statistics.getLate() > 0 %}orange {% endif %}mini statistic">
+                                    <div class="value">{{ statistics.getLateRate() is null ? "-" : statistics.getLateRate() ~ " %" }}</div>
+                                    <div class="label">{{ _T("Returned late", "objectslend") }}</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                {% endif %}
-
-                <div class="ui fluid vertical buttons">
-                    {% if can_give_back %}
-                        <a href="{{ url_for("objectslend_object_take", {"action": "return", "id": object.getId()}) }}" class="ui labeled icon button">
-                            <i class="share orange icon" aria-hidden="true"></i>
-                            {{ _T("Give back", "objectslend") }}
-                        </a>
-                    {% endif %}
-                    {% if can_take %}
-                        <a href="{{ url_for("objectslend_object_take", {"action": "take", "id": object.getId()}) }}" class="ui primary labeled icon button">
-                            <i class="shopping basket icon" aria-hidden="true"></i>
-                            {% if can_lend %}{{ _T("Lend", "objectslend") }}{% else %}{{ _T("Borrow", "objectslend") }}{% endif %}
-                        </a>
-                    {% elseif can_reserve %}
-                        <a href="{{ url_for("objectslend_object_take", {"action": "take", "id": object.getId()}) }}" class="ui labeled icon button">
-                            <i class="calendar plus icon" aria-hidden="true"></i>
-                            {{ _T("Reserve for later", "objectslend") }}
-                        </a>
-                    {% endif %}
-                    {% if can('objectslend:edit') %}
-                        <a href="{{ url_for("objectslend_object_edit", {"id": object.getId()}) }}" class="ui labeled icon button">
-                            <i class="edit icon" aria-hidden="true"></i>
-                            {{ _T("Edit object", "objectslend") }}
-                        </a>
-                        <a href="{{ url_for("objectslend_object_print", {"id": object.getId()}) }}" class="ui labeled icon button">
-                            <i class="file pdf grey icon" aria-hidden="true"></i>
-                            {{ _T("Object card in PDF", "objectslend") }}
-                        </a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <div class="sixteen wide column">
-            <div class="ui segment">
-                <h2 class="ui small header">{{ _T("Availability calendar", "objectslend") }}</h2>
-                {{ lend.calendar(calendar, object.getId()) }}
-            </div>
-        </div>
-
-        {% if can_lend %}
-            <div class="sixteen wide column">
-                <div class="ui segment">
-                    <h2 class="ui small header">{{ _T("History of object", "objectslend") }}</h2>
-                    <table class="ui striped compact table" id="object_history">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ _T("Begin date", "objectslend") }}</th>
-                                <th scope="col">{{ _T("Return", "objectslend") }}</th>
-                                <th scope="col">{{ _T("End date", "objectslend") }}</th>
-                                <th scope="col">{{ _T("Name", "objectslend") }}</th>
-                                <th scope="col">{{ _T("Comments", "objectslend") }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        {% for rent in rents %}
-                            <tr>
-                                <td class="collapsing">
-                                    {{ rent.getDateBegin() }}
-                                    {% if rent.isReserved() %}
-                                        <span class="ui blue label">{{ _T("Reserved", "objectslend") }}</span>
-                                    {% elseif rent.isRequested() %}
-                                        <span class="ui yellow label">{{ _T("Awaiting acceptance", "objectslend") }}</span>
-                                    {% elseif rent.isCancelled() %}
-                                        <span class="ui grey label">{{ _T("Cancelled", "objectslend") }}</span>
-                                    {% endif %}
-                                </td>
-                                <td class="collapsing">{{ rent.getDateForecast() }}</td>
-                                <td class="collapsing">{{ rent.getDateEnd() }}</td>
-                                <td>{{ rent.getMemberName() }}</td>
-                                <td>{{ rent.getComments() }}</td>
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td colspan="5" class="emptylist">{{ _T("No lend found", "objectslend") }}</td>
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
                 </div>
             </div>
         {% endif %}
+
+            <div class="ui basic fitted segment" id="object_details">
+                <div class="ui styled fluid accordion row">
+                    <div class="active title" role="heading" aria-level="2">
+                        <i class="icon dropdown" aria-hidden="true"></i>
+                        {{ _T("Characteristics", "objectslend") }}
+                    </div>
+                    <div class="active content field">
+                        {{ lend.gallery(object) }}
+                        {{ lend.objectDetails(object, 'ui very basic definition striped stackable padded table') }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui basic fitted segment">
+                <div class="ui styled fluid accordion row">
+                    <div class="active title" role="heading" aria-level="2">
+                        <i class="icon dropdown" aria-hidden="true"></i>
+                        {{ _T("Availability calendar", "objectslend") }}
+                    </div>
+                    <div class="active content field">
+                        {{ lend.calendar(calendar, object.getId(), 'one') }}
+                    </div>
+                </div>
+            </div>
+
+        {% if can_lend %}
+            <div class="ui basic fitted segment">
+                <div class="ui styled fluid accordion row">
+                    <div class="active title" role="heading" aria-level="2">
+                        <i class="icon dropdown" aria-hidden="true"></i>
+                        {{ _T("History of object", "objectslend") }}
+                    </div>
+                    <div class="active content field">
+                        <table class="ui striped compact stackable table" id="object_history">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ _T("Begin date", "objectslend") }}</th>
+                                    <th scope="col">{{ _T("Return", "objectslend") }}</th>
+                                    <th scope="col">{{ _T("End date", "objectslend") }}</th>
+                                    <th scope="col">{{ _T("Name", "objectslend") }}</th>
+                                    <th scope="col">{{ _T("Comments", "objectslend") }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for rent in rents %}
+                                <tr>
+                                    <td class="collapsing">
+                                        {{ rent.getDateBegin() }}
+                                        {% if rent.isReserved() %}
+                                            <span class="ui blue label">{{ _T("Reserved", "objectslend") }}</span>
+                                        {% elseif rent.isRequested() %}
+                                            <span class="ui yellow label">{{ _T("Awaiting acceptance", "objectslend") }}</span>
+                                        {% elseif rent.isCancelled() %}
+                                            <span class="ui grey label">{{ _T("Cancelled", "objectslend") }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="collapsing">{{ rent.getDateForecast() }}</td>
+                                    <td class="collapsing">{{ rent.getDateEnd() }}</td>
+                                    <td>{{ rent.getMemberName() }}</td>
+                                    <td>{{ rent.getComments() }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="emptylist">{{ _T("No lend found", "objectslend") }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        </div>
     </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script nonce="{{ csp_nonce() }}" type="text/javascript">
+    $('.qrcode').on('click', function(e) {
+        e.preventDefault();
+        $('#' + this.dataset.modal).modal({context: 'body'}).modal('show');
+    });
+</script>
 {% endblock %}

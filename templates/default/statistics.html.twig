@@ -7,170 +7,247 @@
 {% extends 'page.html.twig' %}
 
 {% block content %}
-    <nav class="ui stackable secondary pointing menu" id="statistics_periods" aria-label="{{ _T("Period", "objectslend") }}">
-    {% for p in periods %}
-        <a href="{{ url_for("objectslend_statistics", {"period": p}) }}" class="{% if p == period %}active {% endif %}item"{% if p == period %} aria-current="page"{% endif %}>
-            {% if p == "last" %}
-                {{ _T("Last twelve months", "objectslend") }}
-            {% elseif p == "all" %}
-                {{ _T("All", "objectslend") }}
-            {% else %}
-                {{ p }}
-            {% endif %}
-        </a>
-    {% endfor %}
-    </nav>
-
-    <div class="ui stackable two column grid">
-        <div class="middle aligned column">
-            {{ _T("From %1$s to %2$s", "objectslend")|format(stats.getFrom()|date(_T("Y-m-d")), stats.getTo()|date(_T("Y-m-d"))) }}
-        </div>
-        <div class="right aligned column">
-            <a href="{{ url_for("objectslend_borrowings_export", {"period": period}) }}" class="ui small basic labeled icon button" id="borrowings_export">
-                <i class="file csv icon" aria-hidden="true"></i>
-                {{ _T("Export borrowings as CSV", "objectslend") }}
-            </a>
-        </div>
-    </div>
-
-    <div class="ui segment">
-        <div class="ui three small statistics" id="key_figures">
-            <div class="statistic">
-                <div class="value">{{ stats.getBorrowings() }}</div>
-                <div class="label">{{ _T("Borrowings", "objectslend") }}</div>
-            </div>
-            <div class="statistic">
-                <div class="value">{{ stats.getBorrowers() }}</div>
-                <div class="label">{{ _T("Borrowers", "objectslend") }}</div>
-            </div>
-            <div class="statistic">
-                <div class="value">{{ stats.getUsageRate() is null ? "-" : stats.getUsageRate() ~ " %" }}</div>
-                <div class="label">{{ _T("Usage rate", "objectslend") }}</div>
-            </div>
-            <div class="statistic">
-                <div class="value">{{ stats.getAverageDays() is null ? "-" : stats.getAverageDays()|format_number({fraction_digit: 1}, 'decimal', 'default', i18n.getWebID()) }}</div>
-                <div class="label">{{ _T("Days on average", "objectslend") }}</div>
-            </div>
-            <div class="{% if stats.getLate() > 0 %}orange {% endif %}statistic">
-                <div class="value">{{ stats.getLateRate() is null ? "-" : stats.getLateRate() ~ " %" }}</div>
-                <div class="label">{{ _T("Returned late", "objectslend") }}</div>
-            </div>
-            <div class="{% if nb_overdue > 0 %}red {% endif %}statistic">
-                <div class="value">
-                    <a href="{{ url_for("objectslend_objects_overdue") }}">{{ nb_overdue }}</a>
-                </div>
-                <div class="label">{{ _T("Overdue now", "objectslend") }}</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="ui stackable two column grid">
-        <div class="column">
-            <section class="ui segment" aria-labelledby="timeline_title">
-                <h2 class="ui header" id="timeline_title">{{ _T("Borrowings over time", "objectslend") }}</h2>
-                <table class="ui very basic compact unstackable table" id="timeline">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ _T("Period", "objectslend") }}</th>
-                            <th scope="col">{{ _T("Borrowings", "objectslend") }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for bar in stats.getTimeline() %}
-                        <tr>
-                            <th scope="row" class="collapsing">{{ bar.label }}</th>
-                            <td>
-                                {% if bar.count > 0 %}
-                                    <div class="ui blue inverted compact segment" style="width: max(2.5em, {{ bar.width }}%); margin: 0; padding: .2em .5em;">{{ bar.count }}</div>
-                                {% else %}
-                                    0
-                                {% endif %}
-                            </td>
-                        </tr>
+    <form id="statistics_filter" method="POST" action="{{ url_for("objectslend_filter_statistics") }}" class="ui form filters">
+        <div class="ui secondary yellow segment">
+            <div class="fields last-child">
+                <div class="six wide field">
+                    <label for="period">{{ _T("Period:", "objectslend") }}</label>
+                    <select name="period" id="period" class="ui dropdown nochosen">
+                    {% for p in periods %}
+                        <option value="{{ p }}"{% if p == period %} selected="selected"{% endif %}>
+                            {%- if p == "last" -%}
+                                {{ _T("Last twelve months", "objectslend") }}
+                            {%- elseif p == "all" -%}
+                                {{ _T("All", "objectslend") }}
+                            {%- else -%}
+                                {{ p }}
+                            {%- endif -%}
+                        </option>
                     {% endfor %}
-                    </tbody>
-                </table>
-            </section>
+                    </select>
+                </div>
+                <div class="ten wide ui right aligned basic fitted segment field">
+                    <button type="submit" class="tooltip action ui labeled icon primary button" title="{{ _T("Apply filters") }}" name="filter">
+                        <i class="search icon" aria-hidden="true"></i>
+                        {{ _T("Filter") }}
+                    </button>
+                    <a href="{{ url_for("objectslend_borrowings_export", {"period": period}) }}" class="ui labeled icon button" id="borrowings_export">
+                        <i class="file csv icon" aria-hidden="true"></i>
+                        {{ _T("Export borrowings as CSV", "objectslend") }}
+                    </a>
+                </div>
+            </div>
         </div>
-        <div class="column">
-            <section class="ui segment" aria-labelledby="top_title">
-                <h2 class="ui header" id="top_title">{{ _T("Most borrowed objects", "objectslend") }}</h2>
-            {% set top = stats.getTopObjects() %}
-            {% if top|length == 0 %}
-                <p>{{ _T("No object was borrowed in this period.", "objectslend") }}</p>
-            {% else %}
-                <table class="ui striped compact table" id="top_objects">
+    </form>
+
+    <div class="ui basic fitted segment" id="key_figures">
+        <div class="ui styled fluid accordion row">
+            <div class="active title" role="heading" aria-level="2">
+                <i class="icon dropdown" aria-hidden="true"></i>
+                {{ _T("Key figures", "objectslend") }}
+            </div>
+            <div class="active content field">
+                <div class="ui six column doubling grid">
+                    <div class="center aligned column">
+                        <div class="ui small statistic">
+                            <div class="value">{{ stats.getBorrowings() }}</div>
+                            <div class="label">{{ _T("Borrowings", "objectslend") }}</div>
+                        </div>
+                    </div>
+                    <div class="center aligned column">
+                        <div class="ui small statistic">
+                            <div class="value">{{ stats.getBorrowers() }}</div>
+                            <div class="label">{{ _T("Borrowers", "objectslend") }}</div>
+                        </div>
+                    </div>
+                    <div class="center aligned column">
+                        <div class="ui small statistic">
+                            <div class="value">{{ stats.getUsageRate() is null ? "-" : stats.getUsageRate() ~ " %" }}</div>
+                            <div class="label">{{ _T("Usage rate", "objectslend") }}</div>
+                        </div>
+                    </div>
+                    <div class="center aligned column">
+                        <div class="ui small statistic">
+                            <div class="value">{{ stats.getAverageDays() is null ? "-" : stats.getAverageDays()|format_number({fraction_digit: 1}, 'decimal', 'default', i18n.getWebID()) }}</div>
+                            <div class="label">{{ _T("Days on average", "objectslend") }}</div>
+                        </div>
+                    </div>
+                    <div class="center aligned column">
+                        <div class="ui small {% if stats.getLate() > 0 %}orange {% endif %}statistic">
+                            <div class="value">{{ stats.getLateRate() is null ? "-" : stats.getLateRate() ~ " %" }}</div>
+                            <div class="label">{{ _T("Returned late", "objectslend") }}</div>
+                        </div>
+                    </div>
+                    <div class="center aligned column">
+                        <div class="ui small {% if nb_overdue > 0 %}red {% endif %}statistic">
+                            <div class="value">
+                                <a href="{{ url_for("objectslend_objects_overdue") }}">{{ nb_overdue }}</a>
+                            </div>
+                            <div class="label">{{ _T("Overdue now", "objectslend") }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui center aligned basic fitted segment">
+                    <span class="ui grey text">{{ _T("From %1$s to %2$s", "objectslend")|format(stats.getFrom()|date(_T("Y-m-d")), stats.getTo()|date(_T("Y-m-d"))) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% set timeline = stats.getTimeline() %}
+    <div class="ui basic fitted segment" id="borrowings_over_time">
+        <div class="ui styled fluid accordion row">
+            <div class="active title" role="heading" aria-level="2">
+                <i class="icon dropdown" aria-hidden="true"></i>
+                {{ _T("Borrowings over time", "objectslend") }}
+            </div>
+            <div class="active content field">
+                <div class="timeline-chart" style="position: relative; height: 16em;">
+                    <canvas id="timeline_chart" role="img" aria-label="{{ _T("Borrowings over time", "objectslend") }}"></canvas>
+                </div>
+                <details>
+                    <summary>{{ _T("Show figures", "objectslend") }}</summary>
+                    <table class="ui very basic compact unstackable table" id="timeline">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ _T("Period", "objectslend") }}</th>
+                                <th scope="col" class="right aligned">{{ _T("Borrowings", "objectslend") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for bar in timeline %}
+                            <tr>
+                                <th scope="row">{{ bar.label }}</th>
+                                <td class="right aligned">{{ bar.count }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div class="ui basic fitted segment">
+        <div class="ui styled fluid accordion row" id="most_borrowed">
+            <div class="active title" role="heading" aria-level="2">
+                <i class="icon dropdown" aria-hidden="true"></i>
+                {{ _T("Most borrowed objects", "objectslend") }}
+            </div>
+            <div class="active content field">
+                {% set top = stats.getTopObjects() %}
+                {% if top|length == 0 %}
+                    <p>{{ _T("No object was borrowed in this period.", "objectslend") }}</p>
+                {% else %}
+                    <table class="ui striped compact table" id="top_objects">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ _T("Object", "objectslend") }}</th>
+                                <th scope="col" class="right aligned">{{ _T("Borrowings", "objectslend") }}</th>
+                                <th scope="col" class="right aligned">{{ _T("Days", "objectslend") }}</th>
+                                <th scope="col">{{ _T("Usage rate", "objectslend") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for object in top %}
+                            <tr>
+                                <td data-col-label="{{ _T("Object", "objectslend") }}">
+                                    <a href="{{ url_for("objectslend_object", {"id": object.id}) }}">{{ object.name }}</a>
+                                    {% if not object.active %}
+                                        <span class="ui mini grey label">{{ _T("Retired", "objectslend") }}</span>
+                                    {% endif %}
+                                </td>
+                                <td data-col-label="{{ _T("Borrowings", "objectslend") }}" class="right aligned">{{ object.borrowings }}</td>
+                                <td data-col-label="{{ _T("Days", "objectslend") }}" class="right aligned">{{ object.days }}</td>
+                                <td data-col-label="{{ _T("Usage rate", "objectslend") }}">
+                                    <div class="ui tiny blue progress" style="margin: 0 0 .25em;" aria-hidden="true"><div class="bar" style="width: {{ object.rate }}%; min-width: 0;"></div></div>
+                                    {{ object.rate }} %
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+                {% set unused = stats.getUnused() %}
+                {% if unused|length > 0 %}
+                    <details id="unused_objects">
+                        <summary>{{ _Tn("%1$d object was not borrowed", "%1$d objects were not borrowed", unused|length, "objectslend")|format(unused|length) }}</summary>
+                        <ul class="ui list">
+                        {% for object in unused %}
+                            <li class="item"><a href="{{ url_for("objectslend_object", {"id": object.id}) }}">{{ object.name }}</a></li>
+                        {% endfor %}
+                        </ul>
+                    </details>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="ui basic fitted segment">
+        <div class="ui styled fluid accordion row" id="by_category">
+            <div class="active title" role="heading" aria-level="2">
+                <i class="icon dropdown" aria-hidden="true"></i>
+                {{ _T("By category", "objectslend") }}
+            </div>
+            <div class="active content field">
+                <table class="ui striped compact table" id="categories_stats">
                     <thead>
                         <tr>
-                            <th scope="col">{{ _T("Object", "objectslend") }}</th>
+                            <th scope="col">{{ _T("Category", "objectslend") }}</th>
+                            <th scope="col" class="right aligned">{{ _T("Objects", "objectslend") }}</th>
+                            <th scope="col" class="right aligned">{{ _T("Value", "objectslend") }}</th>
                             <th scope="col" class="right aligned">{{ _T("Borrowings", "objectslend") }}</th>
-                            <th scope="col" class="right aligned">{{ _T("Days", "objectslend") }}</th>
                             <th scope="col" class="right aligned">{{ _T("Usage rate", "objectslend") }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                    {% for object in top %}
+                    {% for category in stats.getCategories() %}
                         <tr>
-                            <td data-col-label="{{ _T("Object", "objectslend") }}">
-                                <a href="{{ url_for("objectslend_object", {"id": object.id}) }}">{{ object.name }}</a>
-                                {% if not object.active %}
-                                    <span class="ui mini grey label">{{ _T("Retired", "objectslend") }}</span>
+                            <td data-col-label="{{ _T("Category", "objectslend") }}">
+                                {% if category.id is null %}
+                                    <em>{{ _T("No category", "objectslend") }}</em>
+                                {% else %}
+                                    <a href="{{ url_for("objectslend_objects", {"option": "category", "value": category.id}) }}">{{ category.name }}</a>
                                 {% endif %}
                             </td>
-                            <td data-col-label="{{ _T("Borrowings", "objectslend") }}" class="right aligned">{{ object.borrowings }}</td>
-                            <td data-col-label="{{ _T("Days", "objectslend") }}" class="right aligned">{{ object.days }}</td>
-                            <td data-col-label="{{ _T("Usage rate", "objectslend") }}" class="right aligned">{{ object.rate }} %</td>
+                            <td data-col-label="{{ _T("Objects", "objectslend") }}" class="right aligned">{{ category.objects }}</td>
+                            <td data-col-label="{{ _T("Value", "objectslend") }}" class="right aligned">{{ category.value|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}</td>
+                            <td data-col-label="{{ _T("Borrowings", "objectslend") }}" class="right aligned">{{ category.borrowings }}</td>
+                            <td data-col-label="{{ _T("Usage rate", "objectslend") }}" class="right aligned">{{ category.rate }} %</td>
                         </tr>
+                    {% else %}
+                        <tr><td colspan="5">{{ _T("No object yet.", "objectslend") }}</td></tr>
                     {% endfor %}
                     </tbody>
                 </table>
-            {% endif %}
-            {% set unused = stats.getUnused() %}
-            {% if unused|length > 0 %}
-                <details id="unused_objects">
-                    <summary>{{ _Tn("%1$d object was not borrowed", "%1$d objects were not borrowed", unused|length, "objectslend")|format(unused|length) }}</summary>
-                    <ul class="ui list">
-                    {% for object in unused %}
-                        <li class="item"><a href="{{ url_for("objectslend_object", {"id": object.id}) }}">{{ object.name }}</a></li>
-                    {% endfor %}
-                    </ul>
-                </details>
-            {% endif %}
-            </section>
+            </div>
         </div>
     </div>
+{% endblock %}
 
-    <section class="ui segment" aria-labelledby="categories_title">
-        <h2 class="ui header" id="categories_title">{{ _T("By category", "objectslend") }}</h2>
-        <table class="ui striped table" id="categories_stats">
-            <thead>
-                <tr>
-                    <th scope="col">{{ _T("Category", "objectslend") }}</th>
-                    <th scope="col" class="right aligned">{{ _T("Objects", "objectslend") }}</th>
-                    <th scope="col" class="right aligned">{{ _T("Value", "objectslend") }}</th>
-                    <th scope="col" class="right aligned">{{ _T("Borrowings", "objectslend") }}</th>
-                    <th scope="col" class="right aligned">{{ _T("Usage rate", "objectslend") }}</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for category in stats.getCategories() %}
-                <tr>
-                    <td data-col-label="{{ _T("Category", "objectslend") }}">
-                        {% if category.id is null %}
-                            <em>{{ _T("No category", "objectslend") }}</em>
-                        {% else %}
-                            <a href="{{ url_for("objectslend_objects", {"option": "category", "value": category.id}) }}">{{ category.name }}</a>
-                        {% endif %}
-                    </td>
-                    <td data-col-label="{{ _T("Objects", "objectslend") }}" class="right aligned">{{ category.objects }}</td>
-                    <td data-col-label="{{ _T("Value", "objectslend") }}" class="right aligned">{{ category.value|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}</td>
-                    <td data-col-label="{{ _T("Borrowings", "objectslend") }}" class="right aligned">{{ category.borrowings }}</td>
-                    <td data-col-label="{{ _T("Usage rate", "objectslend") }}" class="right aligned">{{ category.rate }} %</td>
-                </tr>
-            {% else %}
-                <tr><td colspan="5">{{ _T("No object yet.", "objectslend") }}</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </section>
+{% block javascripts %}
+    <script nonce="{{ csp_nonce() }}" type="module">
+        const canvas = document.getElementById('timeline_chart');
+        if (canvas && typeof Chart !== 'undefined') {
+            Chart.defaults.font.family = "'PT Sans','Helvetica Neue',Arial,Helvetica,sans-serif";
+            Chart.defaults.color = 'rgb(99, 107, 112)';
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: {{ stats.getTimeline()|column('label')|json_encode|raw }},
+                    datasets: [{
+                        label: '{{ _T("Borrowings", "objectslend")|e('js') }}',
+                        data: {{ stats.getTimeline()|column('count')|json_encode|raw }},
+                        backgroundColor: 'rgb(33, 133, 208)',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+    </script>
 {% endblock %}

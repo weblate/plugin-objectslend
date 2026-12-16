@@ -1300,7 +1300,11 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->logMember($this->dataAdherentOne());
         $test_response = $this->app->handle($this->lendPageRequest('return'));
         $this->assertSame(200, $test_response->getStatusCode());
-        $this->assertStringContainsString('Test object', (string)$test_response->getBody());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Test object', $body);
+        //the object summary card, as on its page
+        $this->assertStringContainsString('id="object_card"', $body);
+        $this->assertStringContainsString('Borrowed since ', $body);
         $this->login->logout();
 
         $this->getMemberTwo();
@@ -1684,9 +1688,13 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertStringContainsString('Test object', $body);
         $this->assertStringContainsString('id="busy_periods"', $body);
         $this->assertStringContainsString('id="object_history"', $body);
+        $this->assertStringContainsString('id="object_statistics"', $body);
         $this->assertStringContainsString('by ' . $member_two_name . ' since ', $body);
         $this->assertStringContainsString($return_url, $body);
         $this->assertStringContainsString('Reserve for later', $body);
+        //a QR code opens the page, as the label printed from the object card
+        $this->assertStringContainsString('id="qrcode_object"', $body);
+        $this->assertStringContainsString('<img src="data:image/svg+xml;base64,', $body);
         $this->login->logout();
 
         //members do not know who borrowed it
@@ -1696,6 +1704,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertStringContainsString('id="busy_periods"', $body);
         $this->assertStringNotContainsString($member_two_name, $body);
         $this->assertStringNotContainsString('id="object_history"', $body);
+        $this->assertStringNotContainsString('id="object_statistics"', $body);
         $this->assertStringNotContainsString($return_url, $body);
         $this->assertStringContainsString($take_url, $body);
         $this->assertStringContainsString('Reserve for later', $body);

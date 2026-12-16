@@ -99,9 +99,15 @@ final class Statistics
      * @param string             $period Period, see getPeriods()
      * @param string             $locale Locale months are named in
      * @param ?DateTimeImmutable $today  Current day, for tests
+     * @param ?int               $object Only this object, for its own page
      */
-    public static function load(Db $zdb, string $period, string $locale, ?DateTimeImmutable $today = null): self
-    {
+    public static function load(
+        Db $zdb,
+        string $period,
+        string $locale,
+        ?DateTimeImmutable $today = null,
+        ?int $object = null
+    ): self {
         $today = ($today ?? new DateTimeImmutable())->setTime(0, 0);
         [$from, $to] = self::getBounds($period, self::getFirstDay($zdb), $today);
 
@@ -118,6 +124,9 @@ final class Statistics
         $select = $zdb->select(LEND_PREFIX . LendObject::TABLE)
             ->columns([LendObject::PK, 'name', LendCategory::PK, 'price', 'is_active'])
             ->order('name');
+        if ($object !== null) {
+            $select->where([LendObject::PK => $object]);
+        }
         foreach ($zdb->execute($select) as $row) {
             $objects[] = [
                 'id' => (int)$row[LendObject::PK],
@@ -133,6 +142,9 @@ final class Statistics
         $select = $zdb->select(LEND_PREFIX . LendRent::TABLE)
             ->columns(['object_id', 'adherent_id', 'date_begin', 'date_forecast', 'date_end', 'state'])
             ->where(['state' => [LendRent::STATE_ONGOING, LendRent::STATE_RETURNED]]);
+        if ($object !== null) {
+            $select->where(['object_id' => $object]);
+        }
         $select->where
             ->lessThan('date_begin', $to->modify('+1 day')->format('Y-m-d'))
             ->nest()

@@ -95,12 +95,12 @@
 {% endmacro %}
 
 {# Description and characteristics of an object; purchase price for staff only #}
-{% macro objectDetails(object) %}
+{% macro objectDetails(object, table_class) %}
     {% if object.getDescription() != '' %}
         <div>{{ object.getDescriptionHtml()|raw }}</div>
     {% endif %}
 
-    <table class="ui very basic compact unstackable table">
+    <table class="{{ table_class ?: 'ui very basic compact unstackable table' }}">
         <tbody>
         {% if object.getDimension() != '' %}
             <tr>

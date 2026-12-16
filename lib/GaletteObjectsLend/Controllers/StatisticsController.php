@@ -15,6 +15,7 @@ use Galette\Controllers\AbstractPluginController;
 use Galette\Controllers\Attributes\Route;
 use GaletteObjectsLend\Repository\Objects;
 use GaletteObjectsLend\Statistics;
+use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Safe\DateTimeImmutable;
 
@@ -63,9 +64,35 @@ class StatisticsController extends AbstractPluginController
                     locale: $this->i18n->getLongID(noutf: true),
                     today: $today
                 ),
-                'nb_overdue' => $objects->countOverdue()
+                'nb_overdue' => $objects->countOverdue(),
+                'require_charts' => true
             ]
         );
         return $response;
+    }
+
+    /**
+     * Show the period chosen in the search form
+     *
+     * @param Request  $request  PSR Request
+     * @param Response $response PSR Response
+     */
+    #[Route(
+        name: 'objectslend_filter_statistics',
+        pattern: '/statistics/filter',
+        methods: 'POST'
+    )]
+    public function filter(Request $request, Response $response): Response
+    {
+        $post = $request->getParsedBody();
+        $period = is_array($post) ? ($post['period'] ?? null) : null;
+        $periods = Statistics::getPeriods(Statistics::getFirstDay($this->zdb), new DateTimeImmutable('today'));
+        if (!in_array($period, $periods, strict: true)) {
+            $period = Statistics::LAST_MONTHS;
+        }
+
+        return $response
+            ->withStatus(301)
+            ->withHeader('Location', $this->routeparser->urlFor('objectslend_statistics', ['period' => $period]));
     }
 }

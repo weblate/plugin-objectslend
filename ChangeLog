@@ -17,7 +17,7 @@
 - Objects can be reserved for later, on days nobody else has them, even while borrowed or in maintenance; reservations are picked up from their first day, paid then, and can be cancelled by the member or staff
 - Objects may ask for a deposit: it is shown before borrowing, in lists and on the object card, staff are reminded to give it back on return, and it is never recorded as a contribution
 - Objects list is a catalogue of cards for members, with a borrow, reserve or give back button on each; staff keep the table, and everyone can switch between both
-- Each object has its own page, with its details, the days it is taken, borrow buttons, and its history for staff; it replaces the history window
+- Each object has its own page, laid out as the member profile, with its details, the days it is taken, borrow buttons, and its history and last twelve months figures for staff; it replaces the history window
 - Borrowers are sent emails when they borrow or reserve an object, the day before its expected return, and when it is late, then once a week; texts are edited from the emails content page, and staff can send a late return notice from the object page
 - New objectslend:reminders console command, to run every day from a cron job to send return reminders and late notices
 - Staff can be asked to accept members borrowings and reservations: members send requests, which keep their days, and staff accept or decline them from a requests page, with a count in the plugin menu; members are told by email
