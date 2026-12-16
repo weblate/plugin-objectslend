@@ -19,12 +19,14 @@ use Galette\Core\Preferences as CorePreferences;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
+use Galette\Events\GaletteEvent;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\Repository\Objects;
 use GaletteObjectsLend\Repository\Rents;
 use GaletteObjectsLend\Repository\Locations;
+use League\Event\EventDispatcher;
 use Throwable;
 use Safe\DateTimeImmutable;
 
@@ -34,10 +36,28 @@ use Safe\DateTimeImmutable;
  * This is the only place where rents are closed and opened, and where
  * the object current rent is set.
  *
+ * Each change of a rent is emitted as an event, once stored, with the
+ * rent (LendRent) as object; other plugins may listen to them.
+ *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class LendService
 {
+    /** A member asked staff to borrow an object */
+    public const string EVENT_REQUESTED = 'objectslend.rent.requested';
+    /** Staff accepted a request, which is now a reservation */
+    public const string EVENT_ACCEPTED = 'objectslend.rent.accepted';
+    /** Staff declined a request */
+    public const string EVENT_DECLINED = 'objectslend.rent.declined';
+    /** An object has been reserved */
+    public const string EVENT_RESERVED = 'objectslend.rent.reserved';
+    /** A reservation has been cancelled */
+    public const string EVENT_CANCELLED = 'objectslend.rent.cancelled';
+    /** An object has been borrowed, reserved or not */
+    public const string EVENT_STARTED = 'objectslend.rent.started';
+    /** A borrowed object has been returned */
+    public const string EVENT_RETURNED = 'objectslend.rent.returned';
+
     /**
      * Constructor
      *
@@ -47,6 +67,7 @@ class LendService
      * @param LendPreferences $lendsprefs  Plugin preferences
      * @param ObjectFactory   $factory     Object factory
      * @param AccessControl   $access      Access control
+     * @param EventDispatcher $emitter     Events dispatcher
      */
     public function __construct(
         private readonly Db $zdb,
@@ -54,7 +75,8 @@ class LendService
         private readonly Login $login,
         private readonly LendPreferences $lendsprefs,
         private readonly ObjectFactory $factory,
-        private readonly AccessControl $access
+        private readonly AccessControl $access,
+        private readonly EventDispatcher $emitter
     ) {
     }
 
@@ -174,6 +196,7 @@ class LendService
             amount: $amount,
             payment_type: $payment_type
         ));
+        $this->emit(self::EVENT_STARTED, $rent);
 
         return $contribution;
     }
@@ -429,6 +452,7 @@ class LendService
                 ->setDateBegin($begin . ' 00:00:00');
             $rent->store();
         });
+        $this->emit(self::EVENT_ACCEPTED, $rent);
     }
 
     /**
@@ -455,6 +479,7 @@ class LendService
 
             $this->cancelRent($rent, $reason);
         });
+        $this->emit(self::EVENT_DECLINED, $rent);
     }
 
     /**
@@ -507,6 +532,10 @@ class LendService
                 ->setDateForecast($end);
             $rent->store();
         });
+        $this->emit(
+            $state === LendRent::STATE_REQUESTED ? self::EVENT_REQUESTED : self::EVENT_RESERVED,
+            $rent
+        );
 
         return $rent;
     }
@@ -569,6 +598,7 @@ class LendService
 
             $this->cancelRent($rent, $comments);
         });
+        $this->emit(self::EVENT_CANCELLED, $rent);
     }
 
     /**
@@ -740,7 +770,7 @@ class LendService
      */
     public function giveBack(LendObject $object, ?int $location_id = null, string $comments = ''): void
     {
-        $this->inTransaction(function () use ($object, $location_id, $comments): void {
+        $returned = $this->inTransaction(function () use ($object, $location_id, $comments): array {
             $object = $this->lock((int)$object->getId());
             if (!$this->canGiveBack($object)) {
                 $this->refuse(
@@ -765,8 +795,11 @@ class LendService
                 );
             }
 
-            $this->closeRent((int)$object->getId(), $comments, $location_id);
+            return $this->closeRent((int)$object->getId(), $comments, $location_id);
         });
+        foreach ($returned as $rent) {
+            $this->emit(self::EVENT_RETURNED, $rent);
+        }
     }
 
     /**
@@ -797,14 +830,25 @@ class LendService
             return;
         }
 
-        $this->inTransaction(function () use ($object_ids, $reservations): void {
+        $returned = $this->inTransaction(function () use ($object_ids, $reservations): array {
+            $returned = [];
             foreach ($object_ids as $object_id) {
-                $this->closeRent($object_id, _T("Returned on member removal", "objectslend"));
+                $returned = [
+                    ...$returned,
+                    ...$this->closeRent($object_id, _T("Returned on member removal", "objectslend"))
+                ];
             }
             foreach ($reservations as $reservation) {
                 $this->cancelRent($reservation, _T("Cancelled on member removal", "objectslend"));
             }
+            return $returned;
         });
+        foreach ($returned as $rent) {
+            $this->emit(self::EVENT_RETURNED, $rent);
+        }
+        foreach ($reservations as $reservation) {
+            $this->emit(self::EVENT_CANCELLED, $reservation);
+        }
     }
 
     /**
@@ -850,10 +894,12 @@ class LendService
      * @param int    $object_id   Object ID
      * @param string $comments    Comment on closed rents
      * @param ?int   $location_id Location the object is put back to, current one if null
+     *
+     * @return LendRent[] Closed rents
      */
-    private function closeRent(int $object_id, string $comments, ?int $location_id = null): void
+    private function closeRent(int $object_id, string $comments, ?int $location_id = null): array
     {
-        (new Rents($this->zdb))->closeAllForObject($object_id, $comments);
+        $returned = (new Rents($this->zdb))->closeAllForObject($object_id, $comments);
 
         $values = [LendRent::PK => null];
         if ($location_id !== null) {
@@ -863,6 +909,8 @@ class LendService
             ->set($values)
             ->where([LendObject::PK => $object_id]);
         $this->zdb->execute($update);
+
+        return $returned;
     }
 
     /**
@@ -1038,6 +1086,22 @@ class LendService
             }
             throw $e;
         }
+    }
+
+    /**
+     * Emit an event on a rent change
+     *
+     * Once it is committed: nothing is emitted if the caller rolls back its
+     * own transaction.
+     *
+     * @param string   $name Event name, one of the EVENT_* constants
+     * @param LendRent $rent Rent
+     */
+    private function emit(string $name, LendRent $rent): void
+    {
+        $this->zdb->afterCommit(function () use ($name, $rent): void {
+            $this->emitter->dispatch(new GaletteEvent($name, $rent));
+        });
     }
 
     /**

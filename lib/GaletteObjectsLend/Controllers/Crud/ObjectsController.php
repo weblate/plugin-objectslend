@@ -1242,13 +1242,9 @@ class ObjectsController extends AbstractPluginController
      */
     private function getLendService(?LendPreferences $lendsprefs = null): LendService
     {
-        return new LendService(
-            zdb: $this->zdb,
-            preferences: $this->preferences,
-            login: $this->login,
-            lendsprefs: $lendsprefs ?? new LendPreferences($this->preferences),
-            factory: $this->factory,
-            access: $this->accessControl
+        return $this->factory->make(
+            LendService::class,
+            ['lendsprefs' => $lendsprefs ?? new LendPreferences($this->preferences)]
         );
     }
 

@@ -276,13 +276,6 @@ class BorrowingsController extends AbstractPluginController
      */
     private function getLendService(): LendService
     {
-        return new LendService(
-            zdb: $this->zdb,
-            preferences: $this->preferences,
-            login: $this->login,
-            lendsprefs: new LendPreferences($this->preferences),
-            factory: $this->factory,
-            access: $this->accessControl
-        );
+        return $this->factory->make(LendService::class);
     }
 }

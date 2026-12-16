@@ -21,6 +21,31 @@ To use Galette ObjectsLend plugin, you'll need a reliable Galette version, and o
 * download latest version available from the [releases page](https://github.com/galette-plugins/plugin-objectslend/releases)
 * use [Galette ObjectsLend plugin source code from repository](https://github.com/galette-plugins/plugin-objectslend), this solution requires some technical skills
 
+#### Events
+
+Other plugins can listen to rent changes from their `PluginEventProvider`. Each event is a `Galette\Events\GaletteEvent` whose object is the stored `GaletteObjectsLend\Entity\LendRent`; names are constants of `GaletteObjectsLend\LendService`:
+
+| Event | When |
+|---|---|
+| `objectslend.rent.requested` | a member asked staff to borrow an object |
+| `objectslend.rent.accepted` | staff accepted a request, which is now a reservation |
+| `objectslend.rent.declined` | staff declined a request |
+| `objectslend.rent.reserved` | an object has been reserved |
+| `objectslend.rent.cancelled` | a reservation or a request has been cancelled, also on member removal |
+| `objectslend.rent.started` | an object has been borrowed, reserved or not |
+| `objectslend.rent.returned` | a borrowed object has been returned, also on member removal |
+
+```php
+$acceptor->subscribeTo(
+    'objectslend.rent.returned',
+    function (GaletteEvent $event): void {
+        /** @var \GaletteObjectsLend\Entity\LendRent $rent */
+        $rent = $event->getObject();
+        //...
+    }
+);
+```
+
 ### Français
 
 Un plugin [Galette](https://galette.eu) pour gérer objets, prêts et locations.
