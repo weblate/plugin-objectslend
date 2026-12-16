@@ -164,13 +164,16 @@ final class Statistics
     /**
      * Get first day an object was borrowed, if any
      *
-     * @param Db $zdb Database instance
+     * @param Db   $zdb      Database instance
+     * @param bool $borrowed Leave out reservations and requests, cancelled ones included
      */
-    public static function getFirstDay(Db $zdb): ?string
+    public static function getFirstDay(Db $zdb, bool $borrowed = true): ?string
     {
         $select = $zdb->select(LEND_PREFIX . LendRent::TABLE)
-            ->columns(['first' => new Expression('MIN(date_begin)')])
-            ->where(['state' => [LendRent::STATE_ONGOING, LendRent::STATE_RETURNED]]);
+            ->columns(['first' => new Expression('MIN(date_begin)')]);
+        if ($borrowed) {
+            $select->where(['state' => [LendRent::STATE_ONGOING, LendRent::STATE_RETURNED]]);
+        }
         $first = $zdb->execute($select)->current()['first'] ?? null;
         return $first === null ? null : substr((string)$first, 0, 10);
     }

@@ -21,9 +21,17 @@
     {% endfor %}
     </nav>
 
-    <p>
-        {{ _T("From %1$s to %2$s", "objectslend")|format(stats.getFrom()|date(_T("Y-m-d")), stats.getTo()|date(_T("Y-m-d"))) }}
-    </p>
+    <div class="ui stackable two column grid">
+        <div class="middle aligned column">
+            {{ _T("From %1$s to %2$s", "objectslend")|format(stats.getFrom()|date(_T("Y-m-d")), stats.getTo()|date(_T("Y-m-d"))) }}
+        </div>
+        <div class="right aligned column">
+            <a href="{{ url_for("objectslend_borrowings_export", {"period": period}) }}" class="ui small basic labeled icon button" id="borrowings_export">
+                <i class="file csv icon" aria-hidden="true"></i>
+                {{ _T("Export borrowings as CSV", "objectslend") }}
+            </a>
+        </div>
+    </div>
 
     <div class="ui segment">
         <div class="ui three small statistics" id="key_figures">

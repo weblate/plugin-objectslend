@@ -436,6 +436,12 @@ class ObjectsController extends AbstractPluginController
                     ->withHeader('Location', $this->routeparser->urlFor('objectslend_objects_print'));
             }
 
+            if (isset($post['csv_export'])) {
+                return $response
+                    ->withStatus(301)
+                    ->withHeader('Location', $this->routeparser->urlFor('objectslend_objects_export'));
+            }
+
             throw new \RuntimeException('Does not know what to batch :(');
         } else {
             $this->flash->addMessage(

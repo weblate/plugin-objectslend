@@ -47,6 +47,7 @@ return new PluginDefinition(
         'objectslend_object_doclone'        => 'objectslend:edit',
         'objectslend_batch-objectslist'     => 'objectslend:edit',
         'objectslend_objects_print'         => 'objectslend:edit',
+        'objectslend_objects_export'        => 'objectslend:edit',
         'objectslend_object_print'          => 'objectslend:edit',
         'objectslend_remove_object'         => 'objectslend:remove',
         'objectslend_doremove_object'       => 'objectslend:remove',
@@ -57,6 +58,7 @@ return new PluginDefinition(
         'objectslend_request_dodecline'     => 'objectslend:lend',
         'objectslend_objects_overdue'       => 'objectslend:lend',
         'objectslend_statistics'            => 'objectslend:lend',
+        'objectslend_borrowings_export'     => 'objectslend:lend',
         //members borrow and give back objects, as plugin preferences allow
         'objectslend_objects'               => 'member',
         'objectslend_filter_objects'        => 'member',
