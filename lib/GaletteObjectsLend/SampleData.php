@@ -30,7 +30,7 @@ use Throwable;
  * in; with no members, there are no rents.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
- * @phpstan-type Rent array{member: int, begin: int, end?: int, forecast?: int, comment?: string}
+ * @phpstan-type Rent array{member: int, begin: int, end?: int, forecast?: int, comment?: string, reserved?: bool}
  * @phpstan-type Item array{
  *     name: string,
  *     description: string,
@@ -359,7 +359,11 @@ final class SampleData
             if (isset($entry['forecast'])) {
                 $rent->setDateForecast(substr($this->getDate($entry['forecast']), 0, 10));
             }
-            if (isset($entry['end'])) {
+            if ($entry['reserved'] ?? false) {
+                $rent
+                    ->setState(LendRent::STATE_RESERVED)
+                    ->setDateBegin(substr($this->getDate($entry['begin']), 0, 10) . ' 00:00:00');
+            } elseif (isset($entry['end'])) {
                 $rent->setDateEnd($this->getDate($entry['end']));
             } else {
                 $current = $rent;

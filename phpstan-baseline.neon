@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
-			identifier: theCodingMachineSafe.class
-			count: 1
-			path: lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php
-
-		-
 			message: '#^Cognitive complexity for "GaletteObjectsLend\\Controllers\\Crud\\ObjectsController\:\:doEdit\(\)" is 16, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -19,7 +13,7 @@ parameters:
 			path: lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteObjectsLend\\Controllers\\Crud\\ObjectsController\:\:lend\(\)" is 18, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteObjectsLend\\Controllers\\Crud\\ObjectsController\:\:lend\(\)" is 21, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php
@@ -51,6 +45,12 @@ parameters:
 		-
 			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
 			identifier: theCodingMachineSafe.class
+			count: 1
+			path: lib/GaletteObjectsLend/Entity/LendRent.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteObjectsLend\\Entity\\LendRent\:\:store\(\)" is 17, keep it under 15$#'
+			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteObjectsLend/Entity/LendRent.php
 

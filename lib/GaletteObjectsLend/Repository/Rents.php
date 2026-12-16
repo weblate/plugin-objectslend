@@ -78,9 +78,8 @@ class Rents
                 on: 'o.' . LendObject::PK . ' = r.object_id',
                 columns: ['object_name' => 'name']
             )
-            ->where(['r.adherent_id' => $member_id])
+            ->where(['r.adherent_id' => $member_id, 'r.state' => LendRent::STATE_RETURNED])
             ->order('r.date_begin desc');
-        $select->where->isNotNull('r.date_end');
 
         $rents = [];
         foreach ($this->zdb->execute($select) as $row) {
@@ -90,7 +89,80 @@ class Rents
     }
 
     /**
-     * Close all open rents of an object
+     * Get reservations of an object not over yet, soonest first
+     *
+     * @param int  $object_id Object ID
+     * @param ?int $except_id Reservation to leave out
+     *
+     * @return LendRent[]
+     */
+    public function getReservationsFor(int $object_id, ?int $except_id = null): array
+    {
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE, 'r')
+            ->join(
+                name: ['a' => PREFIX_DB . Adherent::TABLE],
+                on: 'a.' . Adherent::PK . ' = r.adherent_id',
+                columns: ['prenom_adh', 'nom_adh'],
+                type: Select::JOIN_LEFT
+            )
+            ->where(['r.object_id' => $object_id])
+            ->order(['r.date_begin', 'r.rent_id']);
+        $this->whereCurrentReservation($select);
+        if ($except_id !== null) {
+            $select->where->notEqualTo('r.' . LendRent::PK, $except_id);
+        }
+
+        $rents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $rents[] = new LendRent($this->zdb, $row);
+        }
+        return $rents;
+    }
+
+    /**
+     * Get reservations of a member not over yet, soonest first
+     *
+     * @param int $member_id Member ID
+     *
+     * @return LendRent[]
+     */
+    public function getReservedBy(int $member_id): array
+    {
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE, 'r')
+            ->join(
+                name: ['o' => PREFIX_DB . LEND_PREFIX . LendObject::TABLE],
+                on: 'o.' . LendObject::PK . ' = r.object_id',
+                columns: ['object_name' => 'name']
+            )
+            ->where(['r.adherent_id' => $member_id])
+            ->order(['r.date_begin', 'r.rent_id']);
+        $this->whereCurrentReservation($select);
+
+        $rents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $rents[] = new LendRent($this->zdb, $row);
+        }
+        return $rents;
+    }
+
+    /**
+     * Restrict to reservations whose last day has not passed
+     *
+     * @param Select $select Select on rents, aliased r
+     */
+    private function whereCurrentReservation(Select $select): void
+    {
+        $select->where(['r.state' => LendRent::STATE_RESERVED]);
+        $select->where->nest()
+            ->isNull('r.date_forecast')
+            ->or->greaterThanOrEqualTo('r.date_forecast', date('Y-m-d'))
+            ->unnest();
+    }
+
+    /**
+     * Close all ongoing rents of an object
+     *
+     * Reservations are left as they are.
      *
      * @param int    $object_id Object ID
      * @param string $comments  Comment added to the one of closed rents
@@ -101,13 +173,15 @@ class Rents
             ->where(
                 [
                     'object_id' => $object_id,
-                    'date_end' => null
+                    'state' => LendRent::STATE_ONGOING
                 ]
             );
 
         foreach ($this->zdb->execute($select) as $row) {
             $rent = new LendRent($this->zdb, $row);
-            $rent->setDateEnd(date('Y-m-d H:i:s'));
+            $rent
+                ->setDateEnd(date('Y-m-d H:i:s'))
+                ->setState(LendRent::STATE_RETURNED);
             if ($comments !== '') {
                 $rent->setComments(trim($rent->getComments() . "\n" . $comments));
             }

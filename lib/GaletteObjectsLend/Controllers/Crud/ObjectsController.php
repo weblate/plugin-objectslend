@@ -31,6 +31,7 @@ use Galette\Repository\Members;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Throwable;
+use Safe\DateTimeImmutable;
 
 /**
  * Objects controller
@@ -557,6 +558,30 @@ class ObjectsController extends AbstractPluginController
     }
 
     /**
+     * Get the reservation being picked up from the borrow page, if any
+     *
+     * @param Request     $request PSR Request
+     * @param LendService $service Lend service
+     * @param LendObject  $object  Object
+     */
+    private function getPickedUp(Request $request, LendService $service, LendObject $object): ?LendRent
+    {
+        $reservation_id = $request->getQueryParams()['reservation'] ?? null;
+        if (is_numeric($reservation_id)) {
+            $reservation = new LendRent($this->zdb, (int)$reservation_id);
+            if (
+                $reservation->getObjectId() === $object->getId()
+                && $reservation->isPickupDay()
+                //members only pick their own reservations up
+                && ($this->accessControl->can('objectslend:lend') || $reservation->getAdherentId() === $this->login->id)
+            ) {
+                return $reservation;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Clone confirmation page
      *
      * @param Request  $request  PSR Request
@@ -713,7 +738,7 @@ class ObjectsController extends AbstractPluginController
             }
             $params['require_calendar'] = true;
 
-            if (!$service->isAvailable($object)) {
+            if (!$service->isReservable($object)) {
                 //redirect to objects list
                 $this->flash->addMessage(
                     'warning_detected',
@@ -734,8 +759,24 @@ class ObjectsController extends AbstractPluginController
 
             //rent days include the first one
             $days = max(1, $service->getDefaultRentDays($object));
-            $date_forecast = new \DateTime();
-            $date_forecast->add(new \DateInterval('P' . ($days - 1) . 'D'));
+
+            //a reservation being picked up is not in the way
+            $reservation = $this->getPickedUp($request, $service, $object);
+
+            if ($reservation !== null) {
+                //picked up after its first day, it is paid from today
+                $date_begin = new DateTimeImmutable('today');
+                $date_forecast = new DateTimeImmutable($reservation->getRawDateForecast() ?? 'today');
+                $days = (int)$date_begin->diff($date_forecast)->days + 1;
+                $params['adh_selected'] = $reservation->getAdherentId();
+            } else {
+                $date_begin = new DateTimeImmutable($service->getFirstFreeDay($object, $days));
+                $date_forecast = $date_begin->modify('+' . ($days - 1) . ' days');
+            }
+            $params['reservation'] = $reservation;
+            $params['busy_periods'] = $service->getBusyPeriods($object, $reservation?->getId());
+            $params['available_now'] = $service->isAvailable($object);
+            $params['date_begin'] = $date_begin->format(__('Y-m-d'));
             $params['date_forecast'] = $date_forecast->format(__('Y-m-d'));
             $params['rent_days'] = $days;
             $params['amount'] = $service->getAmount($object, $days);
@@ -820,12 +861,47 @@ class ObjectsController extends AbstractPluginController
 
         $service = $this->getLendService();
         $object = $service->getObject($id);
+        $member_id = empty($post[Adherent::PK]) ? null : (int)$post[Adherent::PK];
+
+        //borrowing starts later: reserve it
+        $date_begin = trim($post['date_begin'] ?? '');
+        $today = [date('Y-m-d'), date(__('Y-m-d'))];
+        if ($date_begin !== '' && !in_array($date_begin, $today, strict: true)) {
+            try {
+                $rent = $service->reserve(
+                    object: $object,
+                    date_begin: $date_begin,
+                    date_forecast: $post['expected_return'] ?? '',
+                    member_id: $member_id
+                );
+            } catch (LendException $e) {
+                $this->flash->addMessage('error_detected', $e->getMessage());
+                return $response
+                    ->withStatus(301)
+                    ->withHeader(
+                        'Location',
+                        $this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$id])
+                    );
+            }
+
+            $this->flash->addMessage(
+                'success_detected',
+                sprintf(
+                    //TRANS: %1$s is the object name, %2$s and %3$s are dates
+                    _T('%1$s is reserved from %2$s to %3$s.', 'objectslend'),
+                    $object->getName(),
+                    $rent->getDayBegin(),
+                    $rent->getDateForecast()
+                )
+            );
+            return $this->lendResponse($request, $response);
+        }
 
         try {
             $contribution = $service->take(
                 object: $object,
                 date_forecast: $post['expected_return'] ?? null,
-                member_id: empty($post[Adherent::PK]) ? null : (int)$post[Adherent::PK],
+                member_id: $member_id,
                 amount: ($post['amount'] ?? '') === ''
                     ? null
                     //FIXME: better currency format handler
@@ -834,9 +910,15 @@ class ObjectsController extends AbstractPluginController
             );
         } catch (LendException $e) {
             $this->flash->addMessage('error_detected', $e->getMessage());
+            //back to the borrow page, to choose other days
             return $response
                 ->withStatus(301)
-                ->withHeader('Location', $this->routeparser->urlFor('objectslend_objects'));
+                ->withHeader(
+                    'Location',
+                    $service->canTake()
+                        ? $this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$id])
+                        : $this->routeparser->urlFor('objectslend_objects')
+                );
         }
 
         if ($contribution !== null) {

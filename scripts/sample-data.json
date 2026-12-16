@@ -1,5 +1,5 @@
 {
-    "_comment": "Sample data for Galette Objects Lend. Dates are days relative to the import; a rent without end is the object current one. Members are picked among existing ones, by position.",
+    "_comment": "Sample data for Galette Objects Lend. Dates are days relative to the import; a rent without end is the object current one, unless it is reserved for later. Members are picked among existing ones, by position.",
     "categories": [
         {"key": "tools", "name": "Outillage", "active": true, "days": 7},
         {"key": "garden", "name": "Jardin", "active": true, "days": 7},
@@ -23,7 +23,7 @@
             "rents": [
                 {"member": 0, "begin": -95, "end": -90, "comment": "Rendue avec les deux batteries"},
                 {"member": 1, "begin": -40, "end": -33},
-                {"member": 2, "begin": -3, "forecast": 3}
+                {"member": 2, "begin": -3, "forecast": 3}, {"member": 5, "begin": 5, "forecast": 7, "reserved": true}
             ]
         },
         {
@@ -104,7 +104,7 @@
             "location": "cellar",
             "rents": [
                 {"member": 2, "begin": -80, "end": -78, "comment": "Fête de quartier"},
-                {"member": 5, "begin": -8, "end": -6, "comment": "Mariage"}
+                {"member": 5, "begin": -8, "end": -6, "comment": "Mariage"}, {"member": 1, "begin": 10, "forecast": 12, "reserved": true, "comment": "Vide-grenier"}
             ]
         },
         {

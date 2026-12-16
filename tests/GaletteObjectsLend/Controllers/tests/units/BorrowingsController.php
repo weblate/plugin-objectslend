@@ -232,4 +232,95 @@ class BorrowingsController extends GaletteRoutingTestCase
         $this->assertStringContainsString('Borrowed objects', $body);
         $this->assertStringContainsString('href="' . $url . '"', $body);
     }
+
+    /**
+     * Store a reservation
+     *
+     * @param string $name      Object name
+     * @param int    $member_id Member who reserved
+     * @param int    $begin     First day, from today
+     * @param int    $end       Last day, from today
+     */
+    private function reserve(string $name, int $member_id, int $begin, int $end): LendRent
+    {
+        $object = new LendObject($this->zdb);
+        $object->setName($name);
+        $object->setActive(active: true);
+        $object->store();
+
+        $rent = new LendRent($this->zdb);
+        $rent
+            ->setObjectId((int)$object->getId())
+            ->setAdherentId($member_id)
+            ->setState(LendRent::STATE_RESERVED)
+            ->setDateBegin((new DateTime(sprintf('%+d days', $begin)))->format('Y-m-d 00:00:00'))
+            ->setDateForecast((new DateTime(sprintf('%+d days', $end)))->format('Y-m-d'));
+        $rent->store();
+        return $rent;
+    }
+
+    /**
+     * Cancel request
+     *
+     * @param LendRent $rent Reservation
+     */
+    private function cancelRequest(LendRent $rent): \Slim\Psr7\Request
+    {
+        return $this->createRequest(
+            route_name: 'objectslend_reservation_docancel',
+            route_args: ['id' => (string)$rent->getId()],
+            method: 'POST'
+        )->withParsedBody([]);
+    }
+
+    /**
+     * Members see their reservations, pick them up and cancel them
+     */
+    public function testReservations(): void
+    {
+        $member_id = (int)$this->getMemberOne()->id;
+        $other = (int)$this->getMemberTwo()->id;
+        $today = $this->reserve(name: 'Canoe', member_id: $member_id, begin: 0, end: 1);
+        $later = $this->reserve(name: 'Tent', member_id: $member_id, begin: 5, end: 6);
+        $someone_else = $this->reserve(name: 'Bike', member_id: $other, begin: 1, end: 2);
+
+        $this->logMemberOne();
+        $body = (string)$this->getPage($member_id)->getBody();
+        $this->assertStringContainsString('Reservations', $body);
+        $this->assertStringContainsString('Canoe', $body);
+        $this->assertStringContainsString('Tent', $body);
+        $this->assertStringNotContainsString('Bike', $body);
+        $this->assertSame(1, substr_count($body, '?reservation='));
+        $this->assertStringContainsString('?reservation=' . $today->getId(), $body);
+        $this->assertStringContainsString('Borrow now', $body);
+        $this->assertSame(2, substr_count($body, 'Cancel reservation'));
+
+        //not someone else one
+        $response = $this->app->handle($this->cancelRequest($someone_else));
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('objectslend_objects')]],
+            $response->getHeaders()
+        );
+        $this->expectFlashData(['error_detected' => ['This reservation cannot be cancelled.']]);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'without appropriate rights');
+        $this->assertTrue((new LendRent($this->zdb, (int)$someone_else->getId()))->isReserved());
+
+        $response = $this->app->handle($this->cancelRequest($later));
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('objectslend_member_borrowings', ['id' => (string)$member_id])]],
+            $response->getHeaders()
+        );
+        $this->expectFlashData(['success_detected' => ['Reservation of Tent has been cancelled.']]);
+        $this->assertTrue((new LendRent($this->zdb, (int)$later->getId()))->isCancelled());
+        $this->login->logout();
+
+        //staff lend it, and cancel any
+        $this->logSuperAdmin();
+        $body = (string)$this->getPage($member_id)->getBody();
+        $this->assertStringContainsString('Lend now', $body);
+        $this->assertStringNotContainsString('Tent', $body);
+        $this->app->handle($this->cancelRequest($someone_else));
+        $this->expectFlashData(['success_detected' => ['Reservation of Bike has been cancelled.']]);
+        $this->assertTrue((new LendRent($this->zdb, (int)$someone_else->getId()))->isCancelled());
+    }
 }

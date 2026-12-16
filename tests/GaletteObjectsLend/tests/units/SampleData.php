@@ -109,7 +109,7 @@ class SampleData extends GaletteTestCase
         $lent = 0;
         foreach ($this->zdb->execute($this->zdb->select(LEND_PREFIX . LendObject::TABLE)) as $row) {
             $rents = $rents_repo->getForObject((int)$row['object_id']);
-            $open = array_values(array_filter($rents, fn(LendRent $rent) => $rent->getDateEnd() === ''));
+            $open = array_values(array_filter($rents, fn(LendRent $rent) => $rent->getState() === LendRent::STATE_ONGOING));
             if ($row['rent_id'] === null) {
                 $this->assertCount(0, $open, $row['name']);
                 continue;
@@ -119,6 +119,12 @@ class SampleData extends GaletteTestCase
             $this->assertSame((int)$row['rent_id'], $open[0]->getId());
         }
         $this->assertGreaterThan(0, $lent);
+
+        //some are reserved for later, past ones were returned
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE)->where(['state' => LendRent::STATE_RESERVED]);
+        $this->assertCount(2, $this->zdb->execute($select));
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE)->where(['state' => LendRent::STATE_RETURNED]);
+        $this->assertGreaterThan(0, $this->zdb->execute($select)->count());
 
         //some objects are in maintenance, stored somewhere
         $select = $this->zdb->select(LEND_PREFIX . LendObject::TABLE)->where(['in_maintenance' => true]);

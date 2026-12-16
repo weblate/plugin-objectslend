@@ -67,6 +67,51 @@
     {% endif %}
     </div>
 
+    {% if reservations|length > 0 %}
+    <div class="ui top attached segment">
+        <h2 class="ui medium header">{{ _T("Reservations", "objectslend") }}</h2>
+    </div>
+    <div class="ui bottom attached segment">
+        <table class="ui striped table" id="reservations">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _T("Object", "objectslend") }}</th>
+                    <th scope="col">{{ _T("From", "objectslend") }}</th>
+                    <th scope="col">{{ _T("Return", "objectslend") }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for rent in reservations %}
+                <tr>
+                    <td data-col-label="{{ _T("Object", "objectslend") }}"><strong>{{ rent.getObjectName() }}</strong></td>
+                    <td data-col-label="{{ _T("From", "objectslend") }}">{{ rent.getDayBegin() }}</td>
+                    <td data-col-label="{{ _T("Return", "objectslend") }}">{{ rent.getDateForecast() }}</td>
+                    <td class="right aligned collapsing">
+                    {% if pickup[rent.getId()] %}
+                        <a class="ui small primary labeled icon button" href="{{ url_for("objectslend_object_take", {"action": "take", "id": rent.getObjectId()}) }}?reservation={{ rent.getId() }}">
+                            <i class="shopping basket icon" aria-hidden="true"></i>
+                            {% if own %}{{ _T("Borrow now", "objectslend") }}{% else %}{{ _T("Lend now", "objectslend") }}{% endif %}
+                            <span class="visually-hidden">{{ rent.getObjectName() }}</span>
+                        </a>
+                    {% endif %}
+                    {% if cancellable[rent.getId()] %}
+                        <form method="post" action="{{ url_for("objectslend_reservation_docancel", {"id": rent.getId()}) }}" class="ui inline form">
+                            <button type="submit" class="ui small labeled icon button">
+                                <i class="calendar times icon" aria-hidden="true"></i>
+                                {{ _T("Cancel reservation", "objectslend") }}
+                                <span class="visually-hidden">{{ rent.getObjectName() }}</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
     {% if returned|length > 0 %}
     <div class="ui top attached segment">
         <h2 class="ui medium header">{{ _T("Returned objects", "objectslend") }}</h2>

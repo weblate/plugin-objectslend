@@ -14,6 +14,7 @@
 - Borrow history no longer holds stock moves; borrowings of removed members are kept, without a name
 - Objects list filters on availability; objects not returned on time are shown as overdue, and staff lending objects get an overdue borrowings menu entry with their count
 - Members see the objects they hold and have given back on a borrowings page, from their dashboard and the plugin menu, and give them back in one click; staff lending objects reach any member borrowings from the member card
+- Objects can be reserved for later, on days nobody else has them, even while borrowed or in maintenance; reservations are picked up from their first day, paid then, and can be cancelled by the member or staff
 
 * 2026-10-03 - 2.3.0
 - Galette 1.3 compatible

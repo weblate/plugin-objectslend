@@ -45,10 +45,14 @@ var _lendTakeForm = function() {
         return;
     }
 
-    /* Amount follows the rent days, from today to the expected return, both included.
-     * Staff may still change the amount, which is no longer computed once they did. */
+    /* Amount follows the rent days, from the first day to the expected return, both included.
+     * Staff may still change the amount, which is no longer computed once they did.
+     * Starting another day than today, or while the object is not available, reserves it. */
     var $return = $('#expected_return');
     var $calendar = $return.closest('.ui.calendar');
+    var $begin = $('#date_begin');
+    var $beginCalendar = $begin.closest('.ui.calendar');
+    var _available = $form.data('available') === 1;
     var $amount = $('#amount');
     var _amountChanged = false;
     var _rentPrice = parseFloat($form.data('rent-price')) || 0;
@@ -64,14 +68,33 @@ var _lendTakeForm = function() {
         return today;
     };
 
-    var _updateAmount = function() {
-        var end = $calendar.calendar('get date');
-        var days = 1;
-        if (end instanceof Date) {
-            end = new Date(end.getTime());
-            end.setHours(0, 0, 0, 0);
-            days = Math.max(1, Math.round((end - _today()) / 86400000) + 1);
+    var _day = function($cal) {
+        var date = $cal.length ? $cal.calendar('get date') : null;
+        if (!(date instanceof Date)) {
+            return null;
         }
+        date = new Date(date.getTime());
+        date.setHours(0, 0, 0, 0);
+        return date;
+    };
+
+    var _toggleReserve = function(later) {
+        var reserve = !_available || later;
+        $('#take_now_button').toggleClass('displaynone', reserve);
+        $('#reserve_button').toggleClass('displaynone', !reserve);
+        $('#take_now_fields').toggleClass('displaynone', reserve);
+    };
+
+    var _updateAmount = function() {
+        var begin = _day($beginCalendar) || _today();
+        var end = _day($calendar);
+        var days = 1;
+        if (end !== null) {
+            days = Math.max(1, Math.round((end - begin) / 86400000) + 1);
+        }
+
+        _toggleReserve(begin.getTime() !== _today().getTime());
+
         var amount = _perDay ? Math.round(_rentPrice * days * 100) / 100 : _rentPrice;
         var $days = $('#rent_days_text');
         $days.text(String($days.data('template')).replace('%days', days));
@@ -84,8 +107,10 @@ var _lendTakeForm = function() {
     $amount.on('input', function() {
         _amountChanged = true;
     });
-    $return.on('change input', _updateAmount);
-    $calendar.on('click', _updateAmount);
+    $return.add($begin).on('change input', _updateAmount);
+    $calendar.add($beginCalendar).on('click', _updateAmount);
+    //calendars may not be set up yet: amount is already right, compare raw values
+    _toggleReserve($begin.val() !== String($form.data('today')));
 };
 
 /* Preferences: contribution fields only matter when a contribution is generated */

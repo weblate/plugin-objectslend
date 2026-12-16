@@ -32,8 +32,10 @@ CREATE TABLE galette_lend_rents (
   date_end datetime DEFAULT NULL,
   adherent_id int(10) unsigned DEFAULT NULL,
   comments text NOT NULL,
+  state tinyint(1) NOT NULL DEFAULT 2,
   PRIMARY KEY (rent_id),
   KEY date_begin (date_begin),
+  KEY object_state (object_id, state),
   CONSTRAINT galette_lend_rents_adherent_id_fkey FOREIGN KEY (adherent_id)
     REFERENCES galette_adherents (id_adh) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT galette_lend_rents_object_id_fkey FOREIGN KEY (object_id)

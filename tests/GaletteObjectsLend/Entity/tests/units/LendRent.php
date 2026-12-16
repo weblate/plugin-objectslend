@@ -100,6 +100,12 @@ class LendRent extends GaletteTestCase
         $rent2_id = $rent->getId();
         $this->assertNotEquals($rent_id, $rent2_id);
         $this->assertSame($rent2_edate->format('Y-m-d'), $rent->getDateForecast());
+        //with an end date, it is no longer ongoing
+        $this->assertSame(\GaletteObjectsLend\Entity\LendRent::STATE_RETURNED, $rent->getState());
+        $this->assertSame(
+            \GaletteObjectsLend\Entity\LendRent::STATE_RETURNED,
+            (new \GaletteObjectsLend\Entity\LendRent($this->zdb, (int)$rent2_id))->getState()
+        );
 
         $object_rents = (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getForObject($oid);
         $this->assertCount(2, $object_rents);

@@ -17,6 +17,7 @@ use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\LendException;
+use Safe\DateTimeImmutable;
 
 /**
  * Lend service tests
@@ -357,5 +358,389 @@ class LendService extends GaletteTestCase
         $this->assertSame('Returned on member removal', $rents[0]->getComments());
 
         $this->assertTrue($service->isAvailable($service->getObject((int)$other->getId())));
+    }
+
+    /**
+     * Get a raw date, days from today
+     *
+     * @param int $days Number of days
+     */
+    private function day(int $days): string
+    {
+        return (new DateTimeImmutable('today'))->modify(sprintf('%+d days', $days))->format('Y-m-d');
+    }
+
+    /**
+     * Log a member in
+     *
+     * @param array<string,mixed> $mdata Member data
+     */
+    private function logMember(array $mdata): void
+    {
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+    }
+
+    /**
+     * Assert reservation is refused
+     *
+     * @param callable $callback Reservation attempt
+     * @param string   $message  Expected message
+     * @param string   $log      Expected log entry
+     */
+    private function assertRefused(callable $callback, string $message, string $log): void
+    {
+        try {
+            $callback();
+            $this->fail('Operation has not been refused');
+        } catch (LendException $e) {
+            $this->assertSame($message, $e->getMessage());
+        }
+        $this->expectLogEntry(Analog::WARNING, $log);
+    }
+
+    /**
+     * Members reserve objects for later, on days nobody else has
+     */
+    public function testReserve(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logMember($this->dataAdherentOne());
+        $service = $this->getService();
+        $object = $service->getObject($this->object_id);
+
+        //only staff can reserve for someone else
+        $rent = $service->reserve(
+            object: $object,
+            date_begin: $this->day(2),
+            date_forecast: $this->day(4),
+            member_id: $member_two->id
+        );
+        $this->assertTrue($rent->isReserved());
+        $this->assertSame($member_one->id, $rent->getAdherentId());
+        $this->assertSame($this->day(2), $rent->getRawDateBegin());
+        $this->assertSame($this->day(4), $rent->getRawDateForecast());
+        $this->assertSame(3, $rent->getDays());
+
+        //nothing is paid, and the object is still there
+        $this->assertSame(0, $this->countContributions());
+        $object = $service->getObject($this->object_id);
+        $this->assertTrue($service->isAvailable($object));
+        $this->assertNull($object->getRentId());
+
+        $this->login->logout();
+        $this->logMember($this->dataAdherentTwo());
+        $service = $this->getService();
+        $taken = sprintf(
+            'This object is already taken from %1$s to %2$s.',
+            (new DateTimeImmutable($this->day(2)))->format(__('Y-m-d')),
+            (new DateTimeImmutable($this->day(4)))->format(__('Y-m-d'))
+        );
+        $this->assertRefused(
+            fn() => $service->reserve($object, $this->day(4), $this->day(6)),
+            $taken,
+            'Trying to borrow or reserve an object already taken on these days!'
+        );
+        $this->assertRefused(
+            fn() => $service->reserve($object, $this->day(0), $this->day(10)),
+            $taken,
+            'Trying to borrow or reserve an object already taken on these days!'
+        );
+
+        //right after is fine, localized dates as well
+        $rent = $service->reserve(
+            $object,
+            (new DateTimeImmutable($this->day(5)))->format(__('Y-m-d')),
+            $this->day(6)
+        );
+        $this->assertSame($member_two->id, $rent->getAdherentId());
+
+        $this->assertRefused(
+            fn() => $service->reserve($object, $this->day(-1), $this->day(1)),
+            'Reservation dates are not valid.',
+            'Trying to reserve an object with invalid dates!'
+        );
+        $this->assertRefused(
+            fn() => $service->reserve($object, $this->day(9), $this->day(8)),
+            'Reservation dates are not valid.',
+            'Trying to reserve an object with invalid dates!'
+        );
+        $this->assertRefused(
+            fn() => $service->reserve($object, 'not a date', $this->day(8)),
+            'Reservation dates are not valid.',
+            'Trying to reserve an object with invalid dates!'
+        );
+
+        $reservations = (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getReservationsFor($this->object_id);
+        $this->assertCount(2, $reservations);
+        $this->assertSame($this->day(2), $reservations[0]->getRawDateBegin());
+        $this->assertSame($this->day(5), $reservations[1]->getRawDateBegin());
+
+        //first free days are after both reservations, unless it fits before
+        $this->assertSame($this->day(0), $service->getFirstFreeDay($object, 2));
+        $this->assertSame($this->day(7), $service->getFirstFreeDay($object, 3));
+
+        //withdrawn objects cannot be reserved
+        $inactive = new LendObject($this->zdb, $this->object_id);
+        $inactive->setActive(active: false);
+        $inactive->store();
+        $this->assertRefused(
+            fn() => $service->reserve($service->getObject($this->object_id), $this->day(10), $this->day(11)),
+            'This object cannot be borrowed.',
+            'Trying to reserve an inactive object!'
+        );
+    }
+
+    /**
+     * Members cannot reserve when they cannot borrow
+     */
+    public function testReserveWhenMemberRentDisabled(): void
+    {
+        $this->assertTrue($this->preferences->setValue(LendPreferences::ENABLE_MEMBER_RENT_OBJECT, 0, $this->login));
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $service = $this->getService();
+        $this->assertRefused(
+            fn() => $service->reserve($service->getObject($this->object_id), $this->day(1), $this->day(2)),
+            'You do not have rights to borrow objects!',
+            'Trying to reserve an object without appropriate rights!'
+        );
+    }
+
+    /**
+     * A borrowed object, or one in maintenance, can be reserved after its expected return
+     */
+    public function testReserveBorrowedObject(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $service = $this->getService();
+        $service->take($service->getObject($this->object_id), $this->day(3), member_id: $member_one->id);
+        $object = $service->getObject($this->object_id);
+        $this->assertSame($this->day(4), $service->getFirstFreeDay($object, 2));
+
+        $this->assertRefused(
+            fn() => $service->reserve(
+                object: $object,
+                date_begin: $this->day(3),
+                date_forecast: $this->day(5),
+                member_id: $member_two->id
+            ),
+            sprintf(
+                'This object is already taken from %1$s to %2$s.',
+                date(__('Y-m-d')),
+                (new DateTimeImmutable($this->day(3)))->format(__('Y-m-d'))
+            ),
+            'Trying to borrow or reserve an object already taken on these days!'
+        );
+        $rent = $service->reserve(
+            object: $object,
+            date_begin: $this->day(4),
+            date_forecast: $this->day(5),
+            member_id: $member_two->id
+        );
+        $this->assertSame($member_two->id, $rent->getAdherentId());
+        $this->assertSame($this->day(6), $service->getFirstFreeDay($object, 1));
+
+        //giving it back leaves reservations alone
+        $service->giveBack($object);
+        $reservations = (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getReservationsFor($this->object_id);
+        $this->assertCount(1, $reservations);
+        $this->assertSame($rent->getId(), $reservations[0]->getId());
+        $this->assertSame('', $reservations[0]->getDateEnd());
+
+        //an overdue borrowing goes on until it is given back
+        $service->take($service->getObject($this->object_id), member_id: $member_one->id);
+        $current = new LendRent($this->zdb, (int)$service->getObject($this->object_id)->getRentId());
+        $current->setDateBegin($this->day(-5) . ' 10:00:00')->setDateForecast($this->day(-2));
+        $current->store();
+        $periods = $service->getBusyPeriods($service->getObject($this->object_id));
+        $this->assertSame(['begin' => $this->day(-5), 'end' => $this->day(0)], array_slice($periods[0], 0, 2));
+
+        //in maintenance
+        $service->giveBack($service->getObject($this->object_id));
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setInMaintenance(in_maintenance: true);
+        $object->store();
+        $object = $service->getObject($this->object_id);
+        $this->assertFalse($service->isAvailable($object));
+        $this->assertTrue($service->isReservable($object));
+        $service->reserve(
+            object: $object,
+            date_begin: $this->day(1),
+            date_forecast: $this->day(2),
+            member_id: $member_one->id
+        );
+    }
+
+    /**
+     * Borrowing is refused on days reserved by someone else, and picks the borrower reservation up
+     */
+    public function testTakeReservedObject(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $service = $this->getService();
+        $object = $service->getObject($this->object_id);
+        $rent = $service->reserve(
+            object: $object,
+            date_begin: $this->day(0),
+            date_forecast: $this->day(1),
+            member_id: $member_two->id
+        );
+        $later = $service->reserve(
+            object: $object,
+            date_begin: $this->day(5),
+            date_forecast: $this->day(6),
+            member_id: $member_one->id
+        );
+
+        //someone else cannot borrow on reserved days
+        $this->assertRefused(
+            fn() => $service->take($object, $this->day(2), member_id: $member_one->id),
+            sprintf(
+                'This object is already taken from %1$s to %2$s.',
+                date(__('Y-m-d')),
+                (new DateTimeImmutable($this->day(1)))->format(__('Y-m-d'))
+            ),
+            'Trying to borrow or reserve an object already taken on these days!'
+        );
+        //nor beyond the next reservation
+        $this->assertRefused(
+            fn() => $service->take($object, $this->day(5), member_id: $member_two->id),
+            sprintf(
+                'This object is already taken from %1$s to %2$s.',
+                (new DateTimeImmutable($this->day(5)))->format(__('Y-m-d')),
+                (new DateTimeImmutable($this->day(6)))->format(__('Y-m-d'))
+            ),
+            'Trying to borrow or reserve an object already taken on these days!'
+        );
+        $this->assertSame(0, $this->countContributions());
+
+        //the one who reserved picks it up, and pays then
+        $this->assertTrue($rent->isPickupDay());
+        $this->assertFalse($later->isPickupDay());
+        $service->take($object, member_id: $member_two->id);
+        $this->assertSame(1, $this->countContributions());
+        $object = $service->getObject($this->object_id);
+        $this->assertSame($rent->getId(), $object->getRentId());
+        $this->assertSame($member_two->id, $object->getIdAdh());
+
+        $picked = new LendRent($this->zdb, (int)$rent->getId());
+        $this->assertSame(LendRent::STATE_ONGOING, $picked->getState());
+        $this->assertSame($this->day(1), $picked->getRawDateForecast());
+        $this->assertCount(1, (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getReservationsFor($this->object_id));
+
+        //expired reservations are in nobody's way
+        $service->giveBack($object);
+        $expired = new LendRent($this->zdb);
+        $expired
+            ->setObjectId($this->object_id)
+            ->setAdherentId($member_two->id)
+            ->setState(LendRent::STATE_RESERVED)
+            ->setDateBegin($this->day(-3) . ' 00:00:00')
+            ->setDateForecast($this->day(-1));
+        $expired->store();
+        $this->assertFalse($expired->isPickupDay());
+        $service->take($service->getObject($this->object_id), $this->day(1), member_id: $member_one->id);
+        $this->assertTrue((new LendRent($this->zdb, (int)$expired->getId()))->isReserved());
+    }
+
+    /**
+     * Members cancel their own reservations, staff any
+     */
+    public function testCancel(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $service = $this->getService();
+        $object = $service->getObject($this->object_id);
+        $first = $service->reserve(
+            object: $object,
+            date_begin: $this->day(1),
+            date_forecast: $this->day(2),
+            member_id: $member_one->id
+        );
+        $second = $service->reserve(
+            object: $object,
+            date_begin: $this->day(3),
+            date_forecast: $this->day(4),
+            member_id: $member_two->id
+        );
+        $this->login->logout();
+
+        $this->logMember($this->dataAdherentOne());
+        $service = $this->getService();
+        $this->assertTrue($service->canCancel($first));
+        $this->assertFalse($service->canCancel($second));
+        try {
+            $service->cancel($second);
+            $this->fail('Cancelling someone else reservation has not been refused');
+        } catch (LendException $e) {
+            $this->assertSame('This reservation cannot be cancelled.', $e->getMessage());
+        }
+        $this->expectLogEntry(Analog::WARNING, 'without appropriate rights');
+
+        $service->cancel($first);
+        $cancelled = new LendRent($this->zdb, (int)$first->getId());
+        $this->assertTrue($cancelled->isCancelled());
+        $this->assertNotSame('', $cancelled->getDateEnd());
+        $this->assertFalse($service->canCancel($cancelled));
+        $this->login->logout();
+
+        $this->logSuperAdmin();
+        $service = $this->getService();
+        $service->cancel($second);
+        $this->assertSame([], (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getReservationsFor($this->object_id));
+        //cancelled reservations are not returned borrowings
+        $this->assertSame([], (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getReturnedBy($member_one->id));
+    }
+
+    /**
+     * Reservations of a removed member are cancelled
+     */
+    public function testMemberRemovalCancelsReservations(): void
+    {
+        $member = $this->getMemberOne();
+        $this->logSuperAdmin();
+        $service = $this->getService();
+        $rent = $service->reserve(
+            object: $service->getObject($this->object_id),
+            date_begin: $this->day(1),
+            date_forecast: $this->day(2),
+            member_id: $member->id
+        );
+
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        $this->assertTrue($members->removeMembers($member->id));
+
+        $cancelled = new LendRent($this->zdb, (int)$rent->getId());
+        $this->assertTrue($cancelled->isCancelled());
+        $this->assertNull($cancelled->getAdherentId());
+        $this->assertSame('Cancelled on member removal', $cancelled->getComments());
+    }
+    /**
+     * Expected return has to be a date, not over yet
+     */
+    public function testTakeInvalidReturnDate(): void
+    {
+        $member = $this->getMemberOne();
+        $this->logSuperAdmin();
+        $service = $this->getService();
+        foreach (['someday', $this->day(-1)] as $date) {
+            $this->assertRefused(
+                fn() => $service->take(
+                    object: $service->getObject($this->object_id),
+                    date_forecast: $date,
+                    member_id: $member->id
+                ),
+                'Borrowing dates are not valid.',
+                'invalid expected return date'
+            );
+        }
+        $this->assertFalse($service->isLent($service->getObject($this->object_id)));
     }
 }

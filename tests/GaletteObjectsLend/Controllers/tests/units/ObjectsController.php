@@ -17,6 +17,7 @@ use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\LendPreferences;
 use Safe\DateTime;
+use Safe\DateTimeImmutable;
 
 /**
  * Objects controller tests
@@ -277,8 +278,9 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->getMemberTwo();
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
         $test_response = $this->app->handle($this->takeRequest([]));
+        //back to the borrow page, where it can be reserved for later
         $this->assertSame(
-            ['Location' => [$this->routeparser->urlFor('objectslend_objects')]],
+            ['Location' => [$this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$this->object_id])]],
             $test_response->getHeaders()
         );
         $this->expectFlashData(['error_detected' => ['This object cannot be borrowed.']]);
@@ -1043,7 +1045,25 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertSame(200, $test_response->getStatusCode());
         $this->assertStringContainsString('Test object', (string)$test_response->getBody());
 
+        //a lent object can be reserved, from the day after its expected return
         $this->lendObject($this->getMemberOne()->id);
+        $rent = new LendRent($this->zdb, (int)$this->getObjectRentId());
+        $rent->setDateForecast((new DateTime('+3 days'))->format('Y-m-d'));
+        $rent->store();
+        $test_response = $this->app->handle($this->lendPageRequest('take'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Already taken', $body);
+        $this->assertStringContainsString('Reserve object', $body);
+        $this->assertMatchesRegularExpression(
+            '/id="date_begin"[^>]*value="' . preg_quote((new DateTime('+4 days'))->format('Y-m-d'), '/') . '"/',
+            $body
+        );
+
+        //an inactive one cannot
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setActive(active: false);
+        $object->store();
         $test_response = $this->app->handle($this->lendPageRequest('take'));
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['warning_detected' => ['Test object is currently not available']]);
@@ -1298,6 +1318,105 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['warning_detected' => ['This object cannot be returned.']]);
     }
+
+    /**
+     * Get a localized date, days from today
+     *
+     * @param int $days Number of days
+     */
+    private function localDay(int $days): string
+    {
+        return (new DateTimeImmutable('today'))->modify(sprintf('%+d days', $days))->format(__('Y-m-d'));
+    }
+
+    /**
+     * Starting another day reserves the object; picking it up borrows it
+     */
+    public function testReserveFromTakePage(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $member_one = $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+
+        $test_response = $this->app->handle(
+            $this->takeRequest(['date_begin' => $this->localDay(2), 'expected_return' => $this->localDay(3)])
+        );
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('objectslend_objects')]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData([
+            'success_detected' => [
+                sprintf('Test object is reserved from %1$s to %2$s.', $this->localDay(2), $this->localDay(3))
+            ]
+        ]);
+        $this->assertNull($this->getObjectRentId());
+        $rents = $this->getRents();
+        $this->assertCount(1, $rents);
+        $this->assertTrue($rents[0]->isReserved());
+        $this->assertSame($member_one->id, $rents[0]->getAdherentId());
+
+        //taken days are refused, back to the borrow page
+        $test_response = $this->app->handle(
+            $this->takeRequest(['date_begin' => $this->localDay(3), 'expected_return' => $this->localDay(4)])
+        );
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$this->object_id])]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData([
+            'error_detected' => [
+                sprintf('This object is already taken from %1$s to %2$s.', $this->localDay(2), $this->localDay(3))
+            ]
+        ]);
+        $this->expectLogEntry(Analog::WARNING, 'already taken on these days');
+
+        //borrow page proposes days right after
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString('Already taken', $body);
+        $this->assertMatchesRegularExpression(
+            '/id="date_begin"[^>]*value="' . preg_quote($this->localDay(0), '/') . '"/',
+            $body
+        );
+
+        //a reservation starting today is picked up from the borrow page
+        $rent = $rents[0];
+        $rent->setDateBegin(date('Y-m-d') . ' 00:00:00');
+        $rent->store();
+        $request = $this->lendPageRequest('take');
+        $request = $request->withQueryParams(['reservation' => (string)$rent->getId()]);
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertStringContainsString(
+            sprintf('Reserved from %1$s to %2$s', $this->localDay(0), $this->localDay(3)),
+            $body
+        );
+        $this->assertStringNotContainsString('Already taken', $body);
+
+        $test_response = $this->app->handle(
+            $this->takeRequest(['date_begin' => $this->localDay(0), 'expected_return' => $this->localDay(3)])
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['You have just borrowed Test object :)']]);
+        $this->assertSame($rent->getId(), $this->getObjectRentId());
+        $this->assertCount(1, $this->getRents());
+    }
+    /**
+     * An object in maintenance is reserved from tomorrow
+     */
+    public function testReservePageInMaintenance(): void
+    {
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setInMaintenance(in_maintenance: true);
+        $object->store();
+
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertMatchesRegularExpression(
+            '/id="date_begin"[^>]*value="' . preg_quote($this->localDay(1), '/') . '"/',
+            $body
+        );
+    }
+
     /**
      * An object comes back to its location, even if it is no longer active
      */

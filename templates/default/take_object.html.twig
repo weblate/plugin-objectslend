@@ -20,6 +20,8 @@
     data-rent-price="{{ object.getRentPrice() }}"
     data-per-day="{{ object.isPricePerDay() ? 1 : 0 }}"
     data-locale="{{ i18n.getWebID() }}"
+    data-available="{{ available_now ? 1 : 0 }}"
+    data-today="{{ "now"|date(_T("Y-m-d")) }}"
 {% endif %}
 >
     <div class="ui stackable grid">
@@ -38,7 +40,13 @@
                             {% endif %}
                             <div class="extra">
                                 {% if takeorgive == 'take' %}
-                                    <span class="ui green label">{{ _T("Available", "objectslend") }}</span>
+                                    {% if available_now %}
+                                        <span class="ui green label">{{ _T("Available", "objectslend") }}</span>
+                                    {% elseif object.isInMaintenance() %}
+                                        <span class="ui grey label">{{ _T("In maintenance", "objectslend") }}</span>
+                                    {% else %}
+                                        <span class="ui orange label">{{ _T("Borrowed", "objectslend") }}</span>
+                                    {% endif %}
                                 {% else %}
                                     <span class="ui orange label">{{ _T("Borrowed since %date", "objectslend")|replace({'%date': last_rent.getDateBegin()}) }}</span>
                                 {% endif %}
@@ -105,6 +113,29 @@
                     } %}
                 {% endif %}
 
+                {% if reservation %}
+                    <div class="ui info message">
+                        {{ _T('Reserved from %1$s to %2$s', 'objectslend')|format(reservation.getDayBegin(), reservation.getDateForecast()) }}
+                    </div>
+                {% endif %}
+
+                {% if busy_periods|length > 0 %}
+                    <div class="ui message" id="busy_periods">
+                        <div class="header">{{ _T("Already taken:", "objectslend") }}</div>
+                        <ul class="list">
+                        {% for period in busy_periods %}
+                            <li>{{ _T('from %1$s to %2$s', 'objectslend')|format(period.begin|date(_T("Y-m-d")), period.end|date(_T("Y-m-d"))) }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% include "components/forms/date.html.twig" with {
+                    id: 'date_begin',
+                    value: date_begin,
+                    label: _T("From:", "objectslend")
+                } %}
+
                 {% include "components/forms/date.html.twig" with {
                     id: 'expected_return',
                     value: date_forecast,
@@ -131,10 +162,12 @@
                     {% endif %}
 
                     {% if lendsprefs.auto_generate_contribution %}
+                        <div id="take_now_fields">
                         {% include "components/forms/payment_types.html.twig" with {
                             current: contribution.payment_type,
                             varname: "payment_type"
                         } %}
+                        </div>
                     {% endif %}
                 {% endif %}
 
@@ -156,9 +189,13 @@
                     </div>
                 {% endif %}
 
-                <button type="submit" name="valid" class="action ui fluid labeled icon primary button">
+                <button type="submit" name="valid" class="action ui fluid labeled icon primary button" id="take_now_button">
                     <i class="shopping basket icon" aria-hidden="true"></i>
                     {% if can('objectslend:lend') %}{{ _T("Lend object", "objectslend") }}{% else %}{{ _T("Borrow object", "objectslend") }}{% endif %}
+                </button>
+                <button type="submit" name="valid" class="action ui fluid labeled icon primary button displaynone" id="reserve_button">
+                    <i class="calendar check icon" aria-hidden="true"></i>
+                    {{ _T("Reserve object", "objectslend") }}
                 </button>
     {% else %}
                 <h2 class="ui small header">{{ _T("Give back", "objectslend") }}</h2>

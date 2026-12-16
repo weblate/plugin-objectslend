@@ -26,6 +26,12 @@ class LendRent
     public const string TABLE = 'rents';
     public const string PK = 'rent_id';
 
+    //reserved ahead, then picked up; or cancelled before
+    public const int STATE_RESERVED = 1;
+    public const int STATE_ONGOING = 2;
+    public const int STATE_RETURNED = 3;
+    public const int STATE_CANCELLED = 4;
+
     /** @var array<string, string> */
     private array $fields = [
         'rent_id' => 'integer',
@@ -34,7 +40,8 @@ class LendRent
         'date_forecast' => 'datetime',
         'date_end' => 'datetime',
         'adherent_id' => 'integer',
-        'comments' => 'text'
+        'comments' => 'text',
+        'state' => 'integer'
     ];
     private ?int $rent_id = null;
     private ?int $object_id = null;
@@ -43,6 +50,7 @@ class LendRent
     private ?string $date_end = null;
     private ?int $adherent_id = null;
     private string $comments = '';
+    private int $state = self::STATE_ONGOING;
 
     //from joined tables
     private string $nom_adh = '';
@@ -85,6 +93,7 @@ class LendRent
         $this->date_end = $r['date_end'] !== null ? (string)$r['date_end'] : null;
         $this->adherent_id = $r['adherent_id'] !== null ? (int)$r['adherent_id'] : null;
         $this->comments = (string)$r['comments'];
+        $this->state = (int)($r['state'] ?? self::STATE_ONGOING);
 
         if (isset($r['nom_adh'])) {
             $this->nom_adh = (string)$r['nom_adh'];
@@ -98,6 +107,19 @@ class LendRent
     }
 
     /**
+     * Read the stored values again, others may have changed them
+     */
+    public function reload(): void
+    {
+        $select = $this->zdb->select(LEND_PREFIX . self::TABLE)
+            ->where([self::PK => $this->rent_id]);
+        $result = $this->zdb->execute($select);
+        if ($result->count() == 1) {
+            $this->loadFromRS($result->current());
+        }
+    }
+
+    /**
      * Store current element
      */
     public function store(): void
@@ -107,6 +129,11 @@ class LendRent
             if ($need_transaction) {
                 $this->zdb->beginTransaction();
             }
+            //an ongoing borrowing has no end yet: once it has one, the object came back
+            if ($this->state === self::STATE_ONGOING && $this->date_end !== null) {
+                $this->state = self::STATE_RETURNED;
+            }
+
             $values = [];
 
             foreach (array_keys($this->fields) as $k) {
@@ -286,6 +313,78 @@ class LendRent
     {
         $this->date_end = $this->parseDate($date, datetime: true);
         return $this;
+    }
+
+    /**
+     * Get state, one of the STATE_* constants
+     */
+    public function getState(): int
+    {
+        return $this->state;
+    }
+
+    /**
+     * Set state
+     *
+     * @param int $state One of the STATE_* constants
+     */
+    public function setState(int $state): self
+    {
+        $this->state = $state;
+        return $this;
+    }
+
+    /**
+     * Is it a reservation, not picked up yet?
+     */
+    public function isReserved(): bool
+    {
+        return $this->state === self::STATE_RESERVED;
+    }
+
+    /**
+     * Was it cancelled before being picked up?
+     */
+    public function isCancelled(): bool
+    {
+        return $this->state === self::STATE_CANCELLED;
+    }
+
+    /**
+     * Can a reservation be picked up today?
+     *
+     * Its first day has come, and its last one has not passed.
+     */
+    public function isPickupDay(): bool
+    {
+        $today = date('Y-m-d');
+        return $this->isReserved()
+            && substr($this->date_begin, 0, 10) <= $today
+            && ($this->date_forecast === null || substr($this->date_forecast, 0, 10) >= $today);
+    }
+
+    /**
+     * Get raw begin date, without time
+     */
+    public function getRawDateBegin(): string
+    {
+        return substr($this->date_begin, 0, 10);
+    }
+
+    /**
+     * Get raw expected return date, without time
+     */
+    public function getRawDateForecast(): ?string
+    {
+        return $this->date_forecast !== null ? substr($this->date_forecast, 0, 10) : null;
+    }
+
+    /**
+     * Get localized begin date, without time
+     */
+    public function getDayBegin(): string
+    {
+        return $this->formatDate($this->date_begin, _T('Y-m-d'));
     }
 
     /**

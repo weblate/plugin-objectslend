@@ -70,11 +70,13 @@ CREATE TABLE galette_lend_rents (
     date_end timestamp DEFAULT NULL,
     adherent_id integer,
     comments text NOT NULL,
+    state smallint NOT NULL DEFAULT 2,
     PRIMARY KEY (rent_id),
     CONSTRAINT galette_lend_rents_adherent_id_fkey FOREIGN KEY (adherent_id)
       REFERENCES galette_adherents (id_adh) ON DELETE SET NULL ON UPDATE CASCADE
 );
 CREATE INDEX galette_lend_rents_date_begin_idx ON galette_lend_rents (date_begin);
+CREATE INDEX galette_lend_rents_object_state_idx ON galette_lend_rents (object_id, state);
 
 
 

@@ -38,7 +38,14 @@
     {% set dformat = _T("Y-m-d") %}
     {% for rent in rents %}
         <tr class="{% if loop.index is odd %}even{% else %}odd{% endif %}">
-            <td class="collapsing">{{ rent.getId() }}</td>
+            <td class="collapsing">
+                {{ rent.getId() }}
+                {% if rent.isReserved() %}
+                    <span class="ui blue label">{{ _T("Reserved", "objectslend") }}</span>
+                {% elseif rent.isCancelled() %}
+                    <span class="ui grey label">{{ _T("Cancelled", "objectslend") }}</span>
+                {% endif %}
+            </td>
             <td class="collapsing">{{ rent.getDateBegin() }}</td>
             <td class="collapsing">{{ rent.getDateForecast() }}</td>
             <td class="collapsing">{{ rent.getDateEnd() }}</td>
