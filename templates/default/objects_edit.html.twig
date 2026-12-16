@@ -68,6 +68,13 @@
                     } %}
 
                     {% include "components/forms/text.html.twig" with {
+                        id: 'deposit',
+                        value: object.getDeposit()|number_format(2, '.', ''),
+                        label: _T("Deposit:", "objectslend"),
+                        tip: _T("Asked when the object is picked up, and given back when it is returned. It is not recorded as a contribution.", "objectslend")
+                    } %}
+
+                    {% include "components/forms/text.html.twig" with {
                         id: 'dimension',
                         value: object.getDimension(),
                         label: _T("Dimensions:", "objectslend"),

@@ -37,6 +37,7 @@ class LendObject
         'serial_number' => 'varchar(30)',
         'price' => 'decimal',
         'rent_price' => 'decimal',
+        'deposit' => 'decimal',
         'price_per_day' => 'boolean',
         'dimension' => 'varchar(100)',
         'weight' => 'decimal',
@@ -51,6 +52,7 @@ class LendObject
     private string $serial_number = '';
     private float $price = 0.0;
     private float $rent_price = 0.0;
+    private float $deposit = 0.0;
     private bool $price_per_day = false;
     private string $dimension = '';
     private float $weight = 0.0;
@@ -110,6 +112,7 @@ class LendObject
         $this->serial_number = (string)$r['serial_number'];
         $this->price = is_numeric($r['price']) ? (float)$r['price'] : 0.0;
         $this->rent_price = is_numeric($r['rent_price']) ? (float)$r['rent_price'] : 0.0;
+        $this->deposit = is_numeric($r['deposit'] ?? null) ? (float)$r['deposit'] : 0.0;
         $this->price_per_day = $r['price_per_day'] == '1';
         $this->dimension = (string)$r['dimension'];
         $this->weight = is_numeric($r['weight']) ? (float)$r['weight'] : 0.0;
@@ -360,6 +363,25 @@ class LendObject
     public function setRentPrice(float $rent_price): self
     {
         $this->rent_price = $rent_price;
+        return $this;
+    }
+
+    /**
+     * Get deposit, asked when the object is picked up and given back on return
+     */
+    public function getDeposit(): float
+    {
+        return $this->deposit;
+    }
+
+    /**
+     * Set deposit
+     *
+     * @param float $deposit Deposit
+     */
+    public function setDeposit(float $deposit): self
+    {
+        $this->deposit = $deposit;
         return $this;
     }
 

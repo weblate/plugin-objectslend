@@ -31,7 +31,7 @@ parameters:
 			path: lib/GaletteObjectsLend/Entity/LendObject.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteObjectsLend\\Entity\\LendObject\:\:loadFromRS\(\)" is 23, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteObjectsLend\\Entity\\LendObject\:\:loadFromRS\(\)" is 24, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteObjectsLend/Entity/LendObject.php
@@ -67,7 +67,7 @@ parameters:
 			path: lib/GaletteObjectsLend/Filters/ObjectsList.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteObjectsLend\\IO\\PdfObject\:\:drawCard\(\)" is 30, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteObjectsLend\\IO\\PdfObject\:\:drawCard\(\)" is 31, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteObjectsLend/IO/PdfObject.php

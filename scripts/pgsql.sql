@@ -93,6 +93,7 @@ CREATE TABLE galette_lend_objects (
     is_active boolean NOT NULL,
     category_id integer,
     rent_price numeric(15,3) NULL,
+    deposit numeric(15,3) NOT NULL DEFAULT 0,
     rent_id integer,
     location_id integer NULL DEFAULT NULL,
     in_maintenance boolean NOT NULL DEFAULT FALSE,

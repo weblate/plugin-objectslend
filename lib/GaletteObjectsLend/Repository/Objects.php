@@ -117,7 +117,7 @@ class Objects extends AbstractRepository
             $filled['picture'] = $filled['picture'] || $object->getPicture()->hasPicture();
             $filled['serial'] = $filled['serial'] || $object->getSerialNumber() !== '';
             $filled['price'] = $filled['price'] || $object->getPrice() > 0;
-            $filled['rent_price'] = $filled['rent_price'] || $object->getRentPrice() > 0;
+            $filled['rent_price'] = $filled['rent_price'] || $object->getRentPrice() > 0 || $object->getDeposit() > 0;
             $filled['dimension'] = $filled['dimension'] || $object->getDimension() !== '';
             $filled['weight'] = $filled['weight'] || $object->getWeight() > 0;
             $filled['location'] = $filled['location'] || $object->getLocationName() !== null;

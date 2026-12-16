@@ -551,6 +551,10 @@ class ObjectsController extends AbstractPluginController
             //FIXME: better currency format handler
             $object->setRentPrice((float)str_replace(' ', '', str_replace(',', '.', $post['rent_price'])));
         }
+        if (($post['deposit'] ?? '') != '') {
+            //FIXME: better currency format handler
+            $object->setDeposit((float)str_replace(' ', '', str_replace(',', '.', $post['deposit'])));
+        }
         if ($post['weight'] != '') {
             //FIXME: better format handler
             $object->setWeight((float)str_replace(' ', '', str_replace(',', '.', $post['weight'])));

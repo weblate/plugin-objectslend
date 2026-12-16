@@ -55,6 +55,7 @@ CREATE TABLE galette_lend_objects (
   is_active tinyint(1) NOT NULL,
   category_id INT(10) UNSIGNED NULL,
   rent_price DECIMAL(15,3) NULL,
+  deposit decimal(15,3) NOT NULL DEFAULT 0,
   rent_id int(10) unsigned NULL DEFAULT NULL,
   location_id int(10) unsigned NULL DEFAULT NULL,
   in_maintenance tinyint(1) NOT NULL DEFAULT 0,

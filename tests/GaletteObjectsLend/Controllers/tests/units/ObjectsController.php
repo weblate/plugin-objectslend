@@ -1400,6 +1400,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertSame($rent->getId(), $this->getObjectRentId());
         $this->assertCount(1, $this->getRents());
     }
+
     /**
      * An object in maintenance is reserved from tomorrow
      */
@@ -1438,5 +1439,58 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['Test object has been returned :)']]);
         $this->assertNull($this->getObjectRentId());
         $this->assertSame($this->location_id, (new LendObject($this->zdb, $this->object_id))->getLocationId());
+    }
+
+    /**
+     * A deposit is set on objects, shown before borrowing and recalled on return, never paid
+     */
+    public function testDeposit(): void
+    {
+        $object = $this->addObject(['deposit' => '1 50,5', 'rent_price' => '2', 'is_active' => '1']);
+        $this->expectFlashData(['success_detected' => ['Object has been saved']]);
+        $this->assertSame(150.5, $object->getDeposit());
+        $this->assertSame(2.0, $object->getRentPrice());
+
+        //list shows it along with the borrow price
+        $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
+        $this->assertStringContainsString('Deposit: 150.50', $body);
+
+        //staff ask for it
+        $this->setPrefs(member_rent: true, auto_contrib: true);
+        $this->object_id = (int)$object->getId();
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString(
+            'Ask for a deposit of 150.50 when the object is picked up, and give it back on return.',
+            $body
+        );
+        $this->login->logout();
+
+        //members are told about it
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString(
+            'A deposit of 150.50 is asked when you pick the object up, and given back on return.',
+            $body
+        );
+
+        //only the borrow price is paid
+        $this->app->handle($this->takeRequest([]));
+        $this->expectFlashData([
+            'success_detected' => ['Contribution has been successfully stored', 'You have just borrowed New object :)']
+        ]);
+        $contributions = $this->getContributions();
+        $this->assertCount(1, $contributions);
+        $this->assertEquals(2, $contributions[0]['montant_cotis']);
+        $this->login->logout();
+
+        //staff give it back on return
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($this->lendPageRequest('return'))->getBody();
+        $this->assertStringContainsString('Give the deposit of 150.50 back.', $body);
+
+        //and it is cloned
+        $object->clone();
+        $this->assertSame(150.5, (new LendObject($this->zdb, (int)$object->getId()))->getDeposit());
     }
 }

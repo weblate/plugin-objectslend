@@ -37,6 +37,7 @@ use Throwable;
  *     serial: string,
  *     price: float|int,
  *     rent_price: float|int,
+ *     deposit?: float|int,
  *     per_day: bool,
  *     dimension: string,
  *     weight: float|int,
@@ -334,6 +335,7 @@ final class SampleData
             ->setSerialNumber($data['serial'])
             ->setPrice((float)$data['price'])
             ->setRentPrice((float)$data['rent_price'])
+            ->setDeposit((float)($data['deposit'] ?? 0))
             ->setPricePerDay($data['per_day'])
             ->setDimension($data['dimension'])
             ->setWeight((float)$data['weight'])

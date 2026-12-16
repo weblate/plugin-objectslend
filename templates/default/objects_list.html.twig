@@ -229,11 +229,16 @@
             {% endif %}
             {% if filled.rent_price %}
                 <td class="right" data-col-label="{{ _T("Borrow price", "objectslend") }}">
-                    {{ object.getRentPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}<br/>
-                    {% if object.isPricePerDay() %}
-                        {{ _T("(per day)", "objectslend") }}
-                    {% else %}
-                        {{ _T("(at once)", "objectslend") }}
+                    {% if object.getRentPrice() > 0 %}
+                        {{ object.getRentPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}<br/>
+                        {% if object.isPricePerDay() %}
+                            {{ _T("(per day)", "objectslend") }}
+                        {% else %}
+                            {{ _T("(at once)", "objectslend") }}
+                        {% endif %}
+                    {% endif %}
+                    {% if object.getDeposit() > 0 %}
+                        <div class="ui small text">{{ _T("Deposit: %1$s", "objectslend")|format(object.getDeposit()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID())) }}</div>
                     {% endif %}
                 </td>
             {% endif %}

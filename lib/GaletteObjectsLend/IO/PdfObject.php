@@ -145,6 +145,9 @@ class PdfObject extends Pdf
                 $wpic
             );
         }
+        if ($object->getDeposit() > 0) {
+            $this->addLine(_T("Deposit", "objectslend"), $this->formatNumber($object->getDeposit(), 2), $wpic);
+        }
         if ($object->getDimension() !== '') {
             $this->addLine(_T("Dimensions", "objectslend"), $object->getDimension(), $wpic);
         }

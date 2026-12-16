@@ -94,6 +94,12 @@
                             </td>
                         </tr>
                     {% endif %}
+                    {% if object.getDeposit() > 0 %}
+                        <tr>
+                            <th scope="row">{{ _T("Deposit:", "objectslend") }}</th>
+                            <td>{{ object.getDeposit()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}</td>
+                        </tr>
+                    {% endif %}
                     </tbody>
                 </table>
             </div>
@@ -114,7 +120,7 @@
                 {% endif %}
 
                 {% if reservation %}
-                    <div class="ui info message">
+                    <div class="ui blue message">
                         {{ _T('Reserved from %1$s to %2$s', 'objectslend')|format(reservation.getDayBegin(), reservation.getDateForecast()) }}
                     </div>
                 {% endif %}
@@ -171,6 +177,17 @@
                     {% endif %}
                 {% endif %}
 
+                {% if object.getDeposit() > 0 %}
+                    <div class="ui blue message" id="deposit_message">
+                        {% set deposit = object.getDeposit()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) %}
+                        {% if can('objectslend:lend') %}
+                            {{ _T("Ask for a deposit of %1$s when the object is picked up, and give it back on return.", "objectslend")|format(deposit) }}
+                        {% else %}
+                            {{ _T("A deposit of %1$s is asked when you pick the object up, and given back on return.", "objectslend")|format(deposit) }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
                 {% if terms != '' %}
                     <div class="ui fluid accordion field">
                         <div class="title">
@@ -202,6 +219,12 @@
                 <p>
                     {{ _T("From %begindate to %enddate", "objectslend")|replace({"%begindate": last_rent.getDateBegin(), "%enddate": "now"|date(_T("Y-m-d"))}) }}
                 </p>
+
+                {% if object.getDeposit() > 0 %}
+                    <div class="ui blue message" id="deposit_message">
+                        {{ _T("Give the deposit of %1$s back.", "objectslend")|format(object.getDeposit()|format_number(number_format, 'decimal', 'default', i18n.getWebID())) }}
+                    </div>
+                {% endif %}
 
                 {% if locations|length > 0 %}
                     {{ lend.locationSelect('location_id', _T("Where is it put back?", "objectslend"), locations, object.getLocationId(), false) }}

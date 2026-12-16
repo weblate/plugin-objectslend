@@ -63,5 +63,5 @@ return new PluginDefinition(
         'objectslend_member_borrowings'     => 'member',
         'objectslend_reservation_docancel'  => 'member'
     ],
-    dbver: 1.5
+    dbver: 1.6
 );
