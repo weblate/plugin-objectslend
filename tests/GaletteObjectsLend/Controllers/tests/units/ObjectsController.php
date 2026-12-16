@@ -20,6 +20,7 @@ use Safe\DateTime;
 use Safe\DateTimeImmutable;
 
 use function Safe\json_encode;
+use function Safe\strtotime;
 
 /**
  * Objects controller tests
@@ -1055,7 +1056,12 @@ class ObjectsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->lendPageRequest('take'));
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString('Already taken', $body);
+        //taken days are greyed out on the calendar
+        $this->assertStringContainsString('id="lend_range"', $body);
+        $this->assertStringContainsString(
+            htmlspecialchars('"' . (new DateTime('+3 days'))->format('Y-m-d') . '":"borrowed"'),
+            $body
+        );
         $this->assertStringContainsString('Reserve object', $body);
         $this->assertMatchesRegularExpression(
             '/id="date_begin"[^>]*value="' . preg_quote((new DateTime('+4 days'))->format('Y-m-d'), '/') . '"/',
@@ -1376,12 +1382,11 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertStringContainsString('id="calendar_' . $month . '"', $page(['month' => '2001-01']));
         $this->assertStringContainsString('id="calendar_' . $month . '"', $page(['month' => 'nonsense']));
 
-        //taken days cannot be chosen on the borrow page
+        //taken days, with their state, cannot be chosen on the borrow page calendar
         $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
-        $this->assertStringContainsString('id="calendar_' . $month . '"', $body);
-        $this->assertStringNotContainsString('id="calendar_next"', $body);
+        $this->assertStringContainsString('id="lend_range"', $body);
         $this->assertStringContainsString(
-            'data-busy-days="' . htmlspecialchars(json_encode([$raw(2), $raw(3)]) ?: '') . '"',
+            'data-busy-days="' . htmlspecialchars(json_encode([$raw(2) => 'reserved', $raw(3) => 'reserved']) ?: '') . '"',
             $body
         );
     }
@@ -1430,7 +1435,7 @@ class ObjectsController extends GaletteRoutingTestCase
 
         //borrow page proposes days right after
         $body = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
-        $this->assertStringContainsString('Already taken', $body);
+        $this->assertStringContainsString(htmlspecialchars('"' . date('Y-m-d', strtotime('+2 days')) . '":"reserved"'), $body);
         $this->assertMatchesRegularExpression(
             '/id="date_begin"[^>]*value="' . preg_quote($this->localDay(0), '/') . '"/',
             $body
@@ -1447,7 +1452,7 @@ class ObjectsController extends GaletteRoutingTestCase
             sprintf('Reserved from %1$s to %2$s', $this->localDay(0), $this->localDay(3)),
             $body
         );
-        $this->assertStringNotContainsString('Already taken', $body);
+        $this->assertStringContainsString('data-busy-days="{}"', $body);
 
         $test_response = $this->app->handle(
             $this->takeRequest(['date_begin' => $this->localDay(0), 'expected_return' => $this->localDay(3)])
@@ -1456,6 +1461,45 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['You have just borrowed Test object :)']]);
         $this->assertSame($rent->getId(), $this->getObjectRentId());
         $this->assertCount(1, $this->getRents());
+    }
+
+    /**
+     * A reservation is picked up by its borrower only, and paid from the day it is
+     */
+    public function testPickupPage(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setRentPrice(2.0)->setPricePerDay(price_per_day: true);
+        $object->store();
+
+        $rent = new LendRent($this->zdb);
+        $rent
+            ->setObjectId($this->object_id)
+            ->setAdherentId($member_one->id)
+            ->setState(LendRent::STATE_RESERVED)
+            ->setDateBegin(date('Y-m-d', strtotime('-1 day')) . ' 00:00:00')
+            ->setDateForecast(date('Y-m-d', strtotime('+1 day')));
+        $rent->store();
+        $request = $this->lendPageRequest('take')->withQueryParams(['reservation' => (string)$rent->getId()]);
+
+        //staff: borrower is selected, two days are left out of three
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertStringContainsString('Reserved from', $body);
+        $this->assertMatchesRegularExpression('/<input[^>]*name="id_adh"[^>]*value="' . $member_one->id . '"/', $body);
+        $this->assertMatchesRegularExpression('/<input[^>]*name="amount"[^>]*value="4(\.0+)?"/', $body);
+        $this->login->logout();
+
+        //another member does not see it, and its days are taken
+        $this->logMember($this->dataAdherentTwo());
+        $this->assertNotSame($member_one->id, $member_two->id);
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertStringNotContainsString('Reserved from', $body);
+        $this->assertStringContainsString(htmlspecialchars('"' . date('Y-m-d') . '":"reserved"'), $body);
+        $this->expectNoLogEntry();
     }
 
     /**

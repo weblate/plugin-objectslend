@@ -1,0 +1,27 @@
+/**
+ * This file is part of Galette Objects Lend plugin (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* Borrow page calendar (see objectslend.js): chosen days in green,
+ * first and last ones stronger; taken days keep their state color */
+#lend_range .ui.table td.range:not(.lend-busy),
+#lend_range .ui.table td.range:not(.lend-busy):hover {
+    background: rgba(33, 186, 69, .2);
+    color: inherit;
+}
+
+#lend_range .ui.table td.lend-begin,
+#lend_range .ui.table td.active,
+#lend_range .ui.table td.lend-begin:hover,
+#lend_range .ui.table td.active:hover {
+    background: #16ab39;
+    color: #fff;
+    font-weight: bold;
+}
+
+#lend_range .ui.table td.lend-busy,
+#lend_range .ui.table td.lend-busy:hover {
+    cursor: not-allowed;
+}

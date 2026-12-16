@@ -922,13 +922,8 @@ class ObjectsController extends AbstractPluginController
                 $date_forecast = $date_begin->modify('+' . ($days - 1) . ' days');
             }
             $params['reservation'] = $reservation;
-            $params['busy_periods'] = $service->getBusyPeriods($object, $reservation?->getId());
             $calendar = $service->getCalendar($object, $this->i18n->getLongID(noutf: true), $reservation?->getId());
-            $params['calendar'] = [
-                'months' => $calendar->getMonths($calendar->getFirstMonth(month: null)),
-                'weekdays' => $calendar->getWeekDays(),
-                'busy_days' => $calendar->getBusyDays()
-            ];
+            $params['busy_days'] = $calendar->getBusyDays();
             $params['available_now'] = $service->isAvailable($object);
             $params['date_begin'] = $date_begin->format(__('Y-m-d'));
             $params['date_forecast'] = $date_forecast->format(__('Y-m-d'));

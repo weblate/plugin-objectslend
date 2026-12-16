@@ -150,14 +150,14 @@ class Calendar extends GaletteTestCase
     {
         $this->assertSame(
             [
-                '2026-12-16',
-                '2026-12-17',
-                '2026-12-18',
-                '2026-12-24',
-                '2026-12-25',
-                '2026-12-26',
-                '2027-01-02',
-                '2027-01-03'
+                '2026-12-16' => \GaletteObjectsLend\Calendar::BORROWED,
+                '2026-12-17' => \GaletteObjectsLend\Calendar::BORROWED,
+                '2026-12-18' => \GaletteObjectsLend\Calendar::BORROWED,
+                '2026-12-24' => \GaletteObjectsLend\Calendar::RESERVED,
+                '2026-12-25' => \GaletteObjectsLend\Calendar::RESERVED,
+                '2026-12-26' => \GaletteObjectsLend\Calendar::RESERVED,
+                '2027-01-02' => \GaletteObjectsLend\Calendar::REQUESTED,
+                '2027-01-03' => \GaletteObjectsLend\Calendar::REQUESTED
             ],
             $this->calendar()->getBusyDays()
         );

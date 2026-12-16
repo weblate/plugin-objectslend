@@ -62,10 +62,14 @@ var _lendTakeForm = function() {
         maximumFractionDigits: 2
     });
 
+    var _date = function(iso) {
+        var parts = String(iso).split('-');
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+
+    //day of the server, which decides: the one of the browser may differ
     var _today = function() {
-        var today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return today;
+        return _date($form.data('day'));
     };
 
     var _day = function($cal) {
@@ -104,22 +108,127 @@ var _lendTakeForm = function() {
         }
     };
 
-    /* Days already taken cannot be chosen; calendars are set up by the core, maybe later */
-    var _busyDays = ($form.data('busy-days') || []).map(function(day) {
-        var parts = String(day).split('-');
-        return new Date(parts[0], parts[1] - 1, parts[2]);
+    /* Days already taken cannot be chosen, raw dates with their state */
+    var _busy = $form.data('busy-days') || {};
+    var _iso = function(date) {
+        if (date === null) {
+            return null;
+        }
+        var month = String(date.getMonth() + 1).padStart(2, '0');
+        var day = String(date.getDate()).padStart(2, '0');
+        return date.getFullYear() + '-' + month + '-' + day;
+    };
+
+    /* Dates are chosen on an inline calendar, as on booking sites: a first click
+     * sets the first day, then the range follows the mouse up to a second click
+     * on the day of return. Taken days cannot be picked, and a range cannot hold
+     * one: the click starts a new range instead. The date fields follow, and the calendar follows the date
+     * fields. */
+    var $range = $('#lend_range');
+    var _colors = {borrowed: 'orange', reserved: 'blue', requested: 'yellow'};
+    var _states = $range.data('states') || {};
+    //taken days are shown with their state, and cannot be picked
+    var _busyEvents = Object.keys(_busy).map(function(day) {
+        return {date: _date(day), class: (_colors[_busy[day]] || 'grey') + ' lend-busy', message: _states[_busy[day]] || ''};
     });
-    var _disableBusyDays = function() {
+    var _choosing = false;
+    var _updating = false;
+
+    var _crossesBusy = function(begin, end) {
+        return Object.keys(_busy).some(function(day) {
+            return day >= begin && day <= end;
+        });
+    };
+
+    var _syncRange = function() {
+        if (!$range.data('module-calendar')) {
+            return;
+        }
+        var begin = _day($beginCalendar);
+        var end = _choosing ? null : _day($calendar);
+        $range.calendar('setting', 'eventDates', begin === null ? _busyEvents : _busyEvents.concat([{date: begin, class: 'lend-begin'}]));
+        $range.calendar('set startDate', begin);
+        if (end === null) {
+            $range.calendar('clear');
+        } else {
+            $range.calendar('set date', end, false, false);
+        }
+        $range.calendar('refresh');
+    };
+
+    var _setDates = function(begin, end) {
+        _updating = true;
+        $beginCalendar.calendar('set date', begin);
+        $calendar.calendar('set date', end);
+        _updating = false;
+        _updateAmount();
+        _syncRange();
+    };
+
+    var _pick = function(date) {
+        var day = _iso(date);
+        if (_busy[day] !== undefined) {
+            return;
+        }
+        var begin = _iso(_day($beginCalendar));
+        if (_choosing && begin !== null && day >= begin && !_crossesBusy(begin, day)) {
+            _choosing = false;
+            _setDates(_date(begin), date);
+        } else {
+            _choosing = true;
+            _setDates(date, date);
+        }
+    };
+
+    /* Calendars are set up by the core, maybe later: reuse their texts */
+    var _setupCalendars = function() {
         var $calendars = $calendar.add($beginCalendar);
         if (!$calendars.length || !$calendars.first().data('module-calendar')) {
             return false;
         }
-        $calendars.calendar('setting', 'disabledDates', _busyDays).calendar('refresh');
+        var busyDays = Object.keys(_busy).map(_date);
+        if (busyDays.length) {
+            $calendars.calendar('setting', 'disabledDates', busyDays).calendar('refresh');
+        }
+
+        if ($range.length) {
+            //an object that is not available can only be reserved, from tomorrow
+            var earliest = _today();
+            if (!_available) {
+                earliest.setDate(earliest.getDate() + 1);
+            }
+            $range.calendar({
+                type: 'date',
+                inline: true,
+                firstDayOfWeek: $beginCalendar.calendar('setting', 'firstDayOfWeek'),
+                text: $beginCalendar.calendar('setting', 'text'),
+                multiMonth: $range.width() >= 520 ? 2 : 1,
+                minDate: earliest,
+                eventDates: _busyEvents,
+                onSelect: function(date) {
+                    _pick(date);
+                    return false;
+                }
+            });
+            _syncRange();
+            //first day may be weeks away, show its month
+            var first = _day($beginCalendar);
+            if (first !== null) {
+                $range.calendar('set focusDate', first);
+            }
+        }
         return true;
     };
-    if (_busyDays.length && !_disableBusyDays()) {
-        $(window).on('load', _disableBusyDays);
+    if (!_setupCalendars()) {
+        $(window).on('load', _setupCalendars);
     }
+
+    $return.add($begin).on('change input', function() {
+        if (!_updating) {
+            _choosing = false;
+            _syncRange();
+        }
+    });
 
     $amount.on('input', function() {
         _amountChanged = true;

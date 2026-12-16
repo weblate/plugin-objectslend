@@ -22,7 +22,8 @@
     data-locale="{{ i18n.getWebID() }}"
     data-available="{{ available_now ? 1 : 0 }}"
     data-today="{{ "now"|date(_T("Y-m-d")) }}"
-    data-busy-days="{{ calendar.busy_days|json_encode }}"
+    data-day="{{ "now"|date("Y-m-d") }}"
+    data-busy-days="{{ busy_days|json_encode(constant('JSON_FORCE_OBJECT')) }}"
 {% endif %}
 >
     <div class="ui stackable grid">
@@ -69,28 +70,42 @@
                                 </div>
                             {% endif %}
 
-                            {% if busy_periods|length > 0 %}
-                                <div class="ui message" id="busy_periods">
-                                    <div class="header">{{ _T("Already taken:", "objectslend") }}</div>
-                                    <ul class="list">
-                                    {% for period in busy_periods %}
-                                        <li>{{ _T('from %1$s to %2$s', 'objectslend')|format(period.begin|date(_T("Y-m-d")), period.end|date(_T("Y-m-d"))) }}</li>
-                                    {% endfor %}
-                                    </ul>
+                            <div class="unstackable two fields">
+                                {% include "components/forms/date.html.twig" with {
+                                    id: 'date_begin',
+                                    value: date_begin,
+                                    label: _T("First day", "objectslend")
+                                } %}
+
+                                {% include "components/forms/date.html.twig" with {
+                                    id: 'expected_return',
+                                    value: date_forecast,
+                                    label: _T("Day of return", "objectslend")
+                                } %}
+                            </div>
+
+                            {# filled by objectslend.js #}
+                            <div class="field">
+                                <label id="lend_range_label" class="visually-hidden">{{ _T("Borrowing dates", "objectslend") }}</label>
+                                <p id="lend_range_help">{{ _T("Or choose them on the calendar: click the first day, then the day of return.", "objectslend") }}</p>
+                                <div
+                                    class="ui calendar"
+                                    id="lend_range"
+                                    aria-labelledby="lend_range_label"
+                                    aria-describedby="lend_range_help"
+                                    data-states="{{ {
+                                        'borrowed': _T("Borrowed", "objectslend"),
+                                        'reserved': _T("Reserved", "objectslend"),
+                                        'requested': _T("Awaiting acceptance", "objectslend")
+                                    }|json_encode }}"
+                                ></div>
+                                <div class="ui horizontal list">
+                                    <div class="item"><span class="ui green empty circular label"></span> {{ _T("Your dates", "objectslend") }}</div>
+                                    <div class="item"><span class="ui orange empty circular label"></span> {{ _T("Borrowed", "objectslend") }}</div>
+                                    <div class="item"><span class="ui blue empty circular label"></span> {{ _T("Reserved", "objectslend") }}</div>
+                                    <div class="item"><span class="ui yellow empty circular label"></span> {{ _T("Awaiting acceptance", "objectslend") }}</div>
                                 </div>
-                            {% endif %}
-
-                            {% include "components/forms/date.html.twig" with {
-                                id: 'date_begin',
-                                value: date_begin,
-                                label: _T("From:", "objectslend")
-                            } %}
-
-                            {% include "components/forms/date.html.twig" with {
-                                id: 'expected_return',
-                                value: date_forecast,
-                                label: _T("Expected return:", "objectslend")
-                            } %}
+                            </div>
 
                             {% if object.getRentPrice() > 0 %}
                                 {% if can('objectslend:lend') %}
@@ -175,18 +190,6 @@
                 </div>
 
             {% if takeorgive == 'take' %}
-                <div class="ui basic fitted segment">
-                    <div class="ui styled fluid accordion row">
-                        <div class="active title" role="heading" aria-level="2">
-                            <i class="icon dropdown" aria-hidden="true"></i>
-                            {{ _T("Availability calendar", "objectslend") }}
-                        </div>
-                        <div class="active content field">
-                            {{ lend.calendar(calendar, null, 'one') }}
-                        </div>
-                    </div>
-                </div>
-
                 <div class="ui basic center aligned fitted segment">
                     {% if must_request %}
                         <div class="ui info message" id="request_message">

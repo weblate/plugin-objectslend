@@ -1,0 +1,10 @@
+{#
+ # This file is part of Galette Objects Lend plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# plugin pages only #}
+{% if olendsprefs is defined or lendsprefs is defined %}
+        <link rel="stylesheet" type="text/css" href="{{ url_for("plugin_res", {"plugin": module_id, "path": "objectslend.css"}) }}"/>
+{% endif %}
