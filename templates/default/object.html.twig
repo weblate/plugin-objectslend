@@ -1,0 +1,151 @@
+{#
+ # This file is part of Galette Objects Lend plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends 'page.html.twig' %}
+{% import "@PluginGaletteObjectslend/macros.twig" as lend %}
+
+{% block content %}
+    <div class="ui stackable grid">
+        {# the object, as members know it #}
+        <div class="sixteen wide tablet ten wide computer column">
+            <div class="ui segment">
+                <div class="ui unstackable items">
+                    <div class="item">
+                        <div class="ui small image">
+                            {{ lend.thumbnail("object", object.getId(), object.getPicture(), _T("Object photo", "objectslend")) }}
+                        </div>
+                        <div class="content">
+                            <h2 class="header">{{ object.getName() }}</h2>
+                            {% if object.getCategoryName() is not null %}
+                                <div class="meta">{{ object.getCategoryName() }}</div>
+                            {% endif %}
+                            <div class="extra">
+                                {{ lend.availabilityLabel(object) }}
+                                {% if not object.isActive() %}
+                                    <span class="ui red basic label">{{ _T("Inactive", "objectslend") }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{ lend.objectDetails(object) }}
+
+                {% if can_lend and object.getLocationName() is not null %}
+                    <p>{{ _T("Location:", "objectslend") }} {{ object.getLocationName() }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {# what can be done with it #}
+        <div class="sixteen wide tablet six wide computer column">
+            <div class="ui segment">
+                <h2 class="ui small header">{{ _T("Availability", "objectslend") }}</h2>
+
+                {% if object.getRentId() %}
+                    <p>
+                        {% if can_lend %}
+                            {{ _T("by %member since %date", "objectslend")|replace({'%member': object.getMemberName(), '%date': object.getDateBegin()}) }}
+                        {% else %}
+                            {{ _T("Borrowed since %date", "objectslend")|replace({'%date': object.getDateBegin()}) }}
+                        {% endif %}
+                        {% if object.getDateForecast() != '' %}
+                            <br/>{{ _T("Expected return: %date", "objectslend")|replace({'%date': object.getDateForecast()}) }}
+                        {% endif %}
+                    </p>
+                {% endif %}
+
+                {% if busy_periods|length > 0 %}
+                    <div class="ui list" id="busy_periods">
+                        <div class="header item">{{ _T("Already taken:", "objectslend") }}</div>
+                        {% for period in busy_periods %}
+                            <div class="item">
+                                <i class="calendar alternate outline icon" aria-hidden="true"></i>
+                                <div class="content">
+                                    {{ _T('from %1$s to %2$s', 'objectslend')|format(period.begin|date(_T("Y-m-d")), period.end|date(_T("Y-m-d"))) }}
+                                    {% if can_lend %}
+                                        <div class="description">{{ period.rent.getMemberName() }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="ui fluid vertical buttons">
+                    {% if can_give_back %}
+                        <a href="{{ url_for("objectslend_object_take", {"action": "return", "id": object.getId()}) }}" class="ui labeled icon button">
+                            <i class="share orange icon" aria-hidden="true"></i>
+                            {{ _T("Give back", "objectslend") }}
+                        </a>
+                    {% endif %}
+                    {% if can_take %}
+                        <a href="{{ url_for("objectslend_object_take", {"action": "take", "id": object.getId()}) }}" class="ui primary labeled icon button">
+                            <i class="shopping basket icon" aria-hidden="true"></i>
+                            {% if can_lend %}{{ _T("Lend", "objectslend") }}{% else %}{{ _T("Borrow", "objectslend") }}{% endif %}
+                        </a>
+                    {% elseif can_reserve %}
+                        <a href="{{ url_for("objectslend_object_take", {"action": "take", "id": object.getId()}) }}" class="ui labeled icon button">
+                            <i class="calendar plus icon" aria-hidden="true"></i>
+                            {{ _T("Reserve for later", "objectslend") }}
+                        </a>
+                    {% endif %}
+                    {% if can('objectslend:edit') %}
+                        <a href="{{ url_for("objectslend_object_edit", {"id": object.getId()}) }}" class="ui labeled icon button">
+                            <i class="edit icon" aria-hidden="true"></i>
+                            {{ _T("Edit object", "objectslend") }}
+                        </a>
+                        <a href="{{ url_for("objectslend_object_print", {"id": object.getId()}) }}" class="ui labeled icon button">
+                            <i class="file pdf grey icon" aria-hidden="true"></i>
+                            {{ _T("Object card in PDF", "objectslend") }}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if can_lend %}
+            <div class="sixteen wide column">
+                <div class="ui segment">
+                    <h2 class="ui small header">{{ _T("History of object", "objectslend") }}</h2>
+                    <table class="ui striped compact table" id="object_history">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ _T("Begin date", "objectslend") }}</th>
+                                <th scope="col">{{ _T("Return", "objectslend") }}</th>
+                                <th scope="col">{{ _T("End date", "objectslend") }}</th>
+                                <th scope="col">{{ _T("Name", "objectslend") }}</th>
+                                <th scope="col">{{ _T("Comments", "objectslend") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for rent in rents %}
+                            <tr>
+                                <td class="collapsing">
+                                    {{ rent.getDateBegin() }}
+                                    {% if rent.isReserved() %}
+                                        <span class="ui blue label">{{ _T("Reserved", "objectslend") }}</span>
+                                    {% elseif rent.isCancelled() %}
+                                        <span class="ui grey label">{{ _T("Cancelled", "objectslend") }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="collapsing">{{ rent.getDateForecast() }}</td>
+                                <td class="collapsing">{{ rent.getDateEnd() }}</td>
+                                <td>{{ rent.getMemberName() }}</td>
+                                <td>{{ rent.getComments() }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="emptylist">{{ _T("No lend found", "objectslend") }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

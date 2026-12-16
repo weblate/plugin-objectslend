@@ -16,6 +16,8 @@
 - Members see the objects they hold and have given back on a borrowings page, from their dashboard and the plugin menu, and give them back in one click; staff lending objects reach any member borrowings from the member card
 - Objects can be reserved for later, on days nobody else has them, even while borrowed or in maintenance; reservations are picked up from their first day, paid then, and can be cancelled by the member or staff
 - Objects may ask for a deposit: it is shown before borrowing, in lists and on the object card, staff are reminded to give it back on return, and it is never recorded as a contribution
+- Objects list is a catalogue of cards for members, with a borrow, reserve or give back button on each; staff keep the table, and everyone can switch between both
+- Each object has its own page, with its details, the days it is taken, borrow buttons, and its history for staff; it replaces the history window
 
 * 2026-10-03 - 2.3.0
 - Galette 1.3 compatible

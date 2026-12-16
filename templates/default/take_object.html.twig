@@ -55,53 +55,7 @@
                     </div>
                 </div>
 
-                {% if object.getDescription() != '' %}
-                    <div>{{ object.getDescriptionHtml()|raw }}</div>
-                {% endif %}
-
-                <table class="ui very basic compact unstackable table">
-                    <tbody>
-                    {% if object.getDimension() != '' %}
-                        <tr>
-                            <th scope="row">{{ _T("Dimensions:", "objectslend") }}</th>
-                            <td>{{ object.getDimension() }}</td>
-                        </tr>
-                    {% endif %}
-                    {% if object.getWeight() > 0 %}
-                        <tr>
-                            <th scope="row">{{ _T("Weight:", "objectslend") }}</th>
-                            <td>{{ object.getWeight()|format_number({fraction_digit: 3}, 'decimal', 'default', i18n.getWebID()) }} {{ _T("Kg", "objectslend") }}</td>
-                        </tr>
-                    {% endif %}
-                    {% if object.getSerialNumber() != '' %}
-                        <tr>
-                            <th scope="row">{{ _T("Serial number:", "objectslend") }}</th>
-                            <td>{{ object.getSerialNumber() }}</td>
-                        </tr>
-                    {% endif %}
-                    {% if object.getPrice() > 0 and can('objectslend:edit') %}
-                        <tr>
-                            <th scope="row">{{ _T("Price:", "objectslend") }}</th>
-                            <td>{{ object.getPrice()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}</td>
-                        </tr>
-                    {% endif %}
-                    {% if object.getRentPrice() > 0 %}
-                        <tr>
-                            <th scope="row">{{ _T("Borrow price:", "objectslend") }}</th>
-                            <td>
-                                {{ object.getRentPrice()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}
-                                {% if object.isPricePerDay() %}{{ _T("(per day)", "objectslend") }}{% else %}{{ _T("(at once)", "objectslend") }}{% endif %}
-                            </td>
-                        </tr>
-                    {% endif %}
-                    {% if object.getDeposit() > 0 %}
-                        <tr>
-                            <th scope="row">{{ _T("Deposit:", "objectslend") }}</th>
-                            <td>{{ object.getDeposit()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}</td>
-                        </tr>
-                    {% endif %}
-                    </tbody>
-                </table>
+                {{ lend.objectDetails(object) }}
             </div>
         </div>
 

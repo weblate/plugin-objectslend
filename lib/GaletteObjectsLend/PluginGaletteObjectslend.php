@@ -105,7 +105,7 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
                         'aliases' => [
                             'objectslend_object_add',
                             'objectslend_object_edit',
-                            'objectslend_show_object_lend',
+                            'objectslend_object',
                             'objectslend_object_take'
                         ]
                     ]

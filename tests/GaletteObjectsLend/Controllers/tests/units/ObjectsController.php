@@ -1140,6 +1140,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->login->logout();
         $this->getMemberOne();
         $this->logMember($this->dataAdherentOne());
+        $this->app->handle($this->createRequest(route_name: 'objectslend_objects_display', route_args: ['display' => 'table']));
         $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
         $this->assertStringContainsString('data-col-label="Serial"', $body);
         $this->assertStringNotContainsString('data-col-label="Price"', $body);
@@ -1210,8 +1211,10 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertStringContainsString('/object/take/' . $this->object_id, $body);
         $this->assertStringNotContainsString('/object/add', $body);
         $this->assertStringNotContainsString('/object/remove/', $body);
-        $this->assertStringNotContainsString('/object/show/', $body);
-        foreach (['objectslend_object_edit', 'objectslend_show_object_lend', 'objectslend_remove_object'] as $route) {
+        $this->assertStringContainsString('/object/' . $this->object_id . '"', $body);
+        $this->expectOK($handle('objectslend_object', $id));
+        $this->assertStringNotContainsString('id="object_history"', (string)$handle('objectslend_object', $id)->getBody());
+        foreach (['objectslend_object_edit', 'objectslend_remove_object'] as $route) {
             $this->expectAuthMiddlewareRefused($handle($route, $id));
         }
         foreach (['objectslend_object_add', 'objectslend_categories', 'objectslend_locations'] as $route) {
@@ -1224,12 +1227,10 @@ class ObjectsController extends GaletteRoutingTestCase
         $body = (string)$handle('objectslend_objects')->getBody();
         $this->assertStringContainsString('/object/add', $body);
         $this->assertStringNotContainsString('/object/remove/', $body);
-        $this->expectAuthMiddlewareRefused($handle('objectslend_show_object_lend', $id));
         $this->expectAuthMiddlewareRefused($handle('objectslend_categories'));
 
         $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:lend');
-        $this->expectOK($handle('objectslend_show_object_lend', $id));
-        $this->assertStringContainsString('/object/show/', (string)$handle('objectslend_objects')->getBody());
+        $this->assertStringContainsString('id="object_history"', (string)$handle('objectslend_object', $id)->getBody());
 
         $this->grantToRole(\Galette\Access\Roles::MEMBER, 'objectslend:configure');
         $this->expectOK($handle('objectslend_categories'));
@@ -1492,5 +1493,103 @@ class ObjectsController extends GaletteRoutingTestCase
         //and it is cloned
         $object->clone();
         $this->assertSame(150.5, (new LendObject($this->zdb, (int)$object->getId()))->getDeposit());
+    }
+
+    /**
+     * Members get a catalogue of cards, staff a table; each can switch
+     */
+    public function testCardsDisplay(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $list = fn() => (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
+        $display = fn(string $display) => $this->app->handle(
+            $this->createRequest(route_name: 'objectslend_objects_display', route_args: ['display' => $display])
+        );
+        $take_url = $this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$this->object_id]);
+
+        $this->logSuperAdmin();
+        $body = $list();
+        $this->assertStringContainsString('<table class="listing', $body);
+        $this->assertStringNotContainsString('class="ui fluid card"', $body);
+
+        $response = $display('cards');
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame($this->routeparser->urlFor('objectslend_objects'), $response->getHeaderLine('Location'));
+        $body = $list();
+        $this->assertStringContainsString('class="ui fluid card"', $body);
+        $this->assertStringNotContainsString('<table class="listing', $body);
+        //no batch actions without checkboxes
+        $this->assertStringNotContainsString('batch-select-action', $body);
+        $this->login->logout();
+
+        //members borrow from cards, until they choose otherwise
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        unset($this->session->plugin_objectslend_objects_filter_display);
+        $body = $list();
+        $this->assertStringContainsString('class="ui fluid card"', $body);
+        $this->assertStringContainsString('href="' . $take_url . '"', $body);
+        $this->assertStringContainsString('>Available<', $body);
+
+        //a borrowed object can be reserved
+        $this->lendObject((int)$this->getMemberTwo()->id);
+        $body = $list();
+        $this->assertStringContainsString('Reserve for later', $body);
+        $this->assertStringContainsString('>Borrowed<', $body);
+
+        $display('table');
+        $this->assertStringContainsString('<table class="listing', $list());
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Object page shows details, days taken and history to staff
+     */
+    public function testObjectPage(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $page = fn(int $id) => $this->app->handle(
+            $this->createRequest(route_name: 'objectslend_object', route_args: ['id' => (string)$id])
+        );
+        $take_url = $this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$this->object_id]);
+        $return_url = $this->routeparser->urlFor('objectslend_object_take', ['action' => 'return', 'id' => (string)$this->object_id]);
+        $member_two = $this->getMemberTwo();
+        $this->lendObject((int)$member_two->id);
+        $member_two_name = $member_two->name . ' ' . $member_two->surname;
+
+        $this->logSuperAdmin();
+        $response = $page($this->object_id);
+        $this->expectOK($response);
+        $body = (string)$response->getBody();
+        $this->assertStringContainsString('Test object', $body);
+        $this->assertStringContainsString('id="busy_periods"', $body);
+        $this->assertStringContainsString('id="object_history"', $body);
+        $this->assertStringContainsString('by ' . $member_two_name . ' since ', $body);
+        $this->assertStringContainsString($return_url, $body);
+        $this->assertStringContainsString('Reserve for later', $body);
+        $this->login->logout();
+
+        //members do not know who borrowed it
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $body = (string)$page($this->object_id)->getBody();
+        $this->assertStringContainsString('id="busy_periods"', $body);
+        $this->assertStringNotContainsString($member_two_name, $body);
+        $this->assertStringNotContainsString('id="object_history"', $body);
+        $this->assertStringNotContainsString($return_url, $body);
+        $this->assertStringContainsString($take_url, $body);
+        $this->assertStringContainsString('Reserve for later', $body);
+
+        //nor inactive or missing objects
+        $object = new LendObject($this->zdb, $this->object_id);
+        $object->setActive(active: false);
+        $object->store();
+        foreach ([$this->object_id, 999999] as $id) {
+            $response = $page($id);
+            $this->assertSame(302, $response->getStatusCode());
+            $this->assertSame($this->routeparser->urlFor('objectslend_objects'), $response->getHeaderLine('Location'));
+            $this->expectFlashData(['error_detected' => ['This object does not exist.']]);
+        }
+        $this->expectNoLogEntry();
     }
 }

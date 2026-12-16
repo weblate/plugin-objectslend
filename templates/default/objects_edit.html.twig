@@ -167,11 +167,11 @@
         {% if object.getId() %}
                 <div class="ui segment">
                     <a
-                        href="{{ url_for("objectslend_show_object_lend", {"id": object.getId()}) }}"
-                        class="ui fluid labeled icon button object_hist"
+                        href="{{ url_for("objectslend_object", {"id": object.getId()}) }}"
+                        class="ui fluid labeled icon button"
                     >
                         <i class="history icon" aria-hidden="true"></i>
-                        {{ _T("Show object lends", "objectslend") }} ({{ rents|length }})
+                        {{ _T("Object page and history", "objectslend") }} ({{ rents|length }})
                     </a>
                 </div>
 
@@ -208,8 +208,6 @@
 
 {% block javascripts %}
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
-            {% include "@PluginGaletteObjectslend/history_modal.js.twig" %}
-
             $(function() {
                 activateHtmlEditor($('#description'), true);
             });
