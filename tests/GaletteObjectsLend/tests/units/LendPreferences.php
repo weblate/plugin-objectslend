@@ -29,7 +29,7 @@ class LendPreferences extends GaletteTestCase
     public function testDefaults(): void
     {
         $schema = \GaletteObjectsLend\LendPreferences::getSchema();
-        $this->assertCount(7, $schema);
+        $this->assertCount(8, $schema);
         foreach (array_keys($schema) as $name) {
             $this->assertStringStartsWith(\GaletteObjectsLend\LendPreferences::PREFIX, $name);
             $this->assertSame('objectslend', PreferencesSchema::getOwner($name));
@@ -42,8 +42,9 @@ class LendPreferences extends GaletteTestCase
         $this->assertSame('Location de {NAME} {DESCRIPTION} {SERIAL_NUMBER}', $prefs->getContributionText());
 
         $values = $prefs->toArray();
-        $this->assertCount(7, $values);
+        $this->assertCount(8, $values);
         $this->assertTrue($values['notify_borrowers']);
+        $this->assertFalse($values['validate_requests']);
         $this->assertSame(0, $values['upload_size_images']);
         $this->assertSame('', $values['terms']);
     }

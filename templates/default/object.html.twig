@@ -83,6 +83,9 @@
                                     {% if can_lend %}
                                         <div class="description">{{ period.rent.getMemberName() }}</div>
                                     {% endif %}
+                                    {% if period.rent.isRequested() %}
+                                        <span class="ui tiny yellow label">{{ _T("Awaiting acceptance", "objectslend") }}</span>
+                                    {% endif %}
                                 </div>
                             </div>
                         {% endfor %}
@@ -142,6 +145,8 @@
                                     {{ rent.getDateBegin() }}
                                     {% if rent.isReserved() %}
                                         <span class="ui blue label">{{ _T("Reserved", "objectslend") }}</span>
+                                    {% elseif rent.isRequested() %}
+                                        <span class="ui yellow label">{{ _T("Awaiting acceptance", "objectslend") }}</span>
                                     {% elseif rent.isCancelled() %}
                                         <span class="ui grey label">{{ _T("Cancelled", "objectslend") }}</span>
                                     {% endif %}

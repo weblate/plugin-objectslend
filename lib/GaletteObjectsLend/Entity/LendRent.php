@@ -31,6 +31,8 @@ class LendRent
     public const int STATE_ONGOING = 2;
     public const int STATE_RETURNED = 3;
     public const int STATE_CANCELLED = 4;
+    /** Asked by a member, waiting for staff to accept it as a reservation */
+    public const int STATE_REQUESTED = 5;
 
     /** @var array<string, string> */
     private array $fields = [
@@ -404,6 +406,14 @@ class LendRent
     public function isReserved(): bool
     {
         return $this->state === self::STATE_RESERVED;
+    }
+
+    /**
+     * Is it a request, waiting for staff to accept it?
+     */
+    public function isRequested(): bool
+    {
+        return $this->state === self::STATE_REQUESTED;
     }
 
     /**

@@ -657,7 +657,8 @@ class ObjectsController extends AbstractPluginController
                 return $reservation;
             }
         }
-        return null;
+        //members asking staff can only borrow what has been accepted
+        return $service->mustRequest() ? $service->getPickup($object, (int)$this->login->id) : null;
     }
 
     /**
@@ -858,6 +859,7 @@ class ObjectsController extends AbstractPluginController
             $params['date_begin'] = $date_begin->format(__('Y-m-d'));
             $params['date_forecast'] = $date_forecast->format(__('Y-m-d'));
             $params['rent_days'] = $days;
+            $params['must_request'] = $reservation === null && $service->mustRequest();
             $params['amount'] = $service->getAmount($object, $days);
         } else {
             if (!$service->canGiveBack($object)) {
@@ -943,10 +945,43 @@ class ObjectsController extends AbstractPluginController
         $object = $service->getObject($id);
         $member_id = empty($post[Adherent::PK]) ? null : (int)$post[Adherent::PK];
 
-        //borrowing starts later: reserve it
         $date_begin = trim($post['date_begin'] ?? '');
-        $today = [date('Y-m-d'), date(__('Y-m-d'))];
-        if ($date_begin !== '' && !in_array($date_begin, $today, strict: true)) {
+
+        $later = $date_begin !== '' && !in_array($date_begin, [date('Y-m-d'), date(__('Y-m-d'))], strict: true);
+
+        //staff accept members requests first; an accepted one is picked up as a reservation
+        if ($service->mustRequest() && ($later || $service->getPickup($object, (int)$this->login->id) === null)) {
+            try {
+                $rent = $service->request(
+                    object: $object,
+                    date_begin: $date_begin,
+                    date_forecast: $post['expected_return'] ?? ''
+                );
+            } catch (LendException $e) {
+                $this->flash->addMessage('error_detected', $e->getMessage());
+                return $response
+                    ->withStatus(301)
+                    ->withHeader(
+                        'Location',
+                        $this->routeparser->urlFor('objectslend_object_take', ['action' => 'take', 'id' => (string)$id])
+                    );
+            }
+
+            $this->flash->addMessage(
+                'success_detected',
+                sprintf(
+                    //TRANS: %1$s is the object name, %2$s and %3$s are dates
+                    _T('Your request to borrow %1$s from %2$s to %3$s has been sent: you will be told once staff have answered.', 'objectslend'),
+                    $object->getName(),
+                    $rent->getDayBegin(),
+                    $rent->getDateForecast()
+                )
+            );
+            return $this->lendResponse($request, $response);
+        }
+
+        //borrowing starts later: reserve it
+        if ($later) {
             try {
                 $rent = $service->reserve(
                     object: $object,

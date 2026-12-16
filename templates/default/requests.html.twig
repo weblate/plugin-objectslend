@@ -1,0 +1,67 @@
+{#
+ # This file is part of Galette Objects Lend plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    {% if not validate_requests %}
+        <div class="ui info message">
+            {{ _T("Members borrow objects without asking: staff accepting requests is turned off in preferences.", "objectslend") }}
+        </div>
+    {% endif %}
+
+    <div class="ui segment">
+    {% if requests|length == 0 %}
+        <p>{{ _T("No request is waiting.", "objectslend") }}</p>
+    {% else %}
+        <table class="ui striped table" id="requests">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _T("Object", "objectslend") }}</th>
+                    <th scope="col">{{ _T("Member", "objectslend") }}</th>
+                    <th scope="col">{{ _T("From", "objectslend") }}</th>
+                    <th scope="col">{{ _T("Return", "objectslend") }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for rent in requests %}
+                <tr>
+                    <td data-col-label="{{ _T("Object", "objectslend") }}">
+                        <a href="{{ url_for("objectslend_object", {"id": rent.getObjectId()}) }}"><strong>{{ rent.getObjectName() }}</strong></a>
+                    </td>
+                    <td data-col-label="{{ _T("Member", "objectslend") }}">
+                        <a href="{{ url_for("objectslend_member_borrowings", {"id": rent.getAdherentId()}) }}">{{ rent.getMemberName() }}</a>
+                    </td>
+                    <td data-col-label="{{ _T("From", "objectslend") }}">{{ rent.getDayBegin() }}</td>
+                    <td data-col-label="{{ _T("Return", "objectslend") }}">{{ rent.getDateForecast() }}</td>
+                    <td class="right aligned">
+                        <form method="post" action="{{ url_for("objectslend_request_doaccept", {"id": rent.getId()}) }}" class="ui inline form">
+                            <button type="submit" class="ui small green labeled icon button">
+                                <i class="check icon" aria-hidden="true"></i>
+                                {{ _T("Accept", "objectslend") }}
+                                <span class="visually-hidden">{{ rent.getObjectName() }}</span>
+                            </button>
+                        </form>
+                        <form method="post" action="{{ url_for("objectslend_request_dodecline", {"id": rent.getId()}) }}" class="ui inline form">
+                            <div class="ui small action input">
+                                <label for="reason_{{ rent.getId() }}" class="visually-hidden">{{ _T("Why is it declined?", "objectslend") }}</label>
+                                <input type="text" name="reason" id="reason_{{ rent.getId() }}" placeholder="{{ _T("Reason (optional)", "objectslend") }}"/>
+                                <button type="submit" class="ui small labeled icon button">
+                                    <i class="times icon" aria-hidden="true"></i>
+                                    {{ _T("Decline", "objectslend") }}
+                                    <span class="visually-hidden">{{ rent.getObjectName() }}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    </div>
+{% endblock %}

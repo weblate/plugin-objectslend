@@ -127,6 +127,7 @@ class Notifier extends GaletteTestCase
         $legend = $texts->getLegend();
         $this->assertSame('Galette Objects Lend', $legend['plugin']['title']);
         $this->assertArrayHasKey('object_url', $legend['plugin']['patterns']);
+        $this->assertArrayHasKey('decline_reason', $legend['plugin']['patterns']);
     }
 
     /**

@@ -39,6 +39,8 @@ final readonly class Notifier
     public const string TEXT_TAKEN = 'lend_taken';
     /** Object has been reserved for later */
     public const string TEXT_RESERVED = 'lend_reserved';
+    /** Request has been declined by staff */
+    public const string TEXT_DECLINED = 'lend_declined';
     /** Object is expected back tomorrow */
     public const string TEXT_REMINDER = 'lend_reminder';
     /** Object was expected back before today */
@@ -104,6 +106,20 @@ final readonly class Notifier
                 'tcomment'  => _T("Object reserved", "objectslend")
             ],
             [
+                'tref'      => self::TEXT_DECLINED,
+                'tsubject'  => _T("[{ASSO_NAME}] Your request for {OBJECT_NAME} has been declined", "objectslend"),
+                'tbody'     => _T(
+                    //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
+                    "Hello {NAME_ADH},\n\n"
+                    . "We are sorry: your request to borrow {OBJECT_NAME} from {RENT_BEGIN} to {RENT_FORECAST} has been declined.\n\n"
+                    . "{DECLINE_REASON}\n\n"
+                    . "{OBJECT_URL}\n\n"
+                    . "(this email was sent automatically)",
+                    "objectslend"
+                ),
+                'tcomment'  => _T("Borrowing request declined", "objectslend")
+            ],
+            [
                 'tref'      => self::TEXT_REMINDER,
                 'tsubject'  => _T("[{ASSO_NAME}] {OBJECT_NAME} is expected back tomorrow", "objectslend"),
                 'tbody'     => _T(
@@ -157,6 +173,10 @@ final readonly class Notifier
             'rent_forecast'     => [
                 'title'     => _T("Expected return day", "objectslend"),
                 'pattern'   => '/{RENT_FORECAST}/'
+            ],
+            'decline_reason'    => [
+                'title'     => _T("Why a request has been declined", "objectslend"),
+                'pattern'   => '/{DECLINE_REASON}/'
             ]
         ];
     }
@@ -176,10 +196,11 @@ final readonly class Notifier
      * @param string      $ref    Text reference, one of the TEXT_* constants
      * @param LendRent    $rent   Rent
      * @param ?LendObject $object Rent object, loaded from the rent if not given
+     * @param string      $reason Why a request has been declined
      *
      * @return bool Whether the email has been sent
      */
-    public function notify(string $ref, LendRent $rent, ?LendObject $object = null): bool
+    public function notify(string $ref, LendRent $rent, ?LendObject $object = null, string $reason = ''): bool
     {
         if (!$this->isEnabled() || $rent->getAdherentId() === null) {
             return false;
@@ -208,7 +229,8 @@ final readonly class Notifier
                 'object_url'    => $this->preferences->getURL()
                     . $this->routeparser->urlFor('objectslend_object', ['id' => (string)$object->getId()]),
                 'rent_begin'    => $rent->getDayBegin(),
-                'rent_forecast' => $rent->getDateForecast()
+                'rent_forecast' => $rent->getDateForecast(),
+                'decline_reason' => $reason
             ]);
 
             $mail = $this->factory->make(GaletteMail::class);

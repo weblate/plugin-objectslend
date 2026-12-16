@@ -87,7 +87,12 @@
             <tbody>
             {% for rent in reservations %}
                 <tr>
-                    <td data-col-label="{{ _T("Object", "objectslend") }}"><strong>{{ rent.getObjectName() }}</strong></td>
+                    <td data-col-label="{{ _T("Object", "objectslend") }}">
+                        <strong>{{ rent.getObjectName() }}</strong>
+                        {% if rent.isRequested() %}
+                            <span class="ui yellow label">{{ _T("Awaiting acceptance", "objectslend") }}</span>
+                        {% endif %}
+                    </td>
                     <td data-col-label="{{ _T("From", "objectslend") }}">{{ rent.getDayBegin() }}</td>
                     <td data-col-label="{{ _T("Return", "objectslend") }}">{{ rent.getDateForecast() }}</td>
                     <td class="right aligned collapsing">
@@ -102,7 +107,7 @@
                         <form method="post" action="{{ url_for("objectslend_reservation_docancel", {"id": rent.getId()}) }}" class="ui inline form">
                             <button type="submit" class="ui small labeled icon button">
                                 <i class="calendar times icon" aria-hidden="true"></i>
-                                {{ _T("Cancel reservation", "objectslend") }}
+                                {% if rent.isRequested() %}{{ _T("Cancel request", "objectslend") }}{% else %}{{ _T("Cancel reservation", "objectslend") }}{% endif %}
                                 <span class="visually-hidden">{{ rent.getObjectName() }}</span>
                             </button>
                         </form>

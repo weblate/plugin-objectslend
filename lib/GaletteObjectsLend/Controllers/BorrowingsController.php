@@ -18,13 +18,14 @@ use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\LendException;
 use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\LendService;
+use GaletteObjectsLend\Notifier;
 use GaletteObjectsLend\Repository\Objects;
 use GaletteObjectsLend\Repository\Rents;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
 /**
- * Objects a member holds and has borrowed
+ * Objects a member holds and has borrowed, and requests staff accept
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -115,6 +116,7 @@ class BorrowingsController extends AbstractPluginController
     public function doCancel(Request $request, Response $response, int $id): Response
     {
         $rent = new LendRent($this->zdb, $id);
+        $requested = $rent->isRequested();
         try {
             $this->getLendService()->cancel($rent);
         } catch (LendException $e) {
@@ -128,8 +130,11 @@ class BorrowingsController extends AbstractPluginController
         $this->flash->addMessage(
             'success_detected',
             sprintf(
-                //TRANS: %1$s is the object name
-                _T('Reservation of %1$s has been cancelled.', 'objectslend'),
+                $requested
+                    //TRANS: %1$s is the object name
+                    ? _T('Request for %1$s has been cancelled.', 'objectslend')
+                    //TRANS: %1$s is the object name
+                    : _T('Reservation of %1$s has been cancelled.', 'objectslend'),
                 $object->getName()
             )
         );
@@ -140,6 +145,130 @@ class BorrowingsController extends AbstractPluginController
                 'Location',
                 $this->routeparser->urlFor('objectslend_member_borrowings', ['id' => (string)$rent->getAdherentId()])
             );
+    }
+
+    /**
+     * Requests waiting for staff to accept them
+     *
+     * @param Request  $request  PSR Request
+     * @param Response $response PSR Response
+     */
+    #[Route(
+        name: 'objectslend_requests',
+        pattern: '/requests'
+    )]
+    public function requests(Request $request, Response $response): Response
+    {
+        $this->view->render(
+            $response,
+            $this->getTemplate('requests'),
+            [
+                'page_title' => _T("Requests to accept", "objectslend"),
+                'requests' => (new Rents($this->zdb))->getRequests(),
+                'validate_requests' => (new LendPreferences($this->preferences))
+                    ->isEnabled(LendPreferences::VALIDATE_REQUESTS)
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Accept a request, which becomes a reservation, and tell its member
+     *
+     * @param Response $response PSR Response
+     * @param Notifier $notifier Emails to borrowers
+     * @param int      $id       Request ID
+     */
+    #[Route(
+        name: 'objectslend_request_doaccept',
+        pattern: '/request/{id:\d+}/accept',
+        methods: 'POST'
+    )]
+    public function doAccept(Response $response, Notifier $notifier, int $id): Response
+    {
+        $rent = new LendRent($this->zdb, $id);
+        try {
+            $this->getLendService()->accept($rent);
+        } catch (LendException $e) {
+            $this->flash->addMessage('error_detected', $e->getMessage());
+            return $this->requestsResponse($response);
+        }
+
+        $this->flash->addMessage(
+            'success_detected',
+            sprintf(
+                //TRANS: %1$s is the object name, %2$s and %3$s are dates
+                _T('%1$s is reserved from %2$s to %3$s.', 'objectslend'),
+                $this->getLendService()->getObject((int)$rent->getObjectId())->getName(),
+                $rent->getDayBegin(),
+                $rent->getDateForecast()
+            )
+        );
+        $this->flashNotified($notifier->notify(Notifier::TEXT_RESERVED, $rent));
+        return $this->requestsResponse($response);
+    }
+
+    /**
+     * Decline a request, and tell its member why
+     *
+     * @param Request  $request  PSR Request
+     * @param Response $response PSR Response
+     * @param Notifier $notifier Emails to borrowers
+     * @param int      $id       Request ID
+     */
+    #[Route(
+        name: 'objectslend_request_dodecline',
+        pattern: '/request/{id:\d+}/decline',
+        methods: 'POST'
+    )]
+    public function doDecline(Request $request, Response $response, Notifier $notifier, int $id): Response
+    {
+        $rent = new LendRent($this->zdb, $id);
+        $reason = trim((string)($request->getParsedBody()['reason'] ?? ''));
+        try {
+            $this->getLendService()->decline($rent, $reason);
+        } catch (LendException $e) {
+            $this->flash->addMessage('error_detected', $e->getMessage());
+            return $this->requestsResponse($response);
+        }
+
+        $this->flash->addMessage(
+            'success_detected',
+            sprintf(
+                //TRANS: %1$s is the object name
+                _T('Request for %1$s has been declined.', 'objectslend'),
+                $this->getLendService()->getObject((int)$rent->getObjectId())->getName()
+            )
+        );
+        $this->flashNotified($notifier->notify(Notifier::TEXT_DECLINED, $rent, reason: $reason));
+        return $this->requestsResponse($response);
+    }
+
+    /**
+     * Tell an email has been sent to the member
+     *
+     * @param bool $sent Whether it has been
+     */
+    private function flashNotified(bool $sent): void
+    {
+        if ($sent) {
+            $this->flash->addMessage(
+                'success_detected',
+                _T("An email has been sent to the member.", "objectslend")
+            );
+        }
+    }
+
+    /**
+     * Go back to requests
+     *
+     * @param Response $response PSR Response
+     */
+    private function requestsResponse(Response $response): Response
+    {
+        return $response
+            ->withStatus(302)
+            ->withHeader('Location', $this->routeparser->urlFor('objectslend_requests'));
     }
 
     /**

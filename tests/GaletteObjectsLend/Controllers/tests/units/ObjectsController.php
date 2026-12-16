@@ -1661,4 +1661,109 @@ class ObjectsController extends GaletteRoutingTestCase
         $this->assertCount(3, $mailer->sent);
         $this->flash_data = [];
     }
+
+    /**
+     * Members send requests, staff accept or decline them from the requests page
+     */
+    public function testRequests(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $this->assertTrue($this->preferences->setValue(LendPreferences::VALIDATE_REQUESTS, 1, $this->login));
+        $this->assertTrue($this->preferences->setValue(LendPreferences::NOTIFY_BORROWERS, 1, $this->login));
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_email = 'sender@example.com';
+        $mailer = new \Galette\Tests\Fixtures\RecordingPHPMailer();
+        \Galette\Core\GaletteMail::setMailerFactory(fn() => $mailer);
+        $requests_page = fn() => (string)$this->app->handle(
+            $this->createRequest(route_name: 'objectslend_requests')
+        )->getBody();
+
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $page = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString('id="request_button"', $page);
+        $this->assertStringNotContainsString('id="take_now_button"', $page);
+
+        $this->app->handle($this->takeRequest(['date_begin' => '', 'expected_return' => $this->localDay(1)]));
+        $this->app->handle(
+            $this->takeRequest(['date_begin' => $this->localDay(3), 'expected_return' => $this->localDay(4)])
+        );
+        $this->expectFlashData([
+            'success_detected' => [
+                sprintf(
+                    'Your request to borrow Test object from %1$s to %2$s has been sent: you will be told once staff have answered.',
+                    $this->localDay(0),
+                    $this->localDay(1)
+                ),
+                sprintf(
+                    'Your request to borrow Test object from %1$s to %2$s has been sent: you will be told once staff have answered.',
+                    $this->localDay(3),
+                    $this->localDay(4)
+                )
+            ]
+        ]);
+        $this->assertNull($this->getObjectRentId());
+        $this->assertCount(0, $mailer->sent);
+        $requests = (new \GaletteObjectsLend\Repository\Rents($this->zdb))->getRequests();
+        $this->assertCount(2, $requests);
+
+        //members do not answer requests
+        $this->assertSame(302, $this->app->handle($this->createRequest(route_name: 'objectslend_requests'))->getStatusCode());
+        $this->flash_data = [];
+        $this->login->logout();
+
+        $this->logSuperAdmin();
+        $page = $requests_page();
+        $this->assertStringContainsString('id="requests"', $page);
+        $this->assertSame(2, substr_count($page, 'Accept'));
+
+        $accept = $this->createRequest(
+            route_name: 'objectslend_request_doaccept',
+            route_args: ['id' => (string)$requests[0]->getId()],
+            method: 'POST'
+        );
+        $response = $this->app->handle($accept);
+        $this->assertSame($this->routeparser->urlFor('objectslend_requests'), $response->getHeaderLine('Location'));
+        $this->expectFlashData([
+            'success_detected' => [
+                sprintf('Test object is reserved from %1$s to %2$s.', $this->localDay(0), $this->localDay(1)),
+                'An email has been sent to the member.'
+            ]
+        ]);
+        $this->assertCount(1, $mailer->sent);
+        $this->assertStringContainsString('You reserved Test object', $mailer->sent[0]['subject']);
+
+        //already accepted
+        $this->app->handle($accept);
+        $this->expectFlashData(['error_detected' => ['This request cannot be accepted.']]);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'without appropriate rights, or not a request!');
+
+        $decline = $this->createRequest(
+            route_name: 'objectslend_request_dodecline',
+            route_args: ['id' => (string)$requests[1]->getId()],
+            method: 'POST'
+        )->withParsedBody(['reason' => 'Booked for the summer fair']);
+        $this->app->handle($decline);
+        $this->expectFlashData([
+            'success_detected' => [
+                'Request for Test object has been declined.',
+                'An email has been sent to the member.'
+            ]
+        ]);
+        $this->assertCount(2, $mailer->sent);
+        $this->assertStringContainsString('has been declined', $mailer->sent[1]['subject']);
+        $this->assertStringContainsString('Booked for the summer fair', $mailer->sent[1]['body']);
+        $this->assertStringContainsString('No request is waiting.', $requests_page());
+        $this->login->logout();
+
+        //accepted request is picked up from the take page
+        $this->logMember($this->dataAdherentOne());
+        $page = (string)$this->app->handle($this->lendPageRequest('take'))->getBody();
+        $this->assertStringContainsString('id="take_now_button"', $page);
+        $this->app->handle($this->takeRequest([]));
+        $this->expectFlashData([
+            'success_detected' => ['You have just borrowed Test object :)', 'An email has been sent to the borrower.']
+        ]);
+        $this->assertSame($requests[0]->getId(), $this->getObjectRentId());
+    }
 }

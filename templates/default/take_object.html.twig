@@ -121,7 +121,7 @@
                         </p>
                     {% endif %}
 
-                    {% if lendsprefs.auto_generate_contribution %}
+                    {% if lendsprefs.auto_generate_contribution and not must_request %}
                         <div id="take_now_fields">
                         {% include "components/forms/payment_types.html.twig" with {
                             current: contribution.payment_type,
@@ -160,14 +160,24 @@
                     </div>
                 {% endif %}
 
-                <button type="submit" name="valid" class="action ui fluid labeled icon primary button" id="take_now_button">
-                    <i class="shopping basket icon" aria-hidden="true"></i>
-                    {% if can('objectslend:lend') %}{{ _T("Lend object", "objectslend") }}{% else %}{{ _T("Borrow object", "objectslend") }}{% endif %}
-                </button>
-                <button type="submit" name="valid" class="action ui fluid labeled icon primary button displaynone" id="reserve_button">
-                    <i class="calendar check icon" aria-hidden="true"></i>
-                    {{ _T("Reserve object", "objectslend") }}
-                </button>
+                {% if must_request %}
+                    <div class="ui info message" id="request_message">
+                        {{ _T("Staff have to accept your request before you can pick the object up.", "objectslend") }}
+                    </div>
+                    <button type="submit" name="valid" class="action ui fluid labeled icon primary button" id="request_button">
+                        <i class="paper plane icon" aria-hidden="true"></i>
+                        {{ _T("Send request", "objectslend") }}
+                    </button>
+                {% else %}
+                    <button type="submit" name="valid" class="action ui fluid labeled icon primary button" id="take_now_button">
+                        <i class="shopping basket icon" aria-hidden="true"></i>
+                        {% if can('objectslend:lend') %}{{ _T("Lend object", "objectslend") }}{% else %}{{ _T("Borrow object", "objectslend") }}{% endif %}
+                    </button>
+                    <button type="submit" name="valid" class="action ui fluid labeled icon primary button displaynone" id="reserve_button">
+                        <i class="calendar check icon" aria-hidden="true"></i>
+                        {{ _T("Reserve object", "objectslend") }}
+                    </button>
+                {% endif %}
     {% else %}
                 <h2 class="ui small header">{{ _T("Give back", "objectslend") }}</h2>
                 <p>

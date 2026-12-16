@@ -14,6 +14,7 @@ use Galette\Core\Db;
 use Galette\Entity\Adherent;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
+use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Select;
 
 use function Safe\strtotime;
@@ -91,7 +92,7 @@ class Rents
     }
 
     /**
-     * Get reservations of an object not over yet, soonest first
+     * Get reservations and requests of an object not over yet, soonest first
      *
      * @param int  $object_id Object ID
      * @param ?int $except_id Reservation to leave out
@@ -122,7 +123,7 @@ class Rents
     }
 
     /**
-     * Get reservations of a member not over yet, soonest first
+     * Get reservations and requests of a member not over yet, soonest first
      *
      * @param int $member_id Member ID
      *
@@ -211,13 +212,64 @@ class Rents
     }
 
     /**
-     * Restrict to reservations whose last day has not passed
+     * Get requests waiting for staff, soonest first
      *
-     * @param Select $select Select on rents, aliased r
+     * @return LendRent[]
      */
-    private function whereCurrentReservation(Select $select): void
+    public function getRequests(): array
     {
-        $select->where(['r.state' => LendRent::STATE_RESERVED]);
+        $select = $this->selectRequests()
+            ->join(
+                name: ['a' => PREFIX_DB . Adherent::TABLE],
+                on: 'a.' . Adherent::PK . ' = r.adherent_id',
+                columns: ['prenom_adh', 'nom_adh'],
+                type: Select::JOIN_LEFT
+            )
+            ->join(
+                name: ['o' => PREFIX_DB . LEND_PREFIX . LendObject::TABLE],
+                on: 'o.' . LendObject::PK . ' = r.object_id',
+                columns: ['object_name' => 'name']
+            )
+            ->order(['r.date_begin', 'r.rent_id']);
+
+        $rents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $rents[] = new LendRent($this->zdb, $row);
+        }
+        return $rents;
+    }
+
+    /**
+     * Count requests waiting for staff
+     */
+    public function countRequests(): int
+    {
+        $select = $this->selectRequests()
+            ->columns(['count' => new Expression('COUNT(1)')]);
+        return (int)$this->zdb->execute($select)->current()['count'];
+    }
+
+    /**
+     * Select requests whose last day has not passed
+     */
+    private function selectRequests(): Select
+    {
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE, 'r');
+        $this->whereCurrentReservation($select, [LendRent::STATE_REQUESTED]);
+        return $select;
+    }
+
+    /**
+     * Restrict to reservations and requests whose last day has not passed
+     *
+     * @param Select    $select Select on rents, aliased r
+     * @param list<int> $states States to keep
+     */
+    private function whereCurrentReservation(
+        Select $select,
+        array $states = [LendRent::STATE_RESERVED, LendRent::STATE_REQUESTED]
+    ): void {
+        $select->where(['r.state' => $states]);
         $select->where->nest()
             ->isNull('r.date_forecast')
             ->or->greaterThanOrEqualTo('r.date_forecast', date('Y-m-d'))
