@@ -45,6 +45,11 @@
                 label: _T("Members can borrow:", "objectslend"),
                 name: 'enable_member_rent_object',
                 tip: _T("Allow a member (not staff neither admin) to borrow an object. If set to 'No', only admin and staff members can access the 'Take object' page", "objectslend"),
+            },
+            {
+                label: _T("Send emails to borrowers:", "objectslend"),
+                name: 'notify_borrowers',
+                tip: _T("Confirm borrowings and reservations, remind of returns the day before, and tell about late returns. Emails are edited from the emails content page; reminders need the objectslend:reminders command to run every day.", "objectslend"),
             }
         ], lendsprefs) }}
 

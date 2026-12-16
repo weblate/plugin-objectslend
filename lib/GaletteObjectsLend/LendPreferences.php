@@ -37,6 +37,8 @@ final readonly class LendPreferences
     public const string GENERATED_CONTRIB_INFO_TEXT = self::PREFIX . 'generated_contrib_info_text';
     /** Maximum size of an uploaded picture, in Ko; 0 follows core images one */
     public const string UPLOAD_SIZE_IMAGES = self::PREFIX . 'upload_size_images';
+    /** Send emails to borrowers: borrowing, reservation, return reminders */
+    public const string NOTIFY_BORROWERS = self::PREFIX . 'notify_borrowers';
     /** Terms members accept when they borrow an object; none to ask nothing */
     public const string TERMS = self::PREFIX . 'terms';
 
@@ -106,6 +108,7 @@ final readonly class LendPreferences
         return [
             self::ENABLE_MEMBER_RENT_OBJECT => true,
             self::AUTO_GENERATE_CONTRIBUTION => true,
+            self::NOTIFY_BORROWERS => true,
         ];
     }
 

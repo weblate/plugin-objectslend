@@ -58,6 +58,20 @@
                     </p>
                 {% endif %}
 
+                {% if late_rent and (late_rent.getDateOverdueNotice() or can_notify) %}
+                    <form method="post" action="{{ url_for("objectslend_object_donotify", {"id": object.getId()}) }}" class="ui form" id="late_notice">
+                        {% if late_rent.getDateOverdueNotice() %}
+                            <p>{{ _T("Late return notice sent on %date", "objectslend")|replace({'%date': late_rent.getDateOverdueNotice()|date(_T("Y-m-d"))}) }}</p>
+                        {% endif %}
+                        {% if can_notify %}
+                            <button type="submit" class="ui fluid red basic labeled icon button">
+                                <i class="envelope outline icon" aria-hidden="true"></i>
+                                {{ _T("Send a late return notice", "objectslend") }}
+                            </button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+
                 {% if busy_periods|length > 0 %}
                     <div class="ui list" id="busy_periods">
                         <div class="header item">{{ _T("Already taken:", "objectslend") }}</div>

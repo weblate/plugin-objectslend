@@ -1592,4 +1592,73 @@ class ObjectsController extends GaletteRoutingTestCase
         }
         $this->expectNoLogEntry();
     }
+
+    /**
+     * Borrowers are sent emails; staff tell them about late objects
+     */
+    public function testNotifications(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $this->assertTrue($this->preferences->setValue(LendPreferences::NOTIFY_BORROWERS, 1, $this->login));
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_email = 'sender@example.com';
+        $mailer = new \Galette\Tests\Fixtures\RecordingPHPMailer();
+        \Galette\Core\GaletteMail::setMailerFactory(fn() => $mailer);
+        $sent = 'An email has been sent to the borrower.';
+
+        $member_one = $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $this->app->handle(
+            $this->takeRequest(['date_begin' => $this->localDay(2), 'expected_return' => $this->localDay(3)])
+        );
+        $this->expectFlashData([
+            'success_detected' => [
+                sprintf('Test object is reserved from %1$s to %2$s.', $this->localDay(2), $this->localDay(3)),
+                $sent
+            ]
+        ]);
+        $this->assertCount(1, $mailer->sent);
+        $this->assertStringContainsString('You reserved Test object', $mailer->sent[0]['subject']);
+        $this->assertSame([$member_one->getEmail()], $mailer->sent[0]['recipients']);
+
+        $this->app->handle($this->takeRequest([]));
+        $this->expectFlashData(['success_detected' => ['You have just borrowed Test object :)', $sent]]);
+        $this->assertCount(2, $mailer->sent);
+        $this->assertStringContainsString('You borrowed Test object', $mailer->sent[1]['subject']);
+        $this->login->logout();
+
+        //late: staff can tell the borrower again
+        $rent = new LendRent($this->zdb, (int)$this->getObjectRentId());
+        $rent->setDateBegin((new DateTime('-10 days'))->format('Y-m-d H:i:s'));
+        $rent->setDateForecast((new DateTime('-2 days'))->format('Y-m-d'));
+        $rent->store();
+        $page = fn() => (string)$this->app->handle(
+            $this->createRequest(route_name: 'objectslend_object', route_args: ['id' => (string)$this->object_id])
+        )->getBody();
+        $notify = $this->createRequest(
+            route_name: 'objectslend_object_donotify',
+            route_args: ['id' => (string)$this->object_id],
+            method: 'POST'
+        );
+
+        $this->logSuperAdmin();
+        $this->assertStringContainsString('Send a late return notice', $page());
+        $response = $this->app->handle($notify);
+        $this->assertSame(
+            $this->routeparser->urlFor('objectslend_object', ['id' => (string)$this->object_id]),
+            $response->getHeaderLine('Location')
+        );
+        $this->expectFlashData(['success_detected' => ['A late return notice has been sent to the borrower.']]);
+        $this->assertCount(3, $mailer->sent);
+        $this->assertStringContainsString('should have been given back', $mailer->sent[2]['subject']);
+        $this->assertStringContainsString('Late return notice sent on ' . date('Y-m-d'), $page());
+        $this->login->logout();
+
+        //not by members
+        $this->logMember($this->dataAdherentOne());
+        $this->assertStringNotContainsString('late_notice', $page());
+        $this->assertSame(302, $this->app->handle($notify)->getStatusCode());
+        $this->assertCount(3, $mailer->sent);
+        $this->flash_data = [];
+    }
 }

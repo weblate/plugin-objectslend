@@ -17,12 +17,14 @@ use Galette\Core\Authentication;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
+use Galette\Core\Plugins\ConsoleCommandsProviderInterface;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\InstallableInterface;
 use Galette\Core\Plugins\MemberActionProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
 use Galette\Core\Plugins\PreferencesProviderInterface;
+use Galette\Core\Plugins\TextsProviderInterface;
 use Galette\Core\GalettePlugin;
 use Galette\Entity\Adherent;
 use GaletteObjectsLend\Entity\LendObject;
@@ -36,7 +38,7 @@ use GaletteObjectsLend\Repository\Objects;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 
-class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, DashboardProviderInterface, MemberActionProviderInterface, PreferencesProviderInterface, PermissionsProviderInterface
+class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, DashboardProviderInterface, MemberActionProviderInterface, PreferencesProviderInterface, PermissionsProviderInterface, TextsProviderInterface, ConsoleCommandsProviderInterface
 {
     #[Inject]
     private readonly Db $zdb; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
@@ -332,5 +334,35 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
             return 1.3;
         }
         return null;
+    }
+
+    /**
+     * Get default emails texts
+     *
+     * @return list<array{tref: string, tsubject: string, tbody: string, tcomment: string}>
+     */
+    public function getTexts(): array
+    {
+        return Notifier::getTexts();
+    }
+
+    /**
+     * Get patterns emails texts may use
+     *
+     * @return array<string, array{title: string, pattern: string}>
+     */
+    public function getTextsPatterns(): array
+    {
+        return Notifier::getPatterns();
+    }
+
+    /**
+     * Get console commands
+     *
+     * @return list<class-string<\Galette\Console\Command\AbstractCommand>>
+     */
+    public function getConsoleCommands(): array
+    {
+        return [Console\Reminders::class];
     }
 }

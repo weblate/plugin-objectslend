@@ -33,6 +33,8 @@ CREATE TABLE galette_lend_rents (
   adherent_id int(10) unsigned DEFAULT NULL,
   comments text NOT NULL,
   state tinyint(1) NOT NULL DEFAULT 2,
+  date_reminder date NULL DEFAULT NULL,
+  date_overdue_notice date NULL DEFAULT NULL,
   PRIMARY KEY (rent_id),
   KEY date_begin (date_begin),
   KEY object_state (object_id, state),

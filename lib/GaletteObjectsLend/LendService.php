@@ -137,6 +137,7 @@ class LendService
      * @param ?float     $amount        Amount to pay; only staff may change the one
      *                                  computed from the rent price and days
      * @param ?int       $payment_type  Payment type of the contribution
+     * @param ?LendRent  $rent          Set to the borrowing once it is stored
      *
      * @return ?Contribution Generated contribution, if any
      *
@@ -147,7 +148,8 @@ class LendService
         ?string $date_forecast = null,
         ?int $member_id = null,
         ?float $amount = null,
-        ?int $payment_type = null
+        ?int $payment_type = null,
+        ?LendRent &$rent = null
     ): ?Contribution {
         if (!$this->canTake()) {
             $this->refuse(
@@ -165,7 +167,7 @@ class LendService
             $amount = null;
         }
 
-        [, $contribution] = $this->inTransaction(fn(): array => $this->start(
+        [$rent, $contribution] = $this->inTransaction(fn(): array => $this->start(
             object: $this->lock((int)$object->getId()),
             member_id: (int)$member_id,
             date_forecast: $date_forecast,

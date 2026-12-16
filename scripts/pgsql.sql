@@ -71,6 +71,8 @@ CREATE TABLE galette_lend_rents (
     adherent_id integer,
     comments text NOT NULL,
     state smallint NOT NULL DEFAULT 2,
+    date_reminder date NULL DEFAULT NULL,
+    date_overdue_notice date NULL DEFAULT NULL,
     PRIMARY KEY (rent_id),
     CONSTRAINT galette_lend_rents_adherent_id_fkey FOREIGN KEY (adherent_id)
       REFERENCES galette_adherents (id_adh) ON DELETE SET NULL ON UPDATE CASCADE

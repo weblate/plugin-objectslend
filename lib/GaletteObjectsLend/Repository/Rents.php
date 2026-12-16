@@ -16,6 +16,8 @@ use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use Laminas\Db\Sql\Select;
 
+use function Safe\strtotime;
+
 /**
  * Rents repository
  *
@@ -137,6 +139,69 @@ class Rents
             ->where(['r.adherent_id' => $member_id])
             ->order(['r.date_begin', 'r.rent_id']);
         $this->whereCurrentReservation($select);
+
+        $rents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $rents[] = new LendRent($this->zdb, $row);
+        }
+        return $rents;
+    }
+
+    /**
+     * Get ongoing rents expected back tomorrow, whose borrower has not been reminded yet
+     *
+     * Rents started today are left out: their borrower knows.
+     *
+     * @return LendRent[]
+     */
+    public function getToRemind(): array
+    {
+        $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
+        $after = date('Y-m-d', strtotime('+2 days'));
+
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE, 'r')
+            ->where(['r.state' => LendRent::STATE_ONGOING]);
+        $select->where
+            ->isNull('r.date_end')
+            ->isNull('r.date_reminder')
+            ->lessThan('r.date_begin', $today)
+            ->greaterThanOrEqualTo('r.date_forecast', $tomorrow)
+            ->lessThan('r.date_forecast', $after);
+        $select->order('r.' . LendRent::PK);
+
+        $rents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $rents[] = new LendRent($this->zdb, $row);
+        }
+        return $rents;
+    }
+
+    /**
+     * Get ongoing rents not given back in time, whose borrower has to be told
+     *
+     * The expected return day is a borrow day: a rent is late from the next day
+     * on. Its borrower is told once, then again every $interval days.
+     *
+     * @param int $interval Days between two notices
+     *
+     * @return LendRent[]
+     */
+    public function getOverdueToNotify(int $interval): array
+    {
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE, 'r')
+            ->where(['r.state' => LendRent::STATE_ONGOING]);
+        $select->where
+            ->isNull('r.date_end')
+            ->lessThan('r.date_forecast', date('Y-m-d'))
+            ->nest()
+                ->isNull('r.date_overdue_notice')
+                ->or->lessThanOrEqualTo(
+                    'r.date_overdue_notice',
+                    date('Y-m-d', strtotime('-' . $interval . ' days'))
+                )
+            ->unnest();
+        $select->order('r.' . LendRent::PK);
 
         $rents = [];
         foreach ($this->zdb->execute($select) as $row) {
