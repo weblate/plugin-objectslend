@@ -10,8 +10,10 @@ declare(strict_types=1);
 
 namespace GaletteObjectsLend\Controllers;
 
+use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\PdfController as GPdfController;
+use Galette\Core\PluginControllerTrait;
 use GaletteObjectsLend\Controllers\Crud\ObjectsController;
 use GaletteObjectsLend\Filters\ObjectsList;
 use GaletteObjectsLend\Repository\Objects;
@@ -28,6 +30,14 @@ use Slim\Psr7\Response;
 
 class PdfController extends GPdfController
 {
+    use PluginControllerTrait;
+
+    /**
+     * @var array<string, mixed>
+     */
+    #[Inject("Plugin Galette Objects Lend")]
+    protected array $module_info;
+
     /**
      * Object lends print object
      *
