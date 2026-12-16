@@ -60,15 +60,38 @@
 {% endmacro %}
 
 {# Thumbnail, linked to the full size picture; no id for the default picture #}
-{% macro thumbnail(type, id, picture, alt, extra_class) %}
+{% macro thumbnail(type, id, picture, alt, extra_class, position, size) %}
     {% set args = id ? {"type": type, "id": id} : {"type": type} %}
+    {% if id and position %}
+        {% set args = args|merge({"position": position}) %}
+    {% endif %}
+    {% set width = picture.getOptimalThumbWidth() %}
+    {% set height = picture.getOptimalThumbHeight() %}
+    {% if size %}
+        {# largest side brought to size #}
+        {% set ratio = size / max(width, height) %}
+        {% set width = (width * ratio)|round %}
+        {% set height = (height * ratio)|round %}
+    {% endif %}
     <a href="{{ url_for("objectslend_photo", args|merge({"mode": "photo"})) }}" class="fullimage{% if extra_class %} {{ extra_class }}{% endif %}" title="{{ _T("Click to view fullsize image", "objectslend") }}">
         <img src="{{ url_for("objectslend_photo", args|merge({"mode": "thumbnail"})) }}"
             class="picture"
-            width="{{ picture.getOptimalThumbWidth() }}"
-            height="{{ picture.getOptimalThumbHeight() }}"
+            width="{{ width }}"
+            height="{{ height }}"
             alt="{{ alt }}"/>
     </a>
+{% endmacro %}
+
+{# Other photos of an object, as small thumbnails #}
+{% macro gallery(object) %}
+    {% set gallery = object.getGallery() %}
+    {% if gallery and gallery.count() > 0 %}
+        <div class="lend-gallery" style="display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0;">
+        {% for position, picture in gallery.getPictures() %}
+            {{ _self.thumbnail("object", object.getId(), picture, _T("Photo %number of %object", "objectslend")|replace({'%number': loop.index + 1, '%object': object.getName()}), null, position, 96) }}
+        {% endfor %}
+        </div>
+    {% endif %}
 {% endmacro %}
 
 {# Description and characteristics of an object; purchase price for staff only #}

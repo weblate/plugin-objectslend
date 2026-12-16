@@ -20,6 +20,7 @@ use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\Entity\LendLocation;
+use GaletteObjectsLend\Entity\ObjectGallery;
 use GaletteObjectsLend\Entity\ObjectPicture;
 use GaletteObjectsLend\Filters\ObjectsList;
 use Laminas\Db\ResultSet\ResultSet;
@@ -167,16 +168,21 @@ class Objects extends AbstractRepository
             }
 
             $pictures = [];
+            $galleries = [];
             foreach ($ids as $id) {
                 $picture = new ObjectPicture($id);
                 if ($picture->hasPicture()) {
                     $pictures[$id] = $picture;
                 }
+                $gallery = new ObjectGallery((int)$id);
+                if ($gallery->count() > 0) {
+                    $galleries[$id] = $gallery;
+                }
             }
             //a rolled back transaction cannot restore files: remove them once changes are committed,
             //unless the transaction belongs to the caller
             if (!$need_transaction) {
-                $this->removePictures($pictures);
+                $this->removePictures($pictures, $galleries);
             }
 
             $update = $this->zdb->update(LEND_PREFIX . self::TABLE);
@@ -194,7 +200,7 @@ class Objects extends AbstractRepository
 
             if ($need_transaction) {
                 $this->zdb->commit();
-                $this->removePictures($pictures);
+                $this->removePictures($pictures, $galleries);
             }
         } catch (\Throwable $e) {
             if ($need_transaction && $this->zdb->inTransaction()) {
@@ -207,13 +213,19 @@ class Objects extends AbstractRepository
     /**
      * Remove objects pictures files
      *
-     * @param array<int, ObjectPicture> $pictures Pictures, by object id
+     * @param array<int, ObjectPicture> $pictures  Main pictures, by object id
+     * @param array<int, ObjectGallery> $galleries Other photos, by object id
      */
-    private function removePictures(array $pictures): void
+    private function removePictures(array $pictures, array $galleries): void
     {
         foreach ($pictures as $id => $picture) {
             if (!$picture->delete()) {
                 Analog::log('Unable to remove picture for object #' . $id, Analog::ERROR);
+            }
+        }
+        foreach ($galleries as $id => $gallery) {
+            if (!$gallery->removeAll()) {
+                Analog::log('Unable to remove other photos for object #' . $id, Analog::ERROR);
             }
         }
     }

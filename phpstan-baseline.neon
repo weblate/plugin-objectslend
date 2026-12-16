@@ -1,7 +1,7 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "GaletteObjectsLend\\Controllers\\Crud\\ObjectsController\:\:doEdit\(\)" is 16, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteObjectsLend\\Controllers\\Crud\\ObjectsController\:\:doEdit\(\)" is 19, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php

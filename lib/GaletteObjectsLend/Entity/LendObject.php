@@ -78,6 +78,7 @@ class LendObject
     private ?string $location_name = null;
 
     private ?ObjectPicture $picture = null;
+    private ?ObjectGallery $gallery = null;
 
     /**
      * Default constructor
@@ -212,6 +213,7 @@ class LendObject
                 $this->zdb->beginTransaction();
             }
             $picture = $this->getPicture();
+            $gallery = $this->getGallery();
             //remove rents
             $update = $this->zdb->update(LEND_PREFIX . self::TABLE)
                     ->set([LendRent::PK => null])
@@ -238,6 +240,9 @@ class LendObject
         if ($picture->hasPicture() && !$picture->delete()) {
             Analog::log('Unable to remove picture for object #' . $this->object_id, Analog::ERROR);
         }
+        if ($gallery !== null && !$gallery->removeAll()) {
+            Analog::log('Unable to remove other photos for object #' . $this->object_id, Analog::ERROR);
+        }
     }
 
     /**
@@ -250,6 +255,7 @@ class LendObject
         $this->object_id = null;
         $this->rent_id = null;
         $this->picture = null;
+        $this->gallery = null;
         $this->store();
     }
 
@@ -504,6 +510,17 @@ class LendObject
     public function getPicture(): ObjectPicture
     {
         return $this->picture ??= new ObjectPicture($this->object_id);
+    }
+
+    /**
+     * Get other photos; null for an object not stored yet
+     */
+    public function getGallery(): ?ObjectGallery
+    {
+        if ($this->object_id === null) {
+            return null;
+        }
+        return $this->gallery ??= new ObjectGallery($this->object_id);
     }
 
     /**

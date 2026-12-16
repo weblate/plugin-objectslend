@@ -564,6 +564,22 @@ class ObjectsController extends AbstractPluginController
                     );
                 }
             }
+
+            // other photos: removed first, to make room for new ones
+            $gallery = $object->getGallery() ?? throw new \LogicException('Stored object has no id.');
+            $del_pictures = array_map(intval(...), (array)($post['del_pictures'] ?? []));
+            if ($del_pictures !== [] && !$gallery->remove($del_pictures)) {
+                $error_detected[] = _T("Delete failed", "objectslend");
+            }
+            $error_detected = array_merge(
+                $error_detected,
+                $gallery->add(
+                    request_files: $request->getUploadedFiles(),
+                    key: 'pictures',
+                    preferences: $this->preferences,
+                    maxlength: (new LendPreferences($this->preferences))->getUploadSize()
+                )
+            );
         } else {
             $error_detected[] = _T("Something went wrong saving object :(", "objectslend");
         }

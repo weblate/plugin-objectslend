@@ -164,6 +164,46 @@
                     </div>
                 </div>
 
+                {% set gallery = object.getGallery() %}
+                <div class="ui segment">
+                    <div class="ui small header">
+                        {{ _T("Other photos", "objectslend") }}
+                        <span>
+                            {% include "components/forms/max_size.html.twig" with {
+                                max_size: olendsprefs.getUploadSize(),
+                                input_id: "pictures_file"
+                            } %}
+                        </span>
+                    </div>
+                {% if gallery and gallery.count() > 0 %}
+                    <div class="lend-gallery" style="display: flex; flex-wrap: wrap; gap: 1em; margin-bottom: 1em;">
+                    {% for position, other in gallery.getPictures() %}
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: .5em;">
+                            {{ lend.thumbnail("object", object.getId(), other, _T("Photo %number of %object", "objectslend")|replace({'%number': loop.index + 1, '%object': object.getName()}), null, position, 72) }}
+                            <div class="ui checkbox">
+                                <input type="checkbox" name="del_pictures[]" id="del_pictures_{{ position }}" value="{{ position }}" form="objectform"/>
+                                <label for="del_pictures_{{ position }}">{{ _T("Delete") }}</label>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+                    <div class="ui form">
+                        <div class="field">
+                            <div class="ui fluid file action input">
+                                <input id="pictures_file" type="file" name="pictures[]" multiple accept="image/jpeg,image/png,image/gif,image/webp" form="objectform" aria-describedby="pictures_file-tip"/>
+                                <label for="pictures_file" class="ui button">
+                                    <i class="blue images icon" aria-hidden="true"></i>
+                                    {{ _T("Add photos", "objectslend") }}
+                                </label>
+                            </div>
+                        </div>
+                        <p class="ui small text">
+                            {{ _T("Up to %count photos, shown on the object page after the main one.", "objectslend")|replace({'%count': constant('GaletteObjectsLend\\Entity\\ObjectGallery::MAX_PICTURES')}) }}
+                        </p>
+                    </div>
+                </div>
+
         {% if object.getId() %}
                 <div class="ui segment">
                     <a

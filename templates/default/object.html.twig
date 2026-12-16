@@ -32,6 +32,8 @@
                     </div>
                 </div>
 
+                {{ lend.gallery(object) }}
+
                 {{ lend.objectDetails(object) }}
 
                 {% if can_lend and object.getLocationName() is not null %}
