@@ -17,11 +17,14 @@ use Galette\Core\Authentication;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
+use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\InstallableInterface;
+use Galette\Core\Plugins\MemberActionProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
 use Galette\Core\Plugins\PreferencesProviderInterface;
 use Galette\Core\GalettePlugin;
+use Galette\Entity\Adherent;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendRent;
@@ -33,7 +36,7 @@ use GaletteObjectsLend\Repository\Objects;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 
-class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, PreferencesProviderInterface, PermissionsProviderInterface
+class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, DashboardProviderInterface, MemberActionProviderInterface, PreferencesProviderInterface, PermissionsProviderInterface
 {
     #[Inject]
     private readonly Db $zdb; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
@@ -110,6 +113,13 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
             ]
         ];
 
+        if ($this->hasOwnBorrowings()) {
+            $menus['galetteplugin_objectslends']['items'][] = [
+                'label' => _T("My borrowings", "objectslend"),
+                'route' => $this->borrowingsRoute((int)$this->login->id)
+            ];
+        }
+
         if ($this->accessControl->can('objectslend:lend')) {
             $objects = new Objects(zdb: $this->zdb, preferences: $this->preferences, login: $this->login);
             $nb_overdue = $objects->countOverdue();
@@ -163,6 +173,103 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
         }
 
         return $menus;
+    }
+
+    /**
+     * Can logged-in user borrow objects themselves? Superadmin is no member
+     */
+    private function hasOwnBorrowings(): bool
+    {
+        return $this->login->isLogged() && !$this->login->isSuperAdmin() && $this->login->id !== null;
+    }
+
+    /**
+     * Route to the borrowings page of a member
+     *
+     * @param int $member_id Member ID
+     *
+     * @return array<string, mixed>
+     */
+    private function borrowingsRoute(int $member_id): array
+    {
+        return [
+            'name' => 'objectslend_member_borrowings',
+            'args' => ['id' => $member_id]
+        ];
+    }
+
+    /**
+     * Get current logged-in user dashboards
+     *
+     * @return array<int, string|array<string,mixed>>
+     */
+    public function getMyDashboards(): array
+    {
+        if (!$this->hasOwnBorrowings()) {
+            return [];
+        }
+        return [
+            [
+                'label' => _T("My borrowings", "objectslend"),
+                'route' => $this->borrowingsRoute((int)$this->login->id),
+                'icon' => 'package'
+            ]
+        ];
+    }
+
+    /**
+     * Get dashboards
+     *
+     * @return array<int, string|array<string,mixed>>
+     */
+    public function getDashboards(): array
+    {
+        return [];
+    }
+
+    /**
+     * Get member actions in members list
+     *
+     * @param Adherent $member Member
+     *
+     * @return array<int, string|array<string,mixed>>
+     */
+    public function getListActions(Adherent $member): array
+    {
+        return [];
+    }
+
+    /**
+     * Get member actions on member card, shown to staff only: borrowings, for staff lending objects
+     *
+     * Members reach their own from the dashboard and the menu.
+     *
+     * @param Adherent $member Member
+     *
+     * @return array<int, string|array<string,mixed>>
+     */
+    public function getDetailedActions(Adherent $member): array
+    {
+        if ($member->id === null || !$this->accessControl->can('objectslend:lend')) {
+            return [];
+        }
+        return [
+            [
+                'label' => _T("Borrowed objects", "objectslend"),
+                'route' => $this->borrowingsRoute((int)$member->id),
+                'icon' => 'briefcase grey'
+            ]
+        ];
+    }
+
+    /**
+     * Get member batch actions
+     *
+     * @return array<int, string|array<string,mixed>>
+     */
+    public function getBatchActions(): array
+    {
+        return [];
     }
 
     /**

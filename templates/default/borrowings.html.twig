@@ -1,0 +1,95 @@
+{#
+ # This file is part of Galette Objects Lend plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2013-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    <div class="ui top attached yellow segment">
+        <h2 class="ui medium header">{{ _T("Borrowed objects", "objectslend") }}</h2>
+    </div>
+    <div class="ui bottom attached segment">
+    {% if objects|length == 0 %}
+        <p>{{ _T("No object is currently borrowed.", "objectslend") }}</p>
+        <a class="ui labeled icon button" href="{{ url_for("objectslend_objects") }}">
+            <i class="briefcase icon" aria-hidden="true"></i>
+            {{ _T("Objects list", "objectslend") }}
+        </a>
+    {% else %}
+        <table class="ui striped table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _T("Object", "objectslend") }}</th>
+                    <th scope="col">{{ _T("Since", "objectslend") }}</th>
+                    <th scope="col">{{ _T("Return", "objectslend") }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for object in objects %}
+                <tr>
+                    <td data-col-label="{{ _T("Object", "objectslend") }}">
+                        <strong>{{ object.getName() }}</strong>
+                        {% if object.isOverdue() %}
+                            <span class="ui red label">{{ _T("Overdue", "objectslend") }}</span>
+                        {% endif %}
+                    </td>
+                    <td data-col-label="{{ _T("Since", "objectslend") }}">{{ object.getDateBegin() }}</td>
+                    <td data-col-label="{{ _T("Return", "objectslend") }}">
+                        {% if object.isOverdue() %}<span class="ui red text"><strong>{{ object.getDateForecast() }}</strong></span>{% else %}{{ object.getDateForecast() }}{% endif %}
+                    </td>
+                    <td class="right aligned collapsing">
+                    {% if returnable[object.getId()] %}
+                        {% if quick_return %}
+                            <form method="post" action="{{ url_for("objectslend_object_doreturn", {"id": object.getId()}) }}">
+                                <input type="hidden" name="borrowings_of" value="{{ member.id }}"/>
+                                <button type="submit" class="ui small orange labeled icon button">
+                                    <i class="share icon" aria-hidden="true"></i>
+                                    {{ _T("Give back", "objectslend") }}
+                                    <span class="visually-hidden">{{ object.getName() }}</span>
+                                </button>
+                            </form>
+                        {% else %}
+                            <a class="ui small orange labeled icon button" href="{{ url_for("objectslend_object_take", {"action": "return", "id": object.getId()}) }}">
+                                <i class="share icon" aria-hidden="true"></i>
+                                {{ _T("Give back", "objectslend") }}
+                                <span class="visually-hidden">{{ object.getName() }}</span>
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    </div>
+
+    {% if returned|length > 0 %}
+    <div class="ui top attached segment">
+        <h2 class="ui medium header">{{ _T("Returned objects", "objectslend") }}</h2>
+    </div>
+    <div class="ui bottom attached segment">
+        <table class="ui striped table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _T("Object", "objectslend") }}</th>
+                    <th scope="col">{{ _T("Begin", "objectslend") }}</th>
+                    <th scope="col">{{ _T("End", "objectslend") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for rent in returned %}
+                <tr>
+                    <td data-col-label="{{ _T("Object", "objectslend") }}">{{ rent.getObjectName() }}</td>
+                    <td data-col-label="{{ _T("Begin", "objectslend") }}">{{ rent.getDateBegin() }}</td>
+                    <td data-col-label="{{ _T("End", "objectslend") }}">{{ rent.getDateEnd() }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+{% endblock %}

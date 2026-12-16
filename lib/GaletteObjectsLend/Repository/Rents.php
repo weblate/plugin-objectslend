@@ -12,6 +12,7 @@ namespace GaletteObjectsLend\Repository;
 
 use Galette\Core\Db;
 use Galette\Entity\Adherent;
+use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use Laminas\Db\Sql\Select;
 
@@ -54,6 +55,32 @@ class Rents
         if ($only_last === true) {
             $select->offset(0)->limit(1);
         }
+
+        $rents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $rents[] = new LendRent($this->zdb, $row);
+        }
+        return $rents;
+    }
+
+    /**
+     * Get objects a member has borrowed and returned, most recent first
+     *
+     * @param int $member_id Member ID
+     *
+     * @return LendRent[]
+     */
+    public function getReturnedBy(int $member_id): array
+    {
+        $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE, 'r')
+            ->join(
+                name: ['o' => PREFIX_DB . LEND_PREFIX . LendObject::TABLE],
+                on: 'o.' . LendObject::PK . ' = r.object_id',
+                columns: ['object_name' => 'name']
+            )
+            ->where(['r.adherent_id' => $member_id])
+            ->order('r.date_begin desc');
+        $select->where->isNotNull('r.date_end');
 
         $rents = [];
         foreach ($this->zdb->execute($select) as $row) {

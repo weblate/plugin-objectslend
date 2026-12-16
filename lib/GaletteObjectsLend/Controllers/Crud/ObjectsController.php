@@ -919,6 +919,16 @@ class ObjectsController extends AbstractPluginController
             );
         }
 
+        //back to the borrowings page the object was returned from
+        if (is_numeric($post['borrowings_of'] ?? null)) {
+            return $response
+                ->withStatus(301)
+                ->withHeader(
+                    'Location',
+                    $this->routeparser->urlFor('objectslend_member_borrowings', ['id' => (string)(int)$post['borrowings_of']])
+                );
+        }
+
         return $response
             ->withStatus(301)
             ->withHeader(

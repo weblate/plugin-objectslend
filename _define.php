@@ -58,7 +58,9 @@ return new PluginDefinition(
         'objectslend_filter_objects'        => 'member',
         'objectslend_object_take'           => 'member',
         'objectslend_object_dotake'         => 'member',
-        'objectslend_object_doreturn'       => 'member'
+        'objectslend_object_doreturn'       => 'member',
+        //own ones, or any member ones for staff lending objects
+        'objectslend_member_borrowings'     => 'member'
     ],
     dbver: 1.4
 );

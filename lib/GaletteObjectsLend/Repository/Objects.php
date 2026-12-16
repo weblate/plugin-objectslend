@@ -273,6 +273,27 @@ class Objects extends AbstractRepository
     }
 
     /**
+     * Get objects a member currently holds, first expected back first
+     *
+     * @param int $member_id Member ID
+     *
+     * @return LendObject[]
+     */
+    public function getBorrowedBy(int $member_id): array
+    {
+        $select = $this->buildBaseSelect();
+        $select->where->equalTo('r.adherent_id', $member_id);
+        $select->where->isNotNull('o.' . LendRent::PK);
+        $select->order(['r.date_forecast', 'r.date_begin']);
+
+        $objects = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $objects[] = new LendObject($this->zdb, $row);
+        }
+        return $objects;
+    }
+
+    /**
      * Count borrowed objects not returned at their expected return date
      */
     public function countOverdue(): int
