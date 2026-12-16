@@ -51,6 +51,7 @@ return new PluginDefinition(
         'objectslend_remove_object'         => 'objectslend:remove',
         'objectslend_doremove_object'       => 'objectslend:remove',
         'objectslend_remove_objects'        => 'objectslend:remove',
+        'objectslend_objects_overdue'       => 'objectslend:lend',
         'objectslend_show_object_lend'      => 'objectslend:lend',
         //members borrow and give back objects, as plugin preferences allow
         'objectslend_objects'               => 'member',

@@ -1126,6 +1126,51 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Staff is told about objects not returned on time, and can list them
+     */
+    public function testOverdue(): void
+    {
+        $this->setPrefs(member_rent: true);
+        $rent = new LendRent($this->zdb);
+        $rent->setObjectId($this->object_id);
+        $rent->setAdherentId($this->getMemberOne()->id);
+        $rent->setDateBegin((new DateTime('-10 days'))->format('Y-m-d H:i:s'));
+        $rent->setDateForecast((new DateTime('-2 days'))->format('Y-m-d'));
+        $this->storeCurrentRent($rent);
+
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
+        $this->assertStringContainsString('1 object has not been returned on time', $body);
+        $this->assertStringContainsString('<span class="ui red label">Overdue</span>', $body);
+        $this->assertStringContainsString('Overdue borrowings (1)', $body);
+        $overdue_url = $this->routeparser->urlFor('objectslend_objects_overdue');
+        $this->assertStringContainsString('href="' . $overdue_url . '"', $body);
+
+        //menu link filters the list, the warning is no longer needed
+        $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects_overdue'))->getBody();
+        $this->assertSame(
+            \GaletteObjectsLend\Repository\Objects::AVAILABILITY_OVERDUE,
+            $this->session->plugin_objectslend_objects_filter->availability_filter
+        );
+        $this->assertStringNotContainsString('has not been returned on time', $body);
+        $this->assertStringContainsString('Test object', $body);
+
+        //search form resets it
+        $request = $this->createRequest(route_name: 'objectslend_filter_objects', method: 'POST')
+            ->withParsedBody(['filter_str' => '', 'availability_filter' => '']);
+        $this->assertSame(301, $this->app->handle($request)->getStatusCode());
+        $this->assertNull($this->session->plugin_objectslend_objects_filter->availability_filter);
+
+        //members are not told
+        $this->login->logout();
+        $this->logMember($this->dataAdherentOne());
+        $body = (string)$this->app->handle($this->createRequest(route_name: 'objectslend_objects'))->getBody();
+        $this->assertStringNotContainsString('has not been returned on time', $body);
+        $this->assertStringNotContainsString('Overdue borrowings', $body);
+        $this->assertStringContainsString('<span class="ui red label">Overdue</span>', $body);
+    }
+
+    /**
      * Members are granted management pages from the plugin permissions
      */
     public function testPermissions(): void

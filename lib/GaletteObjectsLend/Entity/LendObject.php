@@ -563,6 +563,16 @@ class LendObject
     }
 
     /**
+     * Is the object still borrowed after the expected return day of its current rent?
+     */
+    public function isOverdue(): bool
+    {
+        return $this->rent_id !== null
+            && $this->date_forecast !== null
+            && substr($this->date_forecast, 0, 10) < date('Y-m-d');
+    }
+
+    /**
      * Get ID of the member holding the object
      */
     public function getIdAdh(): ?int

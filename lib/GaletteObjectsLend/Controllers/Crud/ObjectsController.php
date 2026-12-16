@@ -132,7 +132,7 @@ class ObjectsController extends AbstractPluginController
      */
     #[Route(
         name: 'objectslend_objects',
-        pattern: '/objects[/{option:page|order|category}/{value:\d+}]'
+        pattern: '/objects[/{option:page|order|category|availability}/{value:\d+}]'
     )]
     public function list(Request $request, Response $response, ?string $option = null, int|string|null $value = null): Response
     {
@@ -152,6 +152,9 @@ class ObjectsController extends AbstractPluginController
                         $value = null;
                     }
                     $filters->category_filter = $value;
+                    break;
+                case 'availability':
+                    $filters->availability_filter = $value == 0 ? null : $value;
                     break;
             }
         }
@@ -201,10 +204,27 @@ class ObjectsController extends AbstractPluginController
                 'olendsprefs' => $lendsprefs,
                 'time' => time(),
                 'module_id' => $this->getModuleId(),
-                'categories' => $categories_list
+                'categories' => $categories_list,
+                'nb_overdue' => $this->accessControl->can('objectslend:lend') ? $objects->countOverdue() : 0
             ]
         );
         return $response;
+    }
+
+    /**
+     * Objects not returned on time, from their own menu entry
+     *
+     * @param Request  $request  PSR Request
+     * @param Response $response PSR Response
+     */
+    #[Route(
+        name: 'objectslend_objects_overdue',
+        pattern: '/objects/overdue'
+    )]
+    public function overdue(Request $request, Response $response): Response
+    {
+        //a route of its own, or the objects list menu entry would be highlighted as well
+        return $this->list(request: $request, response: $response, option: 'availability', value: Objects::AVAILABILITY_OVERDUE);
     }
 
     /**
@@ -238,6 +258,10 @@ class ObjectsController extends AbstractPluginController
             //category, empty for all
             if (isset($post['category_filter'])) {
                 $filters->category_filter = $post['category_filter'] === '' ? null : $post['category_filter'];
+            }
+            //availability, empty for all
+            if (isset($post['availability_filter'])) {
+                $filters->availability_filter = $post['availability_filter'] === '' ? null : $post['availability_filter'];
             }
             //activity to filter
             if (isset($post['active_filter'])) {

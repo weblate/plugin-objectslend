@@ -23,6 +23,7 @@ use GaletteObjectsLend\Entity\LendLocation;
 use GaletteObjectsLend\Entity\ObjectPicture;
 use GaletteObjectsLend\Filters\ObjectsList;
 use Laminas\Db\ResultSet\ResultSet;
+use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Select;
 
 /**
@@ -58,6 +59,11 @@ class Objects extends AbstractRepository
     public const int ORDERBY_FDATE = 7;
     public const int ORDERBY_MEMBER = 8;
     public const int ORDERBY_CATEGORY = 9;
+
+    public const int AVAILABILITY_AVAILABLE = 1;
+    public const int AVAILABILITY_BORROWED = 2;
+    public const int AVAILABILITY_OVERDUE = 3;
+    public const int AVAILABILITY_MAINTENANCE = 4;
 
     /** @var ObjectsList */
     protected \Galette\Core\Pagination $filters;
@@ -267,6 +273,36 @@ class Objects extends AbstractRepository
     }
 
     /**
+     * Count borrowed objects not returned at their expected return date
+     */
+    public function countOverdue(): int
+    {
+        $select = $this->zdb->select(LEND_PREFIX . self::TABLE, 'o');
+        $select->columns(['count' => new Expression('COUNT(1)')]);
+        $select->join(
+            name: ['r' => PREFIX_DB . LEND_PREFIX . LendRent::TABLE],
+            on: 'o.' . LendRent::PK . '=r.' . LendRent::PK,
+            columns: []
+        );
+        $this->whereOverdue($select);
+        return (int)$this->zdb->execute($select)->current()['count'];
+    }
+
+    /**
+     * Keep objects whose current rent should have ended before today
+     *
+     * The expected return day is a borrow day: an object is late from the next day on.
+     *
+     * @param Select $select Statement, rents joined as r
+     */
+    private function whereOverdue(Select $select): void
+    {
+        $select->where
+            ->isNotNull('o.' . LendRent::PK)
+            ->lessThan('r.date_forecast', date('Y-m-d'));
+    }
+
+    /**
      * Builds the SELECT statement
      */
     protected function buildSelect(): Select
@@ -341,6 +377,23 @@ class Objects extends AbstractRepository
                     ->or
                     ->equalTo('c.is_active', 0)
                 ->unnest();
+        }
+
+        switch ($this->filters->availability_filter) {
+            case self::AVAILABILITY_AVAILABLE:
+                $select->where
+                    ->isNull('o.' . LendRent::PK)
+                    ->equalTo('o.in_maintenance', 0);
+                break;
+            case self::AVAILABILITY_BORROWED:
+                $select->where->isNotNull('o.' . LendRent::PK);
+                break;
+            case self::AVAILABILITY_OVERDUE:
+                $this->whereOverdue($select);
+                break;
+            case self::AVAILABILITY_MAINTENANCE:
+                $select->where->equalTo('o.in_maintenance', 1);
+                break;
         }
 
         if ($this->filters->category_filter === -1) {

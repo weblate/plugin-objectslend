@@ -129,6 +129,17 @@
 {% endblock %}
 
 {% block search %}
+    {% set overdue = constant('GaletteObjectsLend\\Repository\\Objects::AVAILABILITY_OVERDUE') %}
+    {% if nb_overdue > 0 and filters.availability_filter != overdue %}
+        <div class="ui warning icon message">
+            <i class="clock outline icon" aria-hidden="true"></i>
+            <div class="content">
+                <a href="{{ url_for("objectslend_objects_overdue") }}">
+                    {{ _Tn("%1$d object has not been returned on time", "%1$d objects have not been returned on time", nb_overdue, "objectslend")|format(nb_overdue) }}
+                </a>
+            </div>
+        </div>
+    {% endif %}
     <form id="filtre" method="POST" action="{{ url_for("objectslend_filter_objects") }}" class="ui form filters">
         <div class="ui secondary yellow segment">
             <div class="{% if categories|length > 0 %}three{% else %}two{% endif %} fields">
@@ -167,7 +178,16 @@
                     </div>
                 {% endif %}
             </div>
-            <div class="two fields last-child">
+            <div class="three fields last-child">
+                <div class="field">
+                    <label for="availability_filter">{{ _T("Availability:", "objectslend") }}</label>
+                    <select name="availability_filter" id="availability_filter" class="ui dropdown nochosen">
+                        <option value="">{{ _T("All") }}</option>
+                        {% for key, value in availability_filter_options %}
+                            <option value="{{ key }}"{% if key == filters.availability_filter %} selected="selected"{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 {{ lend.triStateFilter('active_filter', 'active', _T("Active:", "objectslend"), filters.active_filter, {dc: constant('GaletteObjectsLend\\Repository\\Objects::ALL_OBJECTS'), yes: constant('GaletteObjectsLend\\Repository\\Objects::ACTIVE_OBJECTS'), no: constant('GaletteObjectsLend\\Repository\\Objects::INACTIVE_OBJECTS')}) }}
                 {{ lend.filterButtons() }}
             </div>
@@ -233,7 +253,9 @@
                 </td>
             {% endif %}
             <td data-col-label="{{ _T("Availability", "objectslend") }}">
-                {% if object.getRentId() %}
+                {% if object.isOverdue() %}
+                    <span class="ui red label">{{ _T("Overdue", "objectslend") }}</span>
+                {% elseif object.getRentId() %}
                     <span class="ui orange label">{{ _T("Borrowed", "objectslend") }}</span>
                 {% elseif object.isInMaintenance() %}
                     <span class="ui grey label">{{ _T("In maintenance", "objectslend") }}</span>
@@ -251,7 +273,7 @@
             </td>
             {% if filled.date_forecast %}
                 <td class="center collapsing" data-col-label="{{ _T("Return", "objectslend") }}">
-                    {{ object.getDateForecast() }}
+                    {% if object.isOverdue() %}<span class="ui red text"><strong>{{ object.getDateForecast() }}</strong></span>{% else %}{{ object.getDateForecast() }}{% endif %}
                 </td>
             {% endif %}
             {% if can('objectslend:edit') %}

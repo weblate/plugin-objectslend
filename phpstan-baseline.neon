@@ -13,7 +13,7 @@ parameters:
 			path: lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteObjectsLend\\Controllers\\Crud\\ObjectsController\:\:filter\(\)" is 18, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteObjectsLend\\Controllers\\Crud\\ObjectsController\:\:filter\(\)" is 23, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php

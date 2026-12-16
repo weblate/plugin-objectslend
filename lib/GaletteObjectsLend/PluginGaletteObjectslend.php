@@ -16,6 +16,7 @@ use Galette\Access\Permission;
 use Galette\Core\Authentication;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\Preferences;
 use Galette\Core\Plugins\InstallableInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
@@ -24,6 +25,7 @@ use Galette\Core\GalettePlugin;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendCategory;
 use GaletteObjectsLend\Entity\LendRent;
+use GaletteObjectsLend\Repository\Objects;
 
 /**
  * Plugin Galette Objects Lend
@@ -37,6 +39,8 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
     private readonly Db $zdb; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
     #[Inject]
     private readonly Login $login; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
+    #[Inject]
+    private readonly Preferences $preferences; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
     #[Inject]
     private readonly AccessControl $accessControl; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
 
@@ -105,6 +109,19 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
                 ],
             ]
         ];
+
+        if ($this->accessControl->can('objectslend:lend')) {
+            $objects = new Objects(zdb: $this->zdb, preferences: $this->preferences, login: $this->login);
+            $nb_overdue = $objects->countOverdue();
+            $menus['galetteplugin_objectslends']['items'][] = [
+                'label' => $nb_overdue > 0
+                    ? sprintf(_T("Overdue borrowings (%1\$d)", "objectslend"), $nb_overdue)
+                    : _T("Overdue borrowings", "objectslend"),
+                'route' => [
+                    'name' => 'objectslend_objects_overdue'
+                ]
+            ];
+        }
 
         if ($this->accessControl->can('objectslend:configure')) {
             $menus['galetteplugin_objectslends']['items'][] = [
