@@ -143,7 +143,8 @@ class LendService extends GaletteTestCase
             lendsprefs: new LendPreferences($this->preferences),
             factory: $this->container->get(\Galette\Core\ObjectFactory::class),
             access: $this->container->get(\Galette\Access\AccessControl::class),
-            emitter: $this->emitter
+            emitter: $this->emitter,
+            currency: $this->container->get(\Galette\Util\Currency::class)
         );
     }
 
@@ -170,6 +171,41 @@ class LendService extends GaletteTestCase
         $object->setPricePerDay(price_per_day: true);
         $this->assertSame(7.5, $service->getAmount($object, 3));
         $this->assertSame(2.5, $service->getAmount($object, 0));
+    }
+
+    /**
+     * Amount is what can be paid in the currency, whatever the decimals of the stored price are
+     */
+    public function testAmountCurrency(): void
+    {
+        $member = $this->getMemberOne();
+        $this->logSuperAdmin();
+        $this->preferences->pref_currency = 'XPF';
+        $service = $this->getService();
+
+        $object = new LendObject($this->zdb);
+        $object->setRentPrice(2.4);
+        $this->assertSame(2.0, $service->getAmount($object, 3));
+        //days are counted before rounding
+        $object->setPricePerDay(price_per_day: true);
+        $this->assertSame(7.0, $service->getAmount($object, 3));
+
+        try {
+            $service->take(
+                object: $service->getObject($this->object_id),
+                member_id: $member->id,
+                amount: 12.5
+            );
+            $this->fail('Take should have failed');
+        } catch (LendException $e) {
+            $this->assertSame('Decimals are not allowed in amounts', $e->getMessage());
+        }
+        $this->assertSame(0, $this->countContributions());
+
+        //object price is 3.5, set with another currency
+        $contribution = $service->take($service->getObject($this->object_id), member_id: $member->id);
+        $this->assertInstanceOf(\Galette\Entity\Contribution::class, $contribution);
+        $this->assertSame(4.0, $contribution->amount);
     }
 
     /**

@@ -15,6 +15,7 @@ use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Logo;
 use Galette\Core\Preferences;
+use Galette\Util\Currency;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Repository\Rents;
 use Slim\Routing\RouteParser;
@@ -45,13 +46,15 @@ class PdfObject extends Pdf
      * @param I18n        $i18n        I18n instance
      * @param Logo        $logo        Logo instance
      * @param RouteParser $routeparser Route parser, for the object page URL
+     * @param Currency    $currency    Currency of the instance
      */
     public function __construct(
         private readonly Db $zdb,
         Preferences $prefs,
         I18n $i18n,
         Logo $logo,
-        private readonly RouteParser $routeparser
+        private readonly RouteParser $routeparser,
+        private readonly Currency $currency
     ) {
         parent::__construct($prefs, $i18n, $logo);
         //TRANS: this is a filename
@@ -144,18 +147,18 @@ class PdfObject extends Pdf
             $this->addLine(_T("Serial number", "objectslend"), $object->getSerialNumber(), $wpic);
         }
         if ($object->getPrice() > 0) {
-            $this->addLine(_T("Price", "objectslend"), $this->formatNumber($object->getPrice(), 2), $wpic);
+            $this->addLine(_T("Price", "objectslend"), $this->currency->format($object->getPrice()), $wpic);
         }
         if ($object->getRentPrice() > 0) {
             $this->addLine(
                 _T("Borrow price", "objectslend"),
-                $this->formatNumber($object->getRentPrice(), 2)
+                $this->currency->format($object->getRentPrice())
                     . ($object->isPricePerDay() ? ' ' . _T("(per day)", "objectslend") : ''),
                 $wpic
             );
         }
         if ($object->getDeposit() > 0) {
-            $this->addLine(_T("Deposit", "objectslend"), $this->formatNumber($object->getDeposit(), 2), $wpic);
+            $this->addLine(_T("Deposit", "objectslend"), $this->currency->format($object->getDeposit()), $wpic);
         }
         if ($object->getDimension() !== '') {
             $this->addLine(_T("Dimensions", "objectslend"), $object->getDimension(), $wpic);

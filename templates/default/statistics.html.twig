@@ -211,7 +211,7 @@
                                 {% endif %}
                             </td>
                             <td data-col-label="{{ _T("Objects", "objectslend") }}" class="right aligned">{{ category.objects }}</td>
-                            <td data-col-label="{{ _T("Value", "objectslend") }}" class="right aligned">{{ category.value|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}</td>
+                            <td data-col-label="{{ _T("Value", "objectslend") }}" class="right aligned">{{ category.value|amount }}</td>
                             <td data-col-label="{{ _T("Borrowings", "objectslend") }}" class="right aligned">{{ category.borrowings }}</td>
                             <td data-col-label="{{ _T("Usage rate", "objectslend") }}" class="right aligned">{{ category.rate }} %</td>
                         </tr>

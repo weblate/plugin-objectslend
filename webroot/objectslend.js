@@ -57,10 +57,18 @@ var _lendTakeForm = function() {
     var _amountChanged = false;
     var _rentPrice = parseFloat($form.data('rent-price')) || 0;
     var _perDay = $form.data('per-day') === 1;
-    var _formatter = new Intl.NumberFormat(String($form.data('locale')).replace('_', '-'), {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
+    //decimals of the currency: amounts are rounded to what can be paid, as the server does
+    var _digits = parseInt($form.data('digits'), 10);
+    var _format = {
+        minimumFractionDigits: _digits,
+        maximumFractionDigits: _digits
+    };
+    var _currency = $form.data('currency');
+    if (_currency) {
+        _format.style = 'currency';
+        _format.currency = _currency;
+    }
+    var _formatter = new Intl.NumberFormat(String($form.data('locale')).replace('_', '-'), _format);
 
     var _date = function(iso) {
         var parts = String(iso).split('-');
@@ -99,12 +107,14 @@ var _lendTakeForm = function() {
 
         _toggleReserve(begin.getTime() !== _today().getTime());
 
-        var amount = _perDay ? Math.round(_rentPrice * days * 100) / 100 : _rentPrice;
+        var precision = Math.pow(10, _digits);
+        //toPrecision() drops the noise of decimals, such as 14.499999999999998 for 0.145 * 100
+        var amount = Math.round((_rentPrice * (_perDay ? days : 1) * precision).toPrecision(15)) / precision;
         var $days = $('#rent_days_text');
         $days.text(String($days.data('template')).replace('%days', days));
         $('#amount_text').text(_formatter.format(amount));
         if ($amount.length && !_amountChanged) {
-            $amount.val(amount.toFixed(2));
+            $amount.val(amount);
         }
     };
 

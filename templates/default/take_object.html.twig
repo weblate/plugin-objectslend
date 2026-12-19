@@ -7,8 +7,6 @@
 {% extends 'page.html.twig' %}
 {% import "@PluginGaletteObjectslend/macros.twig" as lend %}
 
-{% set number_format = {fraction_digit: 2} %}
-
 {% block content %}
 <form
     action="{% if takeorgive == 'take' %}{{ url_for("objectslend_object_dotake", {"id": object.getId()}) }}{% else %}{{ url_for("objectslend_object_doreturn", {"id": object.getId()}) }}{% endif %}"
@@ -19,7 +17,9 @@
 {% if takeorgive == 'take' %}
     data-rent-price="{{ object.getRentPrice() }}"
     data-per-day="{{ object.isPricePerDay() ? 1 : 0 }}"
-    data-locale="{{ i18n.getWebID() }}"
+    data-locale="{{ i18n.getLongID(true) }}"
+    data-currency="{{ currency.getCode() }}"
+    data-digits="{{ currency.getInputDigits() }}"
     data-available="{{ available_now ? 1 : 0 }}"
     data-today="{{ "now"|date(_T("Y-m-d")) }}"
     data-day="{{ "now"|date("Y-m-d") }}"
@@ -109,12 +109,14 @@
 
                             {% if object.getRentPrice() > 0 %}
                                 {% if can('objectslend:lend') %}
-                                    {% include "components/forms/text.html.twig" with {
-                                        id: 'amount',
-                                        value: amount|number_format(2, '.', ''),
-                                        label: _T("Amount:", "objectslend"),
-                                        description: _T("Computed from the borrow price, it can be changed.", "objectslend")
-                                    } %}
+                                    <div class="field">
+                                        <label for="amount">{{ _T("Amount:", "objectslend") }}</label>
+                                        {% include "components/forms/amount.html.twig" with {
+                                            id: 'amount',
+                                            value: amount
+                                        } only %}
+                                        <div class="field-description">{{ _T("Computed from the borrow price, it can be changed.", "objectslend") }}</div>
+                                    </div>
                                 {% else %}
                                     <p>
                                         {% if object.isPricePerDay() %}
@@ -122,7 +124,7 @@
                                         {% else %}
                                             <span>{{ _T("Borrow", "objectslend") }}</span>
                                         {% endif %}
-                                        <strong id="amount_text">{{ amount|format_number(number_format, 'decimal', 'default', i18n.getWebID()) }}</strong>
+                                        <strong id="amount_text">{{ amount|amount }}</strong>
                                     </p>
                                 {% endif %}
 
@@ -138,7 +140,7 @@
 
                             {% if object.getDeposit() > 0 %}
                                 <div class="ui blue message" id="deposit_message">
-                                    {% set deposit = object.getDeposit()|format_number(number_format, 'decimal', 'default', i18n.getWebID()) %}
+                                    {% set deposit = object.getDeposit()|amount %}
                                     {% if can('objectslend:lend') %}
                                         {{ _T("Ask for a deposit of %1$s when the object is picked up, and give it back on return.", "objectslend")|format(deposit) }}
                                     {% else %}
@@ -171,7 +173,7 @@
 
                             {% if object.getDeposit() > 0 %}
                                 <div class="ui blue message" id="deposit_message">
-                                    {{ _T("Give the deposit of %1$s back.", "objectslend")|format(object.getDeposit()|format_number(number_format, 'decimal', 'default', i18n.getWebID())) }}
+                                    {{ _T("Give the deposit of %1$s back.", "objectslend")|format(object.getDeposit()|amount) }}
                                 </div>
                             {% endif %}
 

@@ -36,7 +36,7 @@
                             <span class="ui red label">{{ _T("Overdue", "objectslend") }}</span>
                         {% endif %}
                         {% if object.getDeposit() > 0 %}
-                            <div class="ui small text">{{ _T("Deposit: %1$s", "objectslend")|format(object.getDeposit()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID())) }}</div>
+                            <div class="ui small text">{{ _T("Deposit: %1$s", "objectslend")|format(object.getDeposit()|amount) }}</div>
                         {% endif %}
                     </td>
                     <td data-col-label="{{ _T("Since", "objectslend") }}">{{ object.getDateBegin() }}</td>

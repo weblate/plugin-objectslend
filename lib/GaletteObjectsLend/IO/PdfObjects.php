@@ -15,6 +15,7 @@ use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Logo;
 use Galette\IO\Pdf;
+use Galette\Util\Currency;
 use Galette\Util\Html;
 use Galette\Core\Preferences;
 use GaletteObjectsLend\Entity\LendObject;
@@ -32,11 +33,12 @@ class PdfObjects extends Pdf
     /**
      * Main constructor, set creator and author
      *
-     * @param Db            $zdb    Database instance
-     * @param Preferences   $prefs  Preferences
-     * @param I18n          $i18n   I18n instance
-     * @param Logo          $logo   Logo instance
-     * @param AccessControl $access Access control
+     * @param Db            $zdb      Database instance
+     * @param Preferences   $prefs    Preferences
+     * @param I18n          $i18n     I18n instance
+     * @param Logo          $logo     Logo instance
+     * @param AccessControl $access   Access control
+     * @param Currency      $currency Currency of the instance
      */
     public function __construct(
         private readonly Db $zdb,
@@ -44,6 +46,7 @@ class PdfObjects extends Pdf
         I18n $i18n,
         Logo $logo,
         private readonly AccessControl $access,
+        private readonly Currency $currency,
     ) {
         //TRANS: this is a filename
         $this->filename = _T('objects_cards', 'objectslend') . '.pdf';
@@ -148,10 +151,10 @@ class PdfObjects extends Pdf
         $widths = [
             'checkbox' => 5,
             'name' => 33,
-            'description' => 45,
+            'description' => 37,
             'serial' => 21,
-            'price' => 17,
-            'rent_price' => 17,
+            'price' => 21,
+            'rent_price' => 21,
             'dimension' => 28,
             'weight' => 16,
             'location' => 26,
@@ -182,7 +185,7 @@ class PdfObjects extends Pdf
                 $this->setFont('B');
 
                 if ($show_prices && $sum_price > 0) {
-                    $this->text(text: number_format(num: $sum_price, decimals: 2, decimal_separator: ',', thousands_separator: ''), w: $subtotal_width, align: 'R');
+                    $this->text(text: $this->currency->format($sum_price), w: $subtotal_width, align: 'R');
                     $sum_price = 0;
                 }
 
@@ -220,18 +223,8 @@ class PdfObjects extends Pdf
                 'name' => [$object->getName(), 'L'],
                 'description' => [$this->oneLine($object->getDescriptionHtml()), 'L'],
                 'serial' => [$object->getSerialNumber(), 'L'],
-                'price' => [number_format(
-                    num: $object->getPrice(),
-                    decimals: 2,
-                    decimal_separator: ',',
-                    thousands_separator: ' '
-                ), 'R'],
-                'rent_price' => [number_format(
-                    num: $object->getRentPrice(),
-                    decimals: 2,
-                    decimal_separator: ',',
-                    thousands_separator: ' '
-                ), 'R'],
+                'price' => [$this->currency->format($object->getPrice()), 'R'],
+                'rent_price' => [$this->currency->format($object->getRentPrice()), 'R'],
                 'dimension' => [$object->getDimension(), 'L'],
                 'weight' => [number_format(
                     num: $object->getWeight(),
@@ -245,7 +238,10 @@ class PdfObjects extends Pdf
                 'forecast' => [$object->getDateForecast(), 'L']
             ];
             foreach ($cells as $key => [$value, $align]) {
-                $value = $key === 'checkbox' ? $value : $this->cut($value, $widths[$key]);
+                //amounts are never cut: a cell that does not wrap compresses them if needed
+                if (!in_array($key, ['checkbox', 'price', 'rent_price'], strict: true)) {
+                    $value = $this->cut($value, $widths[$key]);
+                }
                 $this->text(
                     text: $value,
                     w: $widths[$key],
@@ -264,10 +260,10 @@ class PdfObjects extends Pdf
         }
 
         if ($show_prices) {
-            $this->text(text: number_format(num: $sum_price, decimals: 2, decimal_separator: ',', thousands_separator: ''), w: $subtotal_width, align: 'R');
+            $this->text(text: $this->currency->format($sum_price), w: $subtotal_width, align: 'R');
             $this->ln();
             $this->text(
-                text: _T("Total:", "objectslend") . ' ' . number_format(num: $grant_total, decimals: 2, decimal_separator: ',', thousands_separator: ''),
+                text: _T("Total:", "objectslend") . ' ' . $this->currency->format($grant_total),
                 w: $subtotal_width,
                 align: 'R'
             );

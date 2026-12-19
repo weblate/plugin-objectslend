@@ -235,11 +235,11 @@
                 {% if object.getRentPrice() > 0 or object.getDeposit() > 0 %}
                     <div class="description">
                         {% if object.getRentPrice() > 0 %}
-                            {{ object.getRentPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}
+                            {{ object.getRentPrice()|amount }}
                             {% if object.isPricePerDay() %}{{ _T("(per day)", "objectslend") }}{% else %}{{ _T("(at once)", "objectslend") }}{% endif %}
                         {% endif %}
                         {% if object.getDeposit() > 0 %}
-                            <div class="ui small text">{{ _T("Deposit: %1$s", "objectslend")|format(object.getDeposit()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID())) }}</div>
+                            <div class="ui small text">{{ _T("Deposit: %1$s", "objectslend")|format(object.getDeposit()|amount) }}</div>
                         {% endif %}
                     </div>
                 {% endif %}
@@ -304,13 +304,13 @@
             {% endif %}
             {% if filled.price and can('objectslend:edit') %}
                 <td class="right" data-col-label="{{ _T("Price", "objectslend") }}">
-                    {{ object.getPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}
+                    {{ object.getPrice()|amount }}
                 </td>
             {% endif %}
             {% if filled.rent_price %}
                 <td class="right" data-col-label="{{ _T("Borrow price", "objectslend") }}">
                     {% if object.getRentPrice() > 0 %}
-                        {{ object.getRentPrice()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID()) }}<br/>
+                        {{ object.getRentPrice()|amount }}<br/>
                         {% if object.isPricePerDay() %}
                             {{ _T("(per day)", "objectslend") }}
                         {% else %}
@@ -318,7 +318,7 @@
                         {% endif %}
                     {% endif %}
                     {% if object.getDeposit() > 0 %}
-                        <div class="ui small text">{{ _T("Deposit: %1$s", "objectslend")|format(object.getDeposit()|format_number({fraction_digit: 2}, 'decimal', 'default', i18n.getWebID())) }}</div>
+                        <div class="ui small text">{{ _T("Deposit: %1$s", "objectslend")|format(object.getDeposit()|amount) }}</div>
                     {% endif %}
                 </td>
             {% endif %}

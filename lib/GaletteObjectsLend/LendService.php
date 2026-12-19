@@ -20,6 +20,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
 use Galette\Events\GaletteEvent;
+use Galette\Util\Currency;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\Entity\LendLocation;
@@ -68,6 +69,7 @@ class LendService
      * @param ObjectFactory   $factory     Object factory
      * @param AccessControl   $access      Access control
      * @param EventDispatcher $emitter     Events dispatcher
+     * @param Currency        $currency    Currency of the instance
      */
     public function __construct(
         private readonly Db $zdb,
@@ -76,7 +78,8 @@ class LendService
         private readonly LendPreferences $lendsprefs,
         private readonly ObjectFactory $factory,
         private readonly AccessControl $access,
-        private readonly EventDispatcher $emitter
+        private readonly EventDispatcher $emitter,
+        private readonly Currency $currency
     ) {
     }
 
@@ -187,6 +190,10 @@ class LendService
 
         if (!$this->isManager()) {
             $amount = null;
+        }
+        $error = $amount === null ? null : $this->currency->checkDecimals($amount);
+        if ($error !== null) {
+            throw new LendException($error);
         }
 
         [$rent, $contribution] = $this->inTransaction(fn(): array => $this->start(
@@ -737,14 +744,18 @@ class LendService
     /**
      * Get amount to pay to borrow an object
      *
+     * It is rounded to what can be paid in the currency: the rent price may
+     * have been set with another one.
+     *
      * @param LendObject $object Object
      * @param int        $days   Number of rent days
      */
     public function getAmount(LendObject $object, int $days): float
     {
-        return $object->isPricePerDay()
-            ? round($object->getRentPrice() * max(1, $days), 2)
-            : $object->getRentPrice();
+        return round(
+            $object->getRentPrice() * ($object->isPricePerDay() ? max(1, $days) : 1),
+            $this->currency->getInputDigits()
+        );
     }
 
     /**

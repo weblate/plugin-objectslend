@@ -6,7 +6,8 @@
 - Display preferences removed: lists, borrow page and object card show the fields that are filled in, buy price to staff only
 - Thumbnails have a fixed size, their width and height preferences are removed
 - Terms members accept to borrow an object are set in preferences; none are asked when left empty
-- Amounts are no longer shown in euros, units of dimensions are written along with them
+- Amounts displayed with the currency set in Galette rather than in euros, and checked against its decimals
+- Units of dimensions are written along with them
 - Rent comments are no longer limited to 200 characters
 - Borrow page shows the object first, then a single borrow block; members choose a borrow type only when there are several
 - A price per day is paid for each rent day, and the amount is shown before borrowing; staff can still change it

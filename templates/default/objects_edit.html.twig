@@ -47,17 +47,21 @@
                         label: _T("Serial number:", "objectslend")
                     } %}
 
-                    {% include "components/forms/text.html.twig" with {
-                        id: 'price',
-                        value: object.getPrice()|number_format(2, '.', ''),
-                        label: _T("Price:", "objectslend")
-                    } %}
+                    <div class="field">
+                        <label for="price">{{ _T("Price:", "objectslend") }}</label>
+                        {% include "components/forms/amount.html.twig" with {
+                            id: 'price',
+                            value: object.getPrice()
+                        } only %}
+                    </div>
 
-                    {% include "components/forms/text.html.twig" with {
-                        id: 'rent_price',
-                        value: object.getRentPrice()|number_format(2, '.', ''),
-                        label: _T("Borrow price:", "objectslend")
-                    } %}
+                    <div class="field">
+                        <label for="rent_price">{{ _T("Borrow price:", "objectslend") }}</label>
+                        {% include "components/forms/amount.html.twig" with {
+                            id: 'rent_price',
+                            value: object.getRentPrice()
+                        } only %}
+                    </div>
 
                     {% include "components/forms/checkbox.html.twig" with {
                         id: 'price_per_day',
@@ -67,12 +71,14 @@
                         checked: object.isPricePerDay()
                     } %}
 
-                    {% include "components/forms/text.html.twig" with {
-                        id: 'deposit',
-                        value: object.getDeposit()|number_format(2, '.', ''),
-                        label: _T("Deposit:", "objectslend"),
-                        tip: _T("Asked when the object is picked up, and given back when it is returned. It is not recorded as a contribution.", "objectslend")
-                    } %}
+                    <div class="field">
+                        <label for="deposit">{{ _T("Deposit:", "objectslend") }}</label>
+                        {% include "components/forms/amount.html.twig" with {
+                            id: 'deposit',
+                            value: object.getDeposit()
+                        } only %}
+                        <div class="field-description">{{ _T("Asked when the object is picked up, and given back when it is returned. It is not recorded as a contribution.", "objectslend") }}</div>
+                    </div>
 
                     {% include "components/forms/text.html.twig" with {
                         id: 'dimension',

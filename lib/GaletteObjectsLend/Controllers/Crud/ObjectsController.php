@@ -30,11 +30,14 @@ use Galette\Controllers\Crud\AbstractPluginController;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Repository\Members;
+use Galette\Util\Currency;
 use Galette\Util\QrCode;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Throwable;
 use Safe\DateTimeImmutable;
+
+use function Safe\preg_match;
 
 /**
  * Objects controller
@@ -65,6 +68,9 @@ class ObjectsController extends AbstractPluginController
      */
     #[Inject("Plugin Galette Objects Lend")]
     protected array $module_info;
+
+    #[Inject]
+    protected Currency $currency;
 
     /**
      * Default filter name, used to store filters in session
@@ -551,19 +557,20 @@ class ObjectsController extends AbstractPluginController
         $post = $request->getParsedBody();
 
         $object = new LendObject($this->zdb, $id);
-        $error_detected = [];
+        $error_detected = $this->fillObject($object, $post);
 
-        $this->fillObject($object, $post);
-
-        try {
-            $object->store();
-            $stored = true;
-        } catch (Throwable $e) {
-            Analog::log(
-                'Unable to store object #' . $object->getId() . ' | ' . $e->getMessage(),
-                Analog::ERROR
-            );
-            $stored = false;
+        $stored = false;
+        if ($error_detected === []) {
+            try {
+                $object->store();
+                $stored = true;
+            } catch (Throwable $e) {
+                Analog::log(
+                    'Unable to store object #' . $object->getId() . ' | ' . $e->getMessage(),
+                    Analog::ERROR
+                );
+                $error_detected[] = _T("Something went wrong saving object :(", "objectslend");
+            }
         }
 
         if ($stored) {
@@ -598,8 +605,6 @@ class ObjectsController extends AbstractPluginController
                     maxlength: (new LendPreferences($this->preferences))->getUploadSize()
                 )
             );
-        } else {
-            $error_detected[] = _T("Something went wrong saving object :(", "objectslend");
         }
 
         if (count($error_detected)) {
@@ -659,9 +664,12 @@ class ObjectsController extends AbstractPluginController
      *
      * @param LendObject          $object Object
      * @param array<string,mixed> $post   Posted values
+     *
+     * @return list<string> Errors
      */
-    private function fillObject(LendObject $object, array $post): void
+    private function fillObject(LendObject $object, array $post): array
     {
+        $errors = [];
         $object
             ->setName($post['name'])
             ->setDescription($post['description'])
@@ -673,22 +681,74 @@ class ObjectsController extends AbstractPluginController
             ->setLocationId(empty($post['location_id']) ? null : (int)$post['location_id'])
             ->setInMaintenance(($post['in_maintenance'] ?? false) == true)
             ->setActive(($post['is_active'] ?? false) == true);
-        if ($post['price'] != '') {
-            //FIXME: better currency format handler
-            $object->setPrice((float)str_replace(' ', '', str_replace(',', '.', $post['price'])));
-        }
-        if ($post['rent_price'] != '') {
-            //FIXME: better currency format handler
-            $object->setRentPrice((float)str_replace(' ', '', str_replace(',', '.', $post['rent_price'])));
-        }
-        if (($post['deposit'] ?? '') != '') {
-            //FIXME: better currency format handler
-            $object->setDeposit((float)str_replace(' ', '', str_replace(',', '.', $post['deposit'])));
-        }
+        $object
+            ->setPrice($this->readPrice($post['price'] ?? null, $object->getPrice(), $errors))
+            ->setRentPrice($this->readPrice($post['rent_price'] ?? null, $object->getRentPrice(), $errors))
+            ->setDeposit($this->readPrice($post['deposit'] ?? null, $object->getDeposit(), $errors));
         if ($post['weight'] != '') {
             //FIXME: better format handler
             $object->setWeight((float)str_replace(' ', '', str_replace(',', '.', $post['weight'])));
         }
+
+        //the same error may come from several amounts
+        return array_values(array_unique($errors));
+    }
+
+    /**
+     * Read and check a posted price of an object
+     *
+     * @param ?string      $posted  Posted price; none once emptied, unchanged if not posted
+     * @param float        $current Current price
+     * @param list<string> $errors  Errors, completed if the price is not valid
+     */
+    private function readPrice(?string $posted, float $current, array &$errors): float
+    {
+        if ($posted === null) {
+            return $current;
+        }
+        if (trim($posted) === '') {
+            return 0.0;
+        }
+
+        $price = $this->readAmount($posted);
+        $error = $price === null
+            ? _T('Amount must be a positive number')
+            : $this->currency->checkDecimals($price, $current);
+        if ($error !== null) {
+            $errors[] = $error;
+        }
+        return $price ?? $current;
+    }
+
+    /**
+     * Read a posted amount
+     *
+     * @param string $amount Posted amount, possibly with spaces and a comma
+     *
+     * @return ?float Null if it is not a positive number
+     */
+    private function readAmount(string $amount): ?float
+    {
+        $amount = str_replace([' ', "\u{a0}", "\u{202f}", ','], ['', '', '', '.'], trim($amount));
+        return preg_match('/^(\d+\.?\d*|\.\d+)$/', $amount) === 1 ? (float)$amount : null;
+    }
+
+    /**
+     * Read the amount to pay for a borrowing
+     *
+     * @param array<string,mixed> $post Posted values
+     *
+     * @return ?float Null if none is posted
+     *
+     * @throws LendException
+     */
+    private function readPostedAmount(array $post): ?float
+    {
+        if (($post['amount'] ?? '') === '') {
+            return null;
+        }
+        return $this->readAmount($post['amount'])
+            ?? throw new LendException(_T('Amount must be a positive number'));
     }
 
     /**
@@ -932,6 +992,7 @@ class ObjectsController extends AbstractPluginController
             //other days than the ones of an accepted request have to be requested too
             $params['request_later'] = $service->mustRequest();
             $params['amount'] = $service->getAmount($object, $days);
+            $params['currency'] = $this->currency;
         } else {
             if (!$service->canGiveBack($object)) {
                 Analog::log(
@@ -1090,10 +1151,7 @@ class ObjectsController extends AbstractPluginController
                 object: $object,
                 date_forecast: $post['expected_return'] ?? null,
                 member_id: $member_id,
-                amount: ($post['amount'] ?? '') === ''
-                    ? null
-                    //FIXME: better currency format handler
-                    : (float)str_replace([' ', ','], ['', '.'], $post['amount']),
+                amount: $this->readPostedAmount($post),
                 payment_type: empty($post['payment_type']) ? null : (int)$post['payment_type'],
                 rent: $rent
             );
