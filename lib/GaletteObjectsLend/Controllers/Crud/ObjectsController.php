@@ -145,7 +145,8 @@ class ObjectsController extends AbstractPluginController
                     $filters->current_page = (int)$value;
                     break;
                 case 'order':
-                    $filters->orderby = $value;
+                    //orders are integers, and compared strictly
+                    $filters->orderby = (int)$value;
                     break;
                 case 'category':
                     if ($value == 0) {

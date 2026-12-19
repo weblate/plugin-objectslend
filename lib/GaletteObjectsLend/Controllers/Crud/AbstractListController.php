@@ -193,7 +193,8 @@ abstract class AbstractListController extends AbstractPluginController
         if ($option === 'page') {
             $filters->current_page = (int)$value;
         } elseif ($option === 'order') {
-            $filters->orderby = $value;
+            //orders are integers, and compared strictly
+            $filters->orderby = (int)$value;
         }
 
         [$template, $params] = $this->getListView($filters);

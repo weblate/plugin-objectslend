@@ -117,6 +117,33 @@ class StatusController extends GaletteRoutingTestCase
     }
 
     /**
+     * Statuses are ordered from columns headers
+     */
+    public function testOrder(): void
+    {
+        $this->logSuperAdmin();
+        $ids = [
+            (string)$this->addStatus('Garage', in_stock: true)->getId(),
+            (string)$this->addStatus('Lent', in_stock: false)->getId()
+        ];
+
+        $args = ['option' => 'order', 'value' => (string)Status::ORDERBY_STOCK];
+        $orders = [];
+        for ($i = 0; $i < 2; ++$i) {
+            $test_response = $this->app->handle($this->createRequest(route_name: 'objectslend_statuses', route_args: $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+            \Safe\preg_match_all('#/status/edit/(\d+)"#', (string)$test_response->getBody(), $matches);
+            $orders[] = $matches[1];
+        }
+
+        //not in stock first, then the other way round when the same header is used again
+        $this->assertSame([[$ids[1], $ids[0]], $ids], $orders);
+
+        $this->session->plugin_objectslend_statuses_filter->reinit();
+    }
+
+    /**
      * Add and edit a status
      */
     public function testAddAndEdit(): void

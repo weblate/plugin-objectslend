@@ -84,6 +84,34 @@ class CategoriesController extends GaletteRoutingTestCase
     }
 
     /**
+     * Categories are ordered from columns headers
+     */
+    public function testOrder(): void
+    {
+        $this->logSuperAdmin();
+        $active = $this->addCategory('Books');
+        $inactive = $this->addCategory('Tools');
+        $inactive->setActive(active: false);
+        $inactive->store();
+
+        $ids = [(string)$active->getId(), (string)$inactive->getId()];
+        $args = ['option' => 'order', 'value' => (string)Categories::ORDERBY_ACTIVITY];
+        $orders = [];
+        for ($i = 0; $i < 2; ++$i) {
+            $test_response = $this->app->handle($this->createRequest(route_name: 'objectslend_categories', route_args: $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+            \Safe\preg_match_all('#/category/edit/(\d+)"#', (string)$test_response->getBody(), $matches);
+            $orders[] = $matches[1];
+        }
+
+        //inactive first, then the other way round when the same header is used again
+        $this->assertSame([[$ids[1], $ids[0]], $ids], $orders);
+
+        $this->session->plugin_objectslend_categories_filter->reinit();
+    }
+
+    /**
      * Add and edit a category
      */
     public function testAddAndEdit(): void

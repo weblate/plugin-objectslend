@@ -518,6 +518,35 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Objects are ordered from columns headers
+     */
+    public function testOrder(): void
+    {
+        $this->logSuperAdmin();
+        //serial numbers are in another order than names and ids
+        foreach (['Drill' => 'SN-2', 'Canoe' => 'SN-3', 'Tent' => 'SN-1'] as $name => $serial_number) {
+            $object = new LendObject($this->zdb);
+            $object->setName($name)->setSerialNumber($serial_number);
+            $object->store();
+        }
+
+        $args = ['option' => 'order', 'value' => (string)\GaletteObjectsLend\Repository\Objects::ORDERBY_SERIAL];
+        $orders = [];
+        for ($i = 0; $i < 2; ++$i) {
+            $test_response = $this->app->handle($this->createRequest(route_name: 'objectslend_objects', route_args: $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+            \Safe\preg_match_all('#<strong>(Drill|Canoe|Tent)</strong>#', (string)$test_response->getBody(), $matches);
+            $orders[] = $matches[1];
+        }
+
+        //lowest first, then the other way round when the same header is used again
+        $this->assertSame([['Tent', 'Drill', 'Canoe'], ['Canoe', 'Drill', 'Tent']], $orders);
+
+        $this->session->plugin_objectslend_objects_filter->reinit();
+    }
+
+    /**
      * Add an object from the form
      *
      * @param string $first_status First status posted
