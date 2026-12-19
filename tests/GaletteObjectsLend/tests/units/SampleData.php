@@ -182,7 +182,7 @@ class SampleData extends GaletteTestCase
         (new \GaletteObjectsLend\SampleData($this->zdb))->load([]);
         $select = $this->zdb->select(LEND_PREFIX . LendRent::TABLE);
         $select->where->isNotNull('adherent_id');
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
         $this->assertGreaterThan(0, $this->countRows(LendRent::TABLE));
     }
 

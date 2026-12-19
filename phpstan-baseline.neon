@@ -105,7 +105,7 @@ parameters:
 		-
 			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
 			identifier: theCodingMachineSafe.class
-			count: 2
+			count: 1
 			path: tests/GaletteObjectsLend/Controllers/tests/units/ObjectsController.php
 
 		-
@@ -219,12 +219,6 @@ parameters:
 		-
 			message: '#^Function unlink is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\unlink;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
 			identifier: theCodingMachineSafe.function
-			count: 1
-			path: tests/GaletteObjectsLend/tests/units/SampleData.php
-
-		-
-			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
-			identifier: phpunit.assertCount
 			count: 1
 			path: tests/GaletteObjectsLend/tests/units/SampleData.php
 

@@ -16,6 +16,7 @@ use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\Entity\LendStatus;
 use GaletteObjectsLend\LendPreferences;
+use Safe\DateTime;
 
 /**
  * Objects controller tests
@@ -164,7 +165,7 @@ class ObjectsController extends GaletteRoutingTestCase
         $rent->setStatusId($this->lent_status);
         $rent->setAdherentId($member_id);
         //make sure the rent is older than the ones created from controller
-        $rent->setDateBegin((new \DateTime('-1 day'))->format('Y-m-d H:i:s'));
+        $rent->setDateBegin((new DateTime('-1 day'))->format('Y-m-d H:i:s'));
         $this->storeCurrentRent($rent);
     }
 
