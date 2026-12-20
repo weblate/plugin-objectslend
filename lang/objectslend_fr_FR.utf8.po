@@ -1,12 +1,14 @@
 # Johan Cwiklinski <trasher@x-tnd.be>, 2020, 2021, 2022, 2023, 2024, 2026.
 # Damien <mouette03@yahoo.fr>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-09-30 12:08+0200\n"
-"PO-Revision-Date: 2026-09-28 08:56+0000\n"
-"Last-Translator: Johan Cwiklinski <trasher@x-tnd.be>\n"
+"PO-Revision-Date: 2026-12-20 00:31+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: French <https://hosted.weblate.org/projects/galette/"
 "objectslend-plugin/fr/>\n"
 "Language: fr_FR\n"
@@ -14,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.10.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. TRANS: this is a filename
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:52
@@ -23,7 +25,7 @@ msgstr "fiche_objet"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:61
 msgid "Object card"
-msgstr "Fiche de l'objet"
+msgstr "Fiche d'un objet"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:63
 msgid "Labels"
@@ -447,7 +449,7 @@ msgstr "Catégories d'objets"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:87
 msgid "Preferences"
-msgstr "Préférences"
+msgstr "Préférences {#preferences}"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:173
 msgid "Name/description"
