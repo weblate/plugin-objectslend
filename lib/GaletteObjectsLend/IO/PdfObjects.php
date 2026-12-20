@@ -92,10 +92,10 @@ class PdfObjects extends Pdf
         );
         $this->setFont('', self::LIST_FONT);
         $this->text(
-            text: str_replace(
-                '%date',
-                date(_T("Y-m-d")),
-                _T("Printed on %date", "objectslend")
+            text: sprintf(
+                //TRANS: %1$s is a date
+                _T('Printed on %1$s', 'objectslend'),
+                date(_T("Y-m-d"))
             ),
             h: 10,
             align: 'R',
@@ -191,10 +191,10 @@ class PdfObjects extends Pdf
 
                 if ($category_id > 0) {
                     $category = new LendCategory($this->zdb, $category_id);
-                    $text = str_replace(
-                        '%category',
-                        $category->getName(count: false),
-                        _T("Category: %category", "objectslend")
+                    $text = sprintf(
+                        //TRANS: %1$s is the category name
+                        _T('Category: %1$s', 'objectslend'),
+                        $category->getName(count: false)
                     );
                 } else {
                     $text = _T("No category", "objectslend");

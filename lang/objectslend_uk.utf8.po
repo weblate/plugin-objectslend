@@ -205,8 +205,8 @@ msgstr "Список об'єктів"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:98
 #, php-format
-msgid "Printed on %date"
-msgstr "Надруковано %date"
+msgid "Printed on %1$s"
+msgstr "Надруковано %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:138
 #: ../templates/default/objects_list.html.twig:38
@@ -216,8 +216,8 @@ msgstr "Серійний номер"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:177
 #, php-format
-msgid "Category: %category"
-msgstr "Категорія: %category"
+msgid "Category: %1$s"
+msgstr "Категорія: %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:180
 #: ../lib/GaletteObjectsLend/Entity/LendCategory.php:194
@@ -385,8 +385,9 @@ msgid "Duplicate object"
 msgstr "Подвоїти об'єкт"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:566
-msgid "Successfully cloned from #%id.<br/>You can now edit it."
-msgstr "Успішно клоновано з #%id.<br/>Тепер можна редагувати."
+#, php-format
+msgid "Successfully cloned from #%1$d.<br/>You can now edit it."
+msgstr "Успішно клоновано з #%1$d.<br/>Тепер можна редагувати."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:572
 msgid "An error occurred cloning object :("
@@ -407,8 +408,8 @@ msgstr "Ви не маєте права позичати об'єкти!"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:670
 #, php-format
-msgid "%object is currently not available"
-msgstr "Об'єкт %object зараз недоступний"
+msgid "%1$s is currently not available"
+msgstr "Об'єкт %1$s зараз недоступний"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:696
 #: ../lib/GaletteObjectsLend/LendService.php:202
@@ -417,13 +418,13 @@ msgstr "Ви не маєте права повертати об'єкти!"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:761
 #, php-format
-msgid "You have just borrowed %object :)"
-msgstr "Ви щойно позичили %object :)"
+msgid "You have just borrowed %1$s :)"
+msgstr "Ви щойно позичили %1$s :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:795
 #, php-format
-msgid "%object has been returned :)"
-msgstr "%object повернено :)"
+msgid "%1$s has been returned :)"
+msgstr "%1$s повернено :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:897
 #, php-format
@@ -432,8 +433,8 @@ msgstr "Вилучити об'єкт %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:906
 #, php-format
-msgid "You are about to remove %count objects."
-msgstr "Ви ось-ось видалите %count об'єктів."
+msgid "You are about to remove %1$d objects."
+msgstr "Ви ось-ось видалите %1$d об'єктів."
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:50
 msgid "Objects lend"
@@ -563,11 +564,11 @@ msgstr "Подвоїти"
 
 #: ../templates/default/categories_list.html.twig:32
 #, php-format
-msgid "%count category"
-msgid_plural "%count categories"
-msgstr[0] "%count категорія"
-msgstr[1] "%count категорії"
-msgstr[2] "%count категорій"
+msgid "%1$s category"
+msgid_plural "%1$s categories"
+msgstr[0] "%1$s категорія"
+msgstr[1] "%1$s категорії"
+msgstr[2] "%1$s категорій"
 
 #: ../templates/default/categories_list.html.twig:44
 msgid "Add a category"
@@ -583,13 +584,13 @@ msgstr "Незадіяний"
 
 #: ../templates/default/categories_list.html.twig:82
 #, php-format
-msgid "Edit \"%category\""
-msgstr "Редагувати \"%category\""
+msgid "Edit \"%1$s\""
+msgstr "Редагувати \"%1$s\""
 
 #: ../templates/default/categories_list.html.twig:94
 #, php-format
-msgid "Remove \"%category\""
-msgstr "Вилучити \"%category\""
+msgid "Remove \"%1$s\""
+msgstr "Вилучити \"%1$s\""
 
 #: ../templates/default/preferences.html.twig:42
 msgid "Plugin preferences"
@@ -919,8 +920,8 @@ msgstr "Картка об’єкта в PDF"
 
 #: ../templates/default/objects_list.html.twig:285
 #, php-format
-msgid "Remove %object from database"
-msgstr "Вилучити %object із бази даних"
+msgid "Remove %1$s from database"
+msgstr "Вилучити %1$s із бази даних"
 
 #: ../templates/default/objects_list.html.twig:303
 msgid "Take away"
@@ -960,8 +961,8 @@ msgstr "Час:"
 
 #: ../templates/default/take_object.html.twig:133
 #, php-format
-msgid "From %begindate to %enddate"
-msgstr "З %begindate до %enddate"
+msgid "From %1$s to %2$s"
+msgstr "З %1$s до %2$s"
 
 #: ../templates/default/take_object.html.twig:136
 msgid "Comments:"

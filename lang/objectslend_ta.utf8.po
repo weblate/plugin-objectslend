@@ -203,8 +203,8 @@ msgstr "பொருள்கள் பட்டியல்"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:98
 #, php-format
-msgid "Printed on %date"
-msgstr "%date அச்சிடப்பட்டது"
+msgid "Printed on %1$s"
+msgstr "%1$s அச்சிடப்பட்டது"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:138
 #: ../templates/default/objects_list.html.twig:38
@@ -214,8 +214,8 @@ msgstr "தொடர்"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:177
 #, php-format
-msgid "Category: %category"
-msgstr "வகை: %category"
+msgid "Category: %1$s"
+msgstr "வகை: %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:180
 #: ../lib/GaletteObjectsLend/Entity/LendCategory.php:194
@@ -383,9 +383,11 @@ msgid "Duplicate object"
 msgstr "நகல் பொருள்"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:566
-msgid "Successfully cloned from #%id.<br/>You can now edit it."
+#, php-format
+msgid "Successfully cloned from #%1$d.<br/>You can now edit it."
 msgstr ""
-"#%id இருந்து வெற்றிகரமாக நகலி செய்யப்பட்டது.<br/> நீங்கள் இப்போது அதைத் திருத்தலாம்."
+"#%1$d இருந்து வெற்றிகரமாக நகலி செய்யப்பட்டது.<br/> நீங்கள் இப்போது அதைத் "
+"திருத்தலாம்."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:572
 msgid "An error occurred cloning object :("
@@ -406,8 +408,8 @@ msgstr "பொருட்களை கடன் வாங்க உங்கள
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:670
 #, php-format
-msgid "%object is currently not available"
-msgstr "%object தற்போது கிடைக்கவில்லை"
+msgid "%1$s is currently not available"
+msgstr "%1$s தற்போது கிடைக்கவில்லை"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:696
 #: ../lib/GaletteObjectsLend/LendService.php:202
@@ -416,13 +418,13 @@ msgstr "பொருட்களை திருப்பித் தர உங
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:761
 #, php-format
-msgid "You have just borrowed %object :)"
-msgstr "நீங்கள் இப்போது %object கடன் வாங்கியுள்ளீர்கள் :)"
+msgid "You have just borrowed %1$s :)"
+msgstr "நீங்கள் இப்போது %1$s கடன் வாங்கியுள்ளீர்கள் :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:795
 #, php-format
-msgid "%object has been returned :)"
-msgstr "%object திருப்பி அனுப்பப்பட்டது :)"
+msgid "%1$s has been returned :)"
+msgstr "%1$s திருப்பி அனுப்பப்பட்டது :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:897
 #, php-format
@@ -431,8 +433,8 @@ msgstr "பொருள் %1$s ஐ அகற்று"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:906
 #, php-format
-msgid "You are about to remove %count objects."
-msgstr "நீங்கள் %count பொருள்களை அகற்ற உள்ளீர்கள்."
+msgid "You are about to remove %1$d objects."
+msgstr "நீங்கள் %1$d பொருள்களை அகற்ற உள்ளீர்கள்."
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:50
 msgid "Objects lend"
@@ -562,10 +564,10 @@ msgstr "நகல்"
 
 #: ../templates/default/categories_list.html.twig:32
 #, php-format
-msgid "%count category"
-msgid_plural "%count categories"
-msgstr[0] "%count வகை"
-msgstr[1] "%count எண்ணுங்கள்"
+msgid "%1$s category"
+msgid_plural "%1$s categories"
+msgstr[0] "%1$s வகை"
+msgstr[1] "%1$s எண்ணுங்கள்"
 
 #: ../templates/default/categories_list.html.twig:44
 msgid "Add a category"
@@ -581,13 +583,13 @@ msgstr "செயலற்றது"
 
 #: ../templates/default/categories_list.html.twig:82
 #, php-format
-msgid "Edit \"%category\""
-msgstr "திருத்து \"%category\""
+msgid "Edit \"%1$s\""
+msgstr "திருத்து \"%1$s\""
 
 #: ../templates/default/categories_list.html.twig:94
 #, php-format
-msgid "Remove \"%category\""
-msgstr "\"%category\" ஐ அகற்று"
+msgid "Remove \"%1$s\""
+msgstr "\"%1$s\" ஐ அகற்று"
 
 #: ../templates/default/preferences.html.twig:42
 msgid "Plugin preferences"
@@ -914,8 +916,8 @@ msgstr "PDF இல் பொருள் அட்டை"
 
 #: ../templates/default/objects_list.html.twig:285
 #, php-format
-msgid "Remove %object from database"
-msgstr "தரவுத்தளத்திலிருந்து %object அகற்று"
+msgid "Remove %1$s from database"
+msgstr "தரவுத்தளத்திலிருந்து %1$s அகற்று"
 
 #: ../templates/default/objects_list.html.twig:303
 msgid "Take away"
@@ -955,8 +957,8 @@ msgstr "நேரம்:"
 
 #: ../templates/default/take_object.html.twig:133
 #, php-format
-msgid "From %begindate to %enddate"
-msgstr "%begindate இல் இருந்து %enddate வரை"
+msgid "From %1$s to %2$s"
+msgstr "%1$s இல் இருந்து %2$s வரை"
 
 #: ../templates/default/take_object.html.twig:136
 msgid "Comments:"

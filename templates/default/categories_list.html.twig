@@ -30,7 +30,7 @@
 
 {% block infoline %}
     {% set infoline = {
-        'label': _Tn("%count category", "%count categories", nb, "objectslend")|replace({"%count": nb}),
+        'label': _Tn("%1$s category", "%1$s categories", nb, "objectslend")|format(nb),
     } %}
     {{ parent() }}
 {% endblock %}
@@ -81,7 +81,7 @@
                 <td class="center actions_row collapsing">
                     {% set actions = [
                         {
-                            'label': _T("Edit \"%category\"", "objectslend")|replace({"%category": categ.getName(false)}),
+                            'label': _T("Edit \"%1$s\"", "objectslend")|format(categ.getName(false)),
                             'route': {
                                 'name': 'objectslend_category_edit',
                                 'args': {'id': categ.getId()}
@@ -93,7 +93,7 @@
                     {% if can('objectslend:remove') %}
                         {% set actions = actions|merge([
                             {
-                                'label': _T("Remove \"%category\"", "objectslend")|replace({"%category": categ.getName(false)}),
+                                'label': _T("Remove \"%1$s\"", "objectslend")|format(categ.getName(false)),
                                 'route': {
                                     'name': 'objectslend_remove_category',
                                     'args': {'id': categ.getId()}

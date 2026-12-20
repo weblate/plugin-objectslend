@@ -200,8 +200,8 @@ msgstr "Lista de objetos"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:98
 #, php-format
-msgid "Printed on %date"
-msgstr "Impresso em %date"
+msgid "Printed on %1$s"
+msgstr "Impresso em %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:138
 #: ../templates/default/objects_list.html.twig:38
@@ -211,8 +211,8 @@ msgstr "Série"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:177
 #, php-format
-msgid "Category: %category"
-msgstr "Categoria: %category"
+msgid "Category: %1$s"
+msgstr "Categoria: %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:180
 #: ../lib/GaletteObjectsLend/Entity/LendCategory.php:194
@@ -380,8 +380,9 @@ msgid "Duplicate object"
 msgstr "O objeto está duplicado"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:566
-msgid "Successfully cloned from #%id.<br/>You can now edit it."
-msgstr "Clonado com sucesso de #%id.<br/>Agora você pode editá-lo."
+#, php-format
+msgid "Successfully cloned from #%1$d.<br/>You can now edit it."
+msgstr "Clonado com sucesso de #%1$d.<br/>Agora você pode editá-lo."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:572
 msgid "An error occurred cloning object :("
@@ -402,8 +403,8 @@ msgstr "Você não tem o direito de pegar objetos emprestados!"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:670
 #, php-format
-msgid "%object is currently not available"
-msgstr "%objeto não está disponível no momento"
+msgid "%1$s is currently not available"
+msgstr "%1$s não está disponível no momento"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:696
 #: ../lib/GaletteObjectsLend/LendService.php:202
@@ -412,13 +413,13 @@ msgstr "Você não tem permissão para devolver objetos!"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:761
 #, php-format
-msgid "You have just borrowed %object :)"
-msgstr "Você acabou de pegar emprestado %object :)"
+msgid "You have just borrowed %1$s :)"
+msgstr "Você acabou de pegar emprestado %1$s :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:795
 #, php-format
-msgid "%object has been returned :)"
-msgstr "O objeto %objeto foi retornado :)"
+msgid "%1$s has been returned :)"
+msgstr "O objeto %1$s foi retornado :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:897
 #, php-format
@@ -427,8 +428,8 @@ msgstr "Remover objeto %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:906
 #, php-format
-msgid "You are about to remove %count objects."
-msgstr "Você está prestes a remover %count objetos."
+msgid "You are about to remove %1$d objects."
+msgstr "Você está prestes a remover %1$d objetos."
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:50
 msgid "Objects lend"
@@ -558,10 +559,10 @@ msgstr "Duplicado"
 
 #: ../templates/default/categories_list.html.twig:32
 #, php-format
-msgid "%count category"
-msgid_plural "%count categories"
-msgstr[0] "%count de categoria"
-msgstr[1] "%count de categorias"
+msgid "%1$s category"
+msgid_plural "%1$s categories"
+msgstr[0] "%1$s de categoria"
+msgstr[1] "%1$s de categorias"
 
 #: ../templates/default/categories_list.html.twig:44
 msgid "Add a category"
@@ -577,13 +578,13 @@ msgstr "Inativo"
 
 #: ../templates/default/categories_list.html.twig:82
 #, php-format
-msgid "Edit \"%category\""
-msgstr "Editar \"%category\""
+msgid "Edit \"%1$s\""
+msgstr "Editar \"%1$s\""
 
 #: ../templates/default/categories_list.html.twig:94
 #, php-format
-msgid "Remove \"%category\""
-msgstr "Remover \"%category\""
+msgid "Remove \"%1$s\""
+msgstr "Remover \"%1$s\""
 
 #: ../templates/default/preferences.html.twig:42
 msgid "Plugin preferences"
@@ -916,8 +917,8 @@ msgstr "Ficha do objeto em PDF"
 
 #: ../templates/default/objects_list.html.twig:285
 #, php-format
-msgid "Remove %object from database"
-msgstr "Remover %object do banco de dados"
+msgid "Remove %1$s from database"
+msgstr "Remover %1$s do banco de dados"
 
 #: ../templates/default/objects_list.html.twig:303
 msgid "Take away"
@@ -957,8 +958,8 @@ msgstr "Tempo:"
 
 #: ../templates/default/take_object.html.twig:133
 #, php-format
-msgid "From %begindate to %enddate"
-msgstr "De %begindate a %enddate"
+msgid "From %1$s to %2$s"
+msgstr "De %1$s a %2$s"
 
 #: ../templates/default/take_object.html.twig:136
 msgid "Comments:"

@@ -120,7 +120,7 @@
                                 {% else %}
                                     <p>
                                         {% if object.isPricePerDay() %}
-                                            <span id="rent_days_text" data-template="{{ _T("Borrow, %days days", "objectslend") }}">{{ _T("Borrow, %days days", "objectslend")|replace({'%days': rent_days}) }}</span>
+                                            <span id="rent_days_text" data-template="{{ _T("Borrow, %1$d days", "objectslend") }}">{{ _T("Borrow, %1$d days", "objectslend")|format(rent_days) }}</span>
                                         {% else %}
                                             <span>{{ _T("Borrow", "objectslend") }}</span>
                                         {% endif %}
@@ -168,7 +168,7 @@
                             {% endif %}
                         {% else %}
                             <p>
-                                {{ _T("From %begindate to %enddate", "objectslend")|replace({"%begindate": last_rent.getDateBegin(), "%enddate": "now"|date(_T("Y-m-d"))}) }}
+                                {{ _T("From %1$s to %2$s", "objectslend")|format(last_rent.getDateBegin(), "now"|date(_T("Y-m-d"))) }}
                             </p>
 
                             {% if object.getDeposit() > 0 %}

@@ -174,10 +174,10 @@ class LocationsController extends AbstractListController
     protected function getEditView(LendCategory|LendLocation $entity, string $action): array
     {
         if ($entity->getId() !== null) {
-            $title = str_replace(
-                '%location',
-                $entity->getName(),
-                _T("Edit location %location", "objectslend")
+            $title = sprintf(
+                //TRANS: %1$s is the location name
+                _T('Edit location %1$s', 'objectslend'),
+                $entity->getName()
             );
         } else {
             $title = _T("New location", "objectslend");

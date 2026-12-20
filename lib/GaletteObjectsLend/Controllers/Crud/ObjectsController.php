@@ -832,10 +832,10 @@ class ObjectsController extends AbstractPluginController
         if ($cloned) {
             $this->flash->addMessage(
                 'success_detected',
-                str_replace(
-                    '%id',
-                    (string)$id,
-                    _T('Successfully cloned from #%id.<br/>You can now edit it.', 'objectslend')
+                sprintf(
+                    //TRANS: %1$d is the identifier of the original object
+                    _T('Successfully cloned from #%1$d.<br/>You can now edit it.', 'objectslend'),
+                    $id
                 )
             );
         } else {
@@ -950,10 +950,10 @@ class ObjectsController extends AbstractPluginController
                 //redirect to objects list
                 $this->flash->addMessage(
                     'warning_detected',
-                    str_replace(
-                        '%object',
-                        $object->getName(),
-                        _T("%object is currently not available", "objectslend")
+                    sprintf(
+                        //TRANS: %1$s is the object name
+                        _T('%1$s is currently not available', 'objectslend'),
+                        $object->getName()
                     )
                 );
 
@@ -1177,10 +1177,10 @@ class ObjectsController extends AbstractPluginController
 
         $this->flash->addMessage(
             'success_detected',
-            str_replace(
-                '%object',
-                $object->getName(),
-                _T("You have just borrowed %object :)", "objectslend")
+            sprintf(
+                //TRANS: %1$s is the object name
+                _T('You have just borrowed %1$s :)', 'objectslend'),
+                $object->getName()
             )
         );
 
@@ -1275,10 +1275,10 @@ class ObjectsController extends AbstractPluginController
 
         $this->flash->addMessage(
             'success_detected',
-            str_replace(
-                '%object',
-                $object->getName(),
-                _T("%object has been returned :)", "objectslend")
+            sprintf(
+                //TRANS: %1$s is the object name
+                _T('%1$s has been returned :)', 'objectslend'),
+                $object->getName()
             )
         );
 
@@ -1399,10 +1399,10 @@ class ObjectsController extends AbstractPluginController
         } else {
             //batch objects removal
             $filters = $this->getFilters();
-            return str_replace(
-                '%count',
-                (string)count($filters->selected),
-                _T('You are about to remove %count objects.', 'objectslend')
+            return sprintf(
+                //TRANS: %1$d is the number of objects
+                _T('You are about to remove %1$d objects.', 'objectslend'),
+                count($filters->selected)
             );
         }
     }

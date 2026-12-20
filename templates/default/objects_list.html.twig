@@ -247,7 +247,7 @@
             <div class="extra content">
                 {{ lend.availabilityLabel(object) }}
                 {% if object.getRentId() and object.getDateForecast() != '' %}
-                    {{ _T("Expected return: %date", "objectslend")|replace({'%date': object.getDateForecast()}) }}
+                    {{ _T("Expected return: %1$s", "objectslend")|format(object.getDateForecast()) }}
                 {% endif %}
             </div>
             {% if object.getRentId() and (can('objectslend:lend') or (can_borrow and login.id == object.getIdAdh())) %}
@@ -400,7 +400,7 @@
                 {% if can('objectslend:remove') %}
                     {% set actions = actions|merge([
                         {
-                            'label': _T("Remove %object from database", "objectslend")|replace({'%object': object.getName()}),
+                            'label': _T("Remove %1$s from database", "objectslend")|format(object.getName()),
                             'route': {
                                 'name': 'objectslend_remove_object',
                                 'args': {'id': object.getId()}

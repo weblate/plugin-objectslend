@@ -84,7 +84,7 @@
             <td class="center actions_row collapsing">
                 {% set actions = [
                     {
-                        'label': _T("Edit %location", "objectslend")|replace({'%location': location.getName()}),
+                        'label': _T("Edit %1$s", "objectslend")|format(location.getName()),
                         'route': {
                             'name': 'objectslend_location_edit',
                             'args': {'id': location.getId()}
@@ -95,7 +95,7 @@
                 {% if can('objectslend:remove') %}
                     {% set actions = actions|merge([
                         {
-                            'label': _T("Remove %location from database", "objectslend")|replace({'%location': location.getName()}),
+                            'label': _T("Remove %1$s from database", "objectslend")|format(location.getName()),
                             'route': {
                                 'name': 'objectslend_remove_location',
                                 'args': {'id': location.getId()}

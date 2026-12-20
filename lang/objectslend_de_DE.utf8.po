@@ -202,7 +202,7 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:98
 #, php-format
-msgid "Printed on %date"
+msgid "Printed on %1$s"
 msgstr ""
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:138
@@ -213,8 +213,8 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:177
 #, php-format
-msgid "Category: %category"
-msgstr "Kategorie: %category"
+msgid "Category: %1$s"
+msgstr "Kategorie: %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:180
 #: ../lib/GaletteObjectsLend/Entity/LendCategory.php:194
@@ -382,7 +382,8 @@ msgid "Duplicate object"
 msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:566
-msgid "Successfully cloned from #%id.<br/>You can now edit it."
+#, php-format
+msgid "Successfully cloned from #%1$d.<br/>You can now edit it."
 msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:572
@@ -404,7 +405,7 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:670
 #, php-format
-msgid "%object is currently not available"
+msgid "%1$s is currently not available"
 msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:696
@@ -414,12 +415,12 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:761
 #, php-format
-msgid "You have just borrowed %object :)"
+msgid "You have just borrowed %1$s :)"
 msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:795
 #, php-format
-msgid "%object has been returned :)"
+msgid "%1$s has been returned :)"
 msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:897
@@ -429,7 +430,7 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:906
 #, php-format
-msgid "You are about to remove %count objects."
+msgid "You are about to remove %1$d objects."
 msgstr ""
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:50
@@ -558,10 +559,10 @@ msgstr "Duplizieren"
 
 #: ../templates/default/categories_list.html.twig:32
 #, php-format
-msgid "%count category"
-msgid_plural "%count categories"
-msgstr[0] "%count Kategorie"
-msgstr[1] "%count Kategorien"
+msgid "%1$s category"
+msgid_plural "%1$s categories"
+msgstr[0] "%1$s Kategorie"
+msgstr[1] "%1$s Kategorien"
 
 #: ../templates/default/categories_list.html.twig:44
 msgid "Add a category"
@@ -577,13 +578,13 @@ msgstr "Inaktiv"
 
 #: ../templates/default/categories_list.html.twig:82
 #, php-format
-msgid "Edit \"%category\""
-msgstr "Bearbeite \"%category\""
+msgid "Edit \"%1$s\""
+msgstr "Bearbeite \"%1$s\""
 
 #: ../templates/default/categories_list.html.twig:94
 #, php-format
-msgid "Remove \"%category\""
-msgstr "Entferne \"%category\""
+msgid "Remove \"%1$s\""
+msgstr "Entferne \"%1$s\""
 
 #: ../templates/default/preferences.html.twig:42
 msgid "Plugin preferences"
@@ -905,7 +906,7 @@ msgstr ""
 
 #: ../templates/default/objects_list.html.twig:285
 #, php-format
-msgid "Remove %object from database"
+msgid "Remove %1$s from database"
 msgstr ""
 
 #: ../templates/default/objects_list.html.twig:303
@@ -946,7 +947,7 @@ msgstr ""
 
 #: ../templates/default/take_object.html.twig:133
 #, php-format
-msgid "From %begindate to %enddate"
+msgid "From %1$s to %2$s"
 msgstr ""
 
 #: ../templates/default/take_object.html.twig:136

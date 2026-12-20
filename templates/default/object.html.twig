@@ -66,7 +66,7 @@
                             {% if late_notice %}
                                 <form method="post" action="{{ url_for("objectslend_object_donotify", {"id": object.getId()}) }}" class="ui form" id="late_notice">
                                     {% if late_rent.getDateOverdueNotice() %}
-                                        <p>{{ _T("Late return notice sent on %date", "objectslend")|replace({'%date': late_rent.getDateOverdueNotice()|date(_T("Y-m-d"))}) }}</p>
+                                        <p>{{ _T("Late return notice sent on %1$s", "objectslend")|format(late_rent.getDateOverdueNotice()|date(_T("Y-m-d"))) }}</p>
                                     {% endif %}
                                     {% if can_notify %}
                                         <button type="submit" class="ui fluid red basic labeled icon button">

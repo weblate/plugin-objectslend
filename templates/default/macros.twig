@@ -88,7 +88,7 @@
     {% if gallery and gallery.count() > 0 %}
         <div class="lend-gallery" style="display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0;">
         {% for position, picture in gallery.getPictures() %}
-            {{ _self.thumbnail("object", object.getId(), picture, _T("Photo %number of %object", "objectslend")|replace({'%number': loop.index + 1, '%object': object.getName()}), null, position, 96) }}
+            {{ _self.thumbnail("object", object.getId(), picture, _T("Photo %1$d of %2$s", "objectslend")|format(loop.index + 1, object.getName()), null, position, 96) }}
         {% endfor %}
         </div>
     {% endif %}

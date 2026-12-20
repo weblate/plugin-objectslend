@@ -185,7 +185,7 @@
                     <div class="lend-gallery" style="display: flex; flex-wrap: wrap; gap: 1em; margin-bottom: 1em;">
                     {% for position, other in gallery.getPictures() %}
                         <div style="display: flex; flex-direction: column; align-items: center; gap: .5em;">
-                            {{ lend.thumbnail("object", object.getId(), other, _T("Photo %number of %object", "objectslend")|replace({'%number': loop.index + 1, '%object': object.getName()}), null, position, 72) }}
+                            {{ lend.thumbnail("object", object.getId(), other, _T("Photo %1$d of %2$s", "objectslend")|format(loop.index + 1, object.getName()), null, position, 72) }}
                             <div class="ui checkbox">
                                 <input type="checkbox" name="del_pictures[]" id="del_pictures_{{ position }}" value="{{ position }}" form="objectform"/>
                                 <label for="del_pictures_{{ position }}">{{ _T("Delete") }}</label>
@@ -205,7 +205,7 @@
                             </div>
                         </div>
                         <p class="ui small text">
-                            {{ _T("Up to %count photos, shown on the object page after the main one.", "objectslend")|replace({'%count': constant('GaletteObjectsLend\\Entity\\ObjectGallery::MAX_PICTURES')}) }}
+                            {{ _T("Up to %1$d photos, shown on the object page after the main one.", "objectslend")|format(constant('GaletteObjectsLend\\Entity\\ObjectGallery::MAX_PICTURES')) }}
                         </p>
                     </div>
                 </div>
@@ -226,9 +226,9 @@
                     {% if object.getRentId() %}
                         <p>
                             <span class="ui orange label">{{ _T("Borrowed", "objectslend") }}</span>
-                            {{ _T("by %member since %date", "objectslend")|replace({'%member': object.getMemberName(), '%date': object.getDateBegin()}) }}
+                            {{ _T("by %1$s since %2$s", "objectslend")|format(object.getMemberName(), object.getDateBegin()) }}
                             {% if object.getDateForecast() != '' %}
-                                <br/>{{ _T("Expected return: %date", "objectslend")|replace({'%date': object.getDateForecast()}) }}
+                                <br/>{{ _T("Expected return: %1$s", "objectslend")|format(object.getDateForecast()) }}
                             {% endif %}
                         </p>
                         <a href="{{ url_for("objectslend_object_take", {"action": "return", "id": object.getId()}) }}" class="ui fluid labeled icon button">

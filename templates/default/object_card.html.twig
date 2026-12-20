@@ -32,12 +32,12 @@
             {% if object.getRentId() %}
                 <p>
                     {% if can_lend %}
-                        {{ _T("by %member since %date", "objectslend")|replace({'%member': object.getMemberName(), '%date': object.getDateBegin()}) }}
+                        {{ _T("by %1$s since %2$s", "objectslend")|format(object.getMemberName(), object.getDateBegin()) }}
                     {% else %}
-                        {{ _T("Borrowed since %date", "objectslend")|replace({'%date': object.getDateBegin()}) }}
+                        {{ _T("Borrowed since %1$s", "objectslend")|format(object.getDateBegin()) }}
                     {% endif %}
                     {% if object.getDateForecast() != '' %}
-                        <br/>{{ _T("Expected return: %date", "objectslend")|replace({'%date': object.getDateForecast()}) }}
+                        <br/>{{ _T("Expected return: %1$s", "objectslend")|format(object.getDateForecast()) }}
                     {% endif %}
                 </p>
             {% endif %}

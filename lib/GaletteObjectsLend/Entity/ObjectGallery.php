@@ -120,10 +120,10 @@ class ObjectGallery
         }
 
         if ($skipped > 0) {
-            $errors[] = str_replace(
-                '%count',
-                (string)self::MAX_PICTURES,
-                _T("An object can have up to %count other photos, some have not been added.", "objectslend")
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of photos
+                _T('An object can have up to %1$d other photos, some have not been added.', 'objectslend'),
+                self::MAX_PICTURES
             );
         }
 

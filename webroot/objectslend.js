@@ -111,7 +111,7 @@ var _lendTakeForm = function() {
         //toPrecision() drops the noise of decimals, such as 14.499999999999998 for 0.145 * 100
         var amount = Math.round((_rentPrice * (_perDay ? days : 1) * precision).toPrecision(15)) / precision;
         var $days = $('#rent_days_text');
-        $days.text(String($days.data('template')).replace('%days', days));
+        $days.text(String($days.data('template')).replace('%1$d', days));
         $('#amount_text').text(_formatter.format(amount));
         if ($amount.length && !_amountChanged) {
             $amount.val(amount);
