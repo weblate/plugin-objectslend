@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-09-30 12:08+0200\n"
-"PO-Revision-Date: 2026-12-20 00:31+0000\n"
+"PO-Revision-Date: 2026-12-20 00:35+0000\n"
 "Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: French <https://hosted.weblate.org/projects/galette/"
@@ -25,7 +25,7 @@ msgstr "fiche_objet"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:61
 msgid "Object card"
-msgstr "Fiche d'un objet"
+msgstr "Fiche de l'objet"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:63
 msgid "Labels"
@@ -449,7 +449,7 @@ msgstr "Catégories d'objets"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:87
 msgid "Preferences"
-msgstr "Préférences {#preferences}"
+msgstr "Préférences"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:173
 msgid "Name/description"
