@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: 2026-12-21 09:47+0000\n"
+"PO-Revision-Date: 2026-12-21 10:07+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/galette/"
@@ -28,100 +28,100 @@ msgstr "Mina lån"
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:88
 #, php-format
 msgid "Borrowings of %1$s"
-msgstr ""
+msgstr "Lån av %1$s"
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:135
 #, php-format
 msgid "Request for %1$s has been cancelled."
-msgstr ""
+msgstr "Förfrågan om %1$s har avbrutits."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:137
 #, php-format
 msgid "Reservation of %1$s has been cancelled."
-msgstr ""
+msgstr "Bokningen av %1$s har avbrutits."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:166
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
 msgid "Requests to accept"
-msgstr ""
+msgstr "Förfrågningar att godkänna"
 
 #. TRANS: %1$s is the object name, %2$s and %3$s are dates
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:201
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1138
 #, php-format
 msgid "%1$s is reserved from %2$s to %3$s."
-msgstr ""
+msgstr "%1$s är bokat från %2$s till %3$s."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:239
 #, php-format
 msgid "Request for %1$s has been declined."
-msgstr ""
+msgstr "Förfrågan om %1$s har avslagits."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:257
 msgid "An email has been sent to the member."
-msgstr ""
+msgstr "Ett e-postmeddelande har skickats till medlemmen."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:129
 msgid "Categories list"
-msgstr ""
+msgstr "Kategorilista"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:176
 msgid "Edit category"
-msgstr ""
+msgstr "Redigera kategori"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:177
 msgid "New category"
-msgstr ""
+msgstr "Ny kategori"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:205
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:585
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:597
 msgid "Delete failed"
-msgstr ""
+msgstr "Det gick inte att ta bort"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:219
 msgid "Category has been saved"
-msgstr ""
+msgstr "Kategorin har sparats"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:227
 msgid "An error occurred while storing the category."
-msgstr ""
+msgstr "Ett fel uppstod när kategorin skulle sparas."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:238
 #, php-format
 msgid "Remove category %1$s"
-msgstr ""
+msgstr "Ta bort kategorin %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:136
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:161
 msgid "Storage locations"
-msgstr ""
+msgstr "Förvaringsplatser"
 
 #. TRANS: %1$s is the location name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:179
 #, php-format
 msgid "Edit location %1$s"
-msgstr ""
+msgstr "Redigera platsen %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:183
 msgid "New location"
-msgstr ""
+msgstr "Ny plats"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:200
 msgid "Location has been saved"
-msgstr ""
+msgstr "Platsen har sparats"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:208
 msgid "An error occurred while storing the location."
-msgstr ""
+msgstr "Ett fel uppstod när platsen skulle sparas."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:219
 #, php-format
 msgid "Remove location %1$s"
-msgstr ""
+msgstr "Ta bort platsen %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:236
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:62
@@ -134,78 +134,78 @@ msgstr "Föremålslista"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:367
 msgid "This object does not exist."
-msgstr ""
+msgstr "Det här föremålet finns inte."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:473
 msgid "No object was selected, please check at least one."
-msgstr ""
+msgstr "Inget föremål har valts. Markera minst ett."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:513
 #: ../templates/default/objects_list.html.twig:369
 msgid "Edit object"
-msgstr ""
+msgstr "Redigera föremål"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:515
 msgid "New object"
-msgstr ""
+msgstr "Nytt föremål"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:572
 msgid "Something went wrong saving object :("
-msgstr ""
+msgstr "Något gick fel när föremålet skulle sparas :("
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:632
 msgid "Object has been saved"
-msgstr ""
+msgstr "Föremålet har sparats"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:798
 #: ../templates/default/objects_list.html.twig:374
 msgid "Duplicate object"
-msgstr ""
+msgstr "Duplicera föremål"
 
 #. TRANS: %1$d is the identifier of the original object
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:837
 #, php-format
 msgid "Successfully cloned from #%1$d.<br/>You can now edit it."
-msgstr ""
+msgstr "Kopieringen från #%1$d lyckades.<br/>Du kan nu redigera kopian."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:844
 msgid "An error occurred cloning object :("
-msgstr ""
+msgstr "Ett fel uppstod när föremålet skulle kopieras :("
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:889
 msgid "Borrow an object"
-msgstr ""
+msgstr "Låna ett föremål"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:890
 msgid "Return a borrowed object"
-msgstr ""
+msgstr "Återlämna ett lånat föremål"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:922
 #: ../lib/GaletteObjectsLend/LendService.php:183
 #: ../lib/GaletteObjectsLend/LendService.php:341
 #: ../lib/GaletteObjectsLend/LendService.php:390
 msgid "You do not have rights to borrow objects!"
-msgstr ""
+msgstr "Du har inte behörighet att låna föremål!"
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:955
 #, php-format
 msgid "%1$s is currently not available"
-msgstr ""
+msgstr "%1$s är inte tillgängligt just nu"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1007
 #: ../lib/GaletteObjectsLend/LendService.php:790
 msgid "You do not have rights to return objects!"
-msgstr ""
+msgstr "Du har inte behörighet att återlämna föremål!"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1021
 #: ../lib/GaletteObjectsLend/LendService.php:805
 msgid "This object cannot be returned."
-msgstr ""
+msgstr "Det här föremålet kan inte återlämnas."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1066
 msgid "You must accept the terms to borrow an object."
-msgstr ""
+msgstr "Du måste godkänna villkoren för att låna ett föremål."
 
 #. TRANS: %1$s is the object name, %2$s and %3$s are dates
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1106
@@ -214,113 +214,117 @@ msgid ""
 "Your request to borrow %1$s from %2$s to %3$s has been sent: you will be "
 "told once staff have answered."
 msgstr ""
+"Din förfrågan om att låna %1$s från %2$s till %3$s har skickats: du får "
+"besked när personalen har svarat."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1182
 #, php-format
 msgid "You have just borrowed %1$s :)"
-msgstr ""
+msgstr "Du har just lånat %1$s :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1204
 msgid "An email has been sent to the borrower."
-msgstr ""
+msgstr "Ett e-postmeddelande har skickats till låntagaren."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1231
 msgid "A late return notice has been sent to the borrower."
-msgstr ""
+msgstr "En påminnelse om försenad återlämning har skickats till låntagaren."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1236
 msgid "The late return notice has not been sent."
-msgstr ""
+msgstr "Påminnelsen om försenad återlämning skickades inte."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1280
 #, php-format
 msgid "%1$s has been returned :)"
-msgstr ""
+msgstr "%1$s har återlämnats :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1396
 #, php-format
 msgid "Remove object %1$s"
-msgstr ""
+msgstr "Ta bort föremålet %1$s"
 
 #. TRANS: %1$d is the number of objects
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1404
 #, php-format
 msgid "You are about to remove %1$d objects."
-msgstr ""
+msgstr "Du håller på att ta bort %1$d föremål."
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:52
 msgid "ObjectsLend preferences"
-msgstr ""
+msgstr "Inställningar för ObjectsLend"
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:98
 msgid "Generated contributions must be of a donation type."
-msgstr ""
+msgstr "Genererade bidrag måste vara av typen donation."
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:120
 msgid "Preferences have been successfully stored!"
-msgstr ""
+msgstr "Inställningarna har sparats!"
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:154
 msgid "Sample data can only be loaded into an empty catalog."
-msgstr ""
+msgstr "Exempeldata kan bara läsas in i en tom katalog."
 
 #. TRANS: %1$d is the number of objects, %2$d the number of rents
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:163
 #, php-format
 msgid "Sample data loaded: %1$d objects, %2$d rents."
-msgstr ""
+msgstr "Exempeldata inlästa: %1$d föremål, %2$d utlåningar."
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:172
 msgid "Sample data could not be loaded."
-msgstr ""
+msgstr "Det gick inte att läsa in exempeldata."
 
 #: ../lib/GaletteObjectsLend/Controllers/StatisticsController.php:58
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:152
 msgid "Lend statistics"
-msgstr ""
+msgstr "Utlåningsstatistik"
 
 #: ../lib/GaletteObjectsLend/Entity/LendCategory.php:196
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:200
 #: ../templates/default/categories_list.html.twig:115
 #: ../templates/default/statistics.html.twig:208
 msgid "No category"
-msgstr ""
+msgstr "Ingen kategori"
 
 #: ../lib/GaletteObjectsLend/Entity/LendLocation.php:88
 msgid "Location has not been added :("
-msgstr ""
+msgstr "Platsen har inte lagts till :("
 
 #: ../lib/GaletteObjectsLend/Entity/LendObject.php:195
 msgid "Object has not been added :("
-msgstr ""
+msgstr "Föremålet har inte lagts till :("
 
 #: ../lib/GaletteObjectsLend/Entity/LendRent.php:186
 msgid "Rent has not been added"
-msgstr ""
+msgstr "Utlåningen har inte lagts till"
 
 #: ../lib/GaletteObjectsLend/Entity/LendRent.php:317
 #: ../lib/GaletteObjectsLend/Entity/LendRent.php:370
 msgid "Y-m-d H:i"
-msgstr ""
+msgstr "Y-m-d H:i"
 
 #. TRANS: %1$d is the maximum number of photos
 #: ../lib/GaletteObjectsLend/Entity/ObjectGallery.php:125
 #, php-format
 msgid "An object can have up to %1$d other photos, some have not been added."
 msgstr ""
+"Ett föremål kan ha upp till %1$d ytterligare foton. Vissa har inte lagts "
+"till."
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:166
 msgid "Name/description"
-msgstr ""
+msgstr "Namn/beskrivning"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:167
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:58
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:120
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:147
 msgid "Serial number"
-msgstr ""
+msgstr "Serienummer"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:168
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:64
@@ -329,18 +333,18 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:60
 #: ../templates/default/objects_list.html.twig:326
 msgid "Dimensions"
-msgstr ""
+msgstr "Mått"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:169
 msgid "Id"
-msgstr ""
+msgstr "ID"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:176
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:278
 #: ../templates/default/macros.twig:157
 #: ../templates/default/objects_edit.html.twig:240
 msgid "Available"
-msgstr ""
+msgstr "Tillgängliga"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:177
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:179
@@ -350,13 +354,13 @@ msgstr ""
 #: ../templates/default/take_object.html.twig:96
 #: ../templates/default/take_object.html.twig:104
 msgid "Borrowed"
-msgstr ""
+msgstr "Utlånade"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:178
 #: ../templates/default/borrowings.html.twig:36
 #: ../templates/default/macros.twig:151
 msgid "Overdue"
-msgstr ""
+msgstr "Försenat"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:179
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:67
@@ -364,7 +368,7 @@ msgstr ""
 #: ../templates/default/macros.twig:155
 #: ../templates/default/objects_edit.html.twig:238
 msgid "In maintenance"
-msgstr ""
+msgstr "På underhåll"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:55
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:138
@@ -382,7 +386,7 @@ msgstr "Namn"
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:141
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:118
 msgid "Description"
-msgstr ""
+msgstr "Beskrivning"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:57
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:121
@@ -391,7 +395,7 @@ msgstr ""
 #: ../templates/default/statistics.html.twig:196
 #: ../templates/default/statistics.html.twig:206
 msgid "Category"
-msgstr ""
+msgstr "Kategori"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:59
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:175
@@ -401,7 +405,7 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:72
 #: ../templates/default/objects_list.html.twig:336
 msgid "Location"
-msgstr ""
+msgstr "Plats"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:60
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:150
@@ -417,11 +421,11 @@ msgstr "Pris"
 #: ../templates/default/objects_list.html.twig:54
 #: ../templates/default/objects_list.html.twig:311
 msgid "Borrow price"
-msgstr ""
+msgstr "Lånepris"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:62
 msgid "Price per day"
-msgstr ""
+msgstr "Pris per dag"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:63
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:161
@@ -434,7 +438,7 @@ msgstr "Deposition"
 #: ../templates/default/objects_list.html.twig:66
 #: ../templates/default/objects_list.html.twig:331
 msgid "Weight"
-msgstr ""
+msgstr "Vikt"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:66
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:173
@@ -450,16 +454,16 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:357
 #: ../templates/default/objects_list.html.twig:363
 msgid "Active"
-msgstr ""
+msgstr "Aktivt"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:68
 msgid "Borrowed by"
-msgstr ""
+msgstr "Utlånat till"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:69
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:181
 msgid "Borrowed since"
-msgstr ""
+msgstr "Utlånat sedan"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:70
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:184
@@ -474,7 +478,7 @@ msgstr ""
 #: ../templates/default/requests.html.twig:26
 #: ../templates/default/requests.html.twig:40
 msgid "Return"
-msgstr ""
+msgstr "Återlämna"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:119
 #: ../templates/default/borrowings.html.twig:24
@@ -488,7 +492,7 @@ msgstr ""
 #: ../templates/default/statistics.html.twig:145
 #: ../templates/default/statistics.html.twig:154
 msgid "Object"
-msgstr ""
+msgstr "Föremål"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:122
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:182
@@ -501,31 +505,31 @@ msgstr "Medlem"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:123
 msgid "State"
-msgstr ""
+msgstr "Status"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:124
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:205
 #: ../templates/default/borrowings.html.twig:132
 #: ../templates/default/borrowings.html.twig:140
 msgid "Begin"
-msgstr ""
+msgstr "Början"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:125
 msgid "Expected return"
-msgstr ""
+msgstr "Förväntad återlämning"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:126
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:206
 #: ../templates/default/borrowings.html.twig:133
 #: ../templates/default/borrowings.html.twig:141
 msgid "End"
-msgstr ""
+msgstr "Slut"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:127
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:208
 #: ../templates/default/object.html.twig:193
 msgid "Comments"
-msgstr ""
+msgstr "Kommentarer"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:178
 #: ../templates/default/macros.twig:163
@@ -533,16 +537,16 @@ msgstr ""
 #: ../templates/default/take_object.html.twig:96
 #: ../templates/default/take_object.html.twig:105
 msgid "Reserved"
-msgstr ""
+msgstr "Bokat"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:180
 msgid "Returned"
-msgstr ""
+msgstr "Återlämnat"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:181
 #: ../templates/default/object.html.twig:206
 msgid "Cancelled"
-msgstr ""
+msgstr "Avbrutet"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:182
 #: ../templates/default/borrowings.html.twig:93
@@ -552,12 +556,12 @@ msgstr ""
 #: ../templates/default/take_object.html.twig:96
 #: ../templates/default/take_object.html.twig:106
 msgid "Awaiting acceptance"
-msgstr ""
+msgstr "Väntar på godkännande"
 
 #. TRANS: this is a filename
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:61
 msgid "object_card"
-msgstr ""
+msgstr "object_card"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:70
 msgid "Object card"
@@ -572,39 +576,39 @@ msgstr "Etiketter"
 #: ../templates/default/objects_list.html.twig:239
 #: ../templates/default/objects_list.html.twig:315
 msgid "(per day)"
-msgstr ""
+msgstr "(per dag)"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:169
 #: ../templates/default/macros.twig:114
 #: ../templates/default/objects_edit.html.twig:92
 msgid "Kg"
-msgstr ""
+msgstr "kg"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:201
 msgid "History of object loans"
-msgstr ""
+msgstr "Historik över föremålslån"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:263
 #: ../templates/default/object_card.html.twig:63
 msgid "Scan to open the object page"
-msgstr ""
+msgstr "Skanna för att öppna föremålssidan"
 
 #. TRANS: this is a filename
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:52
 msgid "objects_cards"
-msgstr ""
+msgstr "objects_cards"
 
 #. TRANS: %1$s is a date
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:97
 #, php-format
 msgid "Printed on %1$s"
-msgstr ""
+msgstr "Utskrivet den %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:119
 #: ../templates/default/objects_list.html.twig:42
 #: ../templates/default/objects_list.html.twig:301
 msgid "Serial"
-msgstr ""
+msgstr "Serienummer"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:125
 #: ../templates/default/borrowings.html.twig:25
@@ -612,75 +616,77 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:77
 #: ../templates/default/objects_list.html.twig:343
 msgid "Since"
-msgstr ""
+msgstr "Sedan"
 
 #. TRANS: %1$s is the category name
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:196
 #, php-format
 msgid "Category: %1$s"
-msgstr ""
+msgstr "Kategori: %1$s"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:266
 msgid "Total:"
-msgstr ""
+msgstr "Totalt:"
 
 #: ../lib/GaletteObjectsLend/LendService.php:235
 #: ../lib/GaletteObjectsLend/LendService.php:520
 msgid "This object cannot be borrowed."
-msgstr ""
+msgstr "Det här föremålet kan inte lånas ut."
 
 #: ../lib/GaletteObjectsLend/LendService.php:256
 msgid "Borrowing dates are not valid."
-msgstr ""
+msgstr "Lånedatumen är ogiltiga."
 
 #: ../lib/GaletteObjectsLend/LendService.php:441
 #: ../lib/GaletteObjectsLend/LendService.php:452
 msgid "This request cannot be accepted."
-msgstr ""
+msgstr "Den här förfrågan kan inte godkännas."
 
 #: ../lib/GaletteObjectsLend/LendService.php:484
 msgid "This request cannot be declined."
-msgstr ""
+msgstr "Den här förfrågan kan inte avslås."
 
 #: ../lib/GaletteObjectsLend/LendService.php:528
 msgid "Reservation dates are not valid."
-msgstr ""
+msgstr "Bokningsdatumen är ogiltiga."
 
 #: ../lib/GaletteObjectsLend/LendService.php:563
 msgid "Staff have to accept your request first."
-msgstr ""
+msgstr "Personalen måste godkänna din förfrågan först."
 
 #: ../lib/GaletteObjectsLend/LendService.php:603
 msgid "This reservation cannot be cancelled."
-msgstr ""
+msgstr "Den här bokningen kan inte avbrytas."
 
 #. TRANS: %1$s and %2$s are dates
 #: ../lib/GaletteObjectsLend/LendService.php:696
 #, php-format
 msgid "This object is already taken from %1$s to %2$s."
-msgstr ""
+msgstr "Det här föremålet är redan utlånat från %1$s till %2$s."
 
 #: ../lib/GaletteObjectsLend/LendService.php:849
 msgid "Returned on member removal"
-msgstr ""
+msgstr "Återlämnat när medlemmen tas bort"
 
 #: ../lib/GaletteObjectsLend/LendService.php:853
 msgid "Cancelled on member removal"
-msgstr ""
+msgstr "Avbrutet när medlemmen togs bort"
 
 #: ../lib/GaletteObjectsLend/LendService.php:970
 msgid ""
 "Generated contributions must be of a donation type, check plugin preferences."
 msgstr ""
+"Genererade bidrag måste vara av typen donation. Kontrollera insticksmodulens "
+"inställningar."
 
 #: ../lib/GaletteObjectsLend/LendService.php:1032
 #: ../lib/GaletteObjectsLend/LendService.php:1043
 msgid "An error occurred while storing the contribution."
-msgstr ""
+msgstr "Ett fel uppstod när bidraget skulle sparas."
 
 #: ../lib/GaletteObjectsLend/Notifier.php:82
 msgid "[{ASSO_NAME}] You borrowed {OBJECT_NAME}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Du har lånat {OBJECT_NAME}"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:85
@@ -696,14 +702,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hej {NAME_ADH},\n"
+"\n"
+"Du lånade {OBJECT_NAME} den {RENT_BEGIN}. Lämna tillbaka det senast "
+"{RENT_FORECAST}.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Vi ses snart!\n"
+"\n"
+"(det här meddelandet skickades automatiskt)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:92
 msgid "Object borrowed"
-msgstr ""
+msgstr "Föremålet har lånats"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:96
 msgid "[{ASSO_NAME}] You reserved {OBJECT_NAME}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Du har bokat {OBJECT_NAME}"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:99
@@ -719,14 +735,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hej {NAME_ADH},\n"
+"\n"
+"{OBJECT_NAME} är bokat för dig från {RENT_BEGIN} till {RENT_FORECAST}. Kom "
+"och hämta det från och med den första dagen.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Vi ses snart!\n"
+"\n"
+"(det här meddelandet skickades automatiskt)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:106
 msgid "Object reserved"
-msgstr ""
+msgstr "Föremålet har bokats"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:110
 msgid "[{ASSO_NAME}] Your request for {OBJECT_NAME} has been declined"
-msgstr ""
+msgstr "[{ASSO_NAME}] Din förfrågan om {OBJECT_NAME} har avslagits"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:113
@@ -742,14 +768,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hej {NAME_ADH},\n"
+"\n"
+"Tyvärr har din förfrågan om att låna {OBJECT_NAME} från {RENT_BEGIN} till "
+"{RENT_FORECAST} avslagits.\n"
+"\n"
+"{DECLINE_REASON}\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"(det här meddelandet skickades automatiskt)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:120
 msgid "Borrowing request declined"
-msgstr ""
+msgstr "Låneförfrågan avslagen"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:124
 msgid "[{ASSO_NAME}] {OBJECT_NAME} is expected back tomorrow"
-msgstr ""
+msgstr "[{ASSO_NAME}] {OBJECT_NAME} ska lämnas tillbaka i morgon"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:127
@@ -765,14 +801,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hej {NAME_ADH},\n"
+"\n"
+"Du lånade {OBJECT_NAME} den {RENT_BEGIN}. Lämna tillbaka det i morgon, "
+"{RENT_FORECAST}.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Tack!\n"
+"\n"
+"(det här meddelandet skickades automatiskt)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:134
 msgid "Object return reminder"
-msgstr ""
+msgstr "Påminnelse om återlämning"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:138
 msgid "[{ASSO_NAME}] {OBJECT_NAME} should have been given back"
-msgstr ""
+msgstr "[{ASSO_NAME}] {OBJECT_NAME} skulle ha lämnats tillbaka"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:141
@@ -789,30 +835,41 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hej {NAME_ADH},\n"
+"\n"
+"Du lånade {OBJECT_NAME} den {RENT_BEGIN} och skulle ha lämnat tillbaka det "
+"den {RENT_FORECAST}. Lämna tillbaka det så snart som möjligt. Andra "
+"medlemmar kan vänta på det.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Tack!\n"
+"\n"
+"(det här meddelandet skickades automatiskt)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:148
 msgid "Object returned late"
-msgstr ""
+msgstr "Föremålet återlämnat för sent"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:162
 msgid "Object name"
-msgstr ""
+msgstr "Föremålets namn"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:166
 msgid "Object page address"
-msgstr ""
+msgstr "Föremålssidans adress"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:170
 msgid "First day of the borrowing"
-msgstr ""
+msgstr "Första lånedagen"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:174
 msgid "Expected return day"
-msgstr ""
+msgstr "Förväntad återlämningsdag"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:178
 msgid "Why a request has been declined"
-msgstr ""
+msgstr "Varför en förfrågan avslogs"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:66
 msgid "Create, edit and print objects"
@@ -834,12 +891,12 @@ msgstr "Ta bort föremål, kategorier och förvaringsplatser"
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:174
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:193
 msgid "Objects lend"
-msgstr ""
+msgstr "Utlåning av föremål"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:131
 #, php-format
 msgid "Overdue borrowings (%1$d)"
-msgstr ""
+msgstr "Försenade lån (%1$d)"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
 msgid "Overdue borrowings"
@@ -848,7 +905,7 @@ msgstr "Försenade lån"
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:143
 #, php-format
 msgid "Requests to accept (%1$d)"
-msgstr ""
+msgstr "Förfrågningar att godkänna (%1$d)"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:176
@@ -857,23 +914,23 @@ msgstr "Inställningar"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:184
 msgid "Object categories"
-msgstr ""
+msgstr "Föremålskategorier"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:281
 #: ../templates/default/borrowings.html.twig:11
 msgid "Borrowed objects"
-msgstr ""
+msgstr "Utlånade föremål"
 
 #: ../templates/default/borrowings.html.twig:15
 msgid "No object is currently borrowed."
-msgstr ""
+msgstr "Inget föremål är utlånat just nu."
 
 #: ../templates/default/borrowings.html.twig:39
 #: ../templates/default/objects_list.html.twig:242
 #: ../templates/default/objects_list.html.twig:321
 #, php-format
 msgid "Deposit: %1$s"
-msgstr ""
+msgstr "Deposition: %1$s"
 
 #: ../templates/default/borrowings.html.twig:53
 #: ../templates/default/borrowings.html.twig:60
@@ -883,49 +940,49 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:431
 #: ../templates/default/take_object.html.twig:50
 msgid "Give back"
-msgstr ""
+msgstr "Lämna tillbaka"
 
 #: ../templates/default/borrowings.html.twig:75
 msgid "Reservations"
-msgstr ""
+msgstr "Bokningar"
 
 #: ../templates/default/borrowings.html.twig:82
 #: ../templates/default/borrowings.html.twig:96
 #: ../templates/default/requests.html.twig:25
 #: ../templates/default/requests.html.twig:39
 msgid "From"
-msgstr ""
+msgstr "Från"
 
 #: ../templates/default/borrowings.html.twig:102
 msgid "Borrow now"
-msgstr ""
+msgstr "Låna nu"
 
 #: ../templates/default/borrowings.html.twig:102
 msgid "Lend now"
-msgstr ""
+msgstr "Låna ut nu"
 
 #: ../templates/default/borrowings.html.twig:110
 msgid "Cancel request"
-msgstr ""
+msgstr "Avbryt förfrågan"
 
 #: ../templates/default/borrowings.html.twig:110
 msgid "Cancel reservation"
-msgstr ""
+msgstr "Avbryt bokning"
 
 #: ../templates/default/borrowings.html.twig:125
 msgid "Returned objects"
-msgstr ""
+msgstr "Återlämnade föremål"
 
 #: ../templates/default/categories_list.html.twig:32
 #, php-format
 msgid "%1$s category"
 msgid_plural "%1$s categories"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$s kategori"
+msgstr[1] "%1$s kategorier"
 
 #: ../templates/default/categories_list.html.twig:44
 msgid "Add a category"
-msgstr ""
+msgstr "Lägg till en kategori"
 
 #: ../templates/default/categories_list.html.twig:53
 #: ../templates/default/location_edit.html.twig:25
@@ -933,7 +990,7 @@ msgstr ""
 #: ../templates/default/objects_edit.html.twig:109
 #: ../templates/default/objects_list.html.twig:201
 msgid "Active:"
-msgstr ""
+msgstr "Aktiv:"
 
 #: ../templates/default/categories_list.html.twig:77
 #: ../templates/default/categories_list.html.twig:78
@@ -942,154 +999,156 @@ msgstr ""
 #: ../templates/default/object_card.html.twig:29
 #: ../templates/default/objects_list.html.twig:363
 msgid "Inactive"
-msgstr ""
+msgstr "Inaktivt"
 
 #: ../templates/default/categories_list.html.twig:82
 #, php-format
 msgid "Edit \"%1$s\""
-msgstr ""
+msgstr "Redigera ”%1$s”"
 
 #: ../templates/default/categories_list.html.twig:94
 #, php-format
 msgid "Remove \"%1$s\""
-msgstr ""
+msgstr "Ta bort ”%1$s”"
 
 #: ../templates/default/category_edit.html.twig:25
 msgid "Is active"
-msgstr ""
+msgstr "Är aktivt"
 
 #: ../templates/default/category_edit.html.twig:34
 msgid "Borrow days:"
-msgstr ""
+msgstr "Lånedagar:"
 
 #: ../templates/default/category_edit.html.twig:34
 msgid ""
 "Default number of days objects of this category are borrowed for, used to "
 "propose a return date"
 msgstr ""
+"Standardantal dagar som föremål i den här kategorin lånas ut, vilket används "
+"för att föreslå ett återlämningsdatum"
 
 #: ../templates/default/category_edit.html.twig:40
 msgid "Picture:"
-msgstr ""
+msgstr "Bild:"
 
 #: ../templates/default/category_edit.html.twig:46
 msgid "Category photo"
-msgstr ""
+msgstr "Kategoribild"
 
 #: ../templates/default/clone_object.html.twig:13
 #, php-format
 msgid ""
 "A copy of \"%1$s\" will be created, without its picture nor its lends "
 "history."
-msgstr ""
+msgstr "En kopia av ”%1$s” skapas utan bild eller utlåningshistorik."
 
 #: ../templates/default/clone_object.html.twig:19
 #: ../templates/default/objects_edit.html.twig:124
 msgid "Duplicate"
-msgstr ""
+msgstr "Duplicera"
 
 #: ../templates/default/location_edit.html.twig:14
 msgid "Storage location"
-msgstr ""
+msgstr "Förvaringsplats"
 
 #: ../templates/default/location_edit.html.twig:20
 #: ../templates/default/objects_edit.html.twig:18
 msgid "Name:"
-msgstr ""
+msgstr "Namn:"
 
 #: ../templates/default/locations_list.html.twig:33
 #, php-format
 msgid "%1$s location"
 msgid_plural "%1$s locations"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$s plats"
+msgstr[1] "%1$s platser"
 
 #: ../templates/default/locations_list.html.twig:48
 msgid "Add a location"
-msgstr ""
+msgstr "Lägg till en plats"
 
 #: ../templates/default/locations_list.html.twig:85
 #, php-format
 msgid "Edit %1$s"
-msgstr ""
+msgstr "Redigera %1$s"
 
 #: ../templates/default/locations_list.html.twig:96
 #: ../templates/default/objects_list.html.twig:401
 #, php-format
 msgid "Remove %1$s from database"
-msgstr ""
+msgstr "Ta bort %1$s från databasen"
 
 #: ../templates/default/locations_list.html.twig:115
 msgid "No location has been found"
-msgstr ""
+msgstr "Ingen plats hittades"
 
 #: ../templates/default/macros.twig:49
 msgid "--- None ---"
-msgstr ""
+msgstr "--- Ingen ---"
 
 #: ../templates/default/macros.twig:76
 msgid "Click to view fullsize image"
-msgstr ""
+msgstr "Klicka för att visa bilden i full storlek"
 
 #: ../templates/default/macros.twig:91
 #: ../templates/default/objects_edit.html.twig:188
 #, php-format
 msgid "Photo %1$d of %2$s"
-msgstr ""
+msgstr "Foto %1$d av %2$s"
 
 #: ../templates/default/macros.twig:107
 #: ../templates/default/objects_edit.html.twig:85
 msgid "Dimensions:"
-msgstr ""
+msgstr "Mått:"
 
 #: ../templates/default/macros.twig:113
 #: ../templates/default/objects_edit.html.twig:92
 msgid "Weight:"
-msgstr ""
+msgstr "Vikt:"
 
 #: ../templates/default/macros.twig:119
 #: ../templates/default/objects_edit.html.twig:46
 msgid "Serial number:"
-msgstr ""
+msgstr "Serienummer:"
 
 #: ../templates/default/macros.twig:125
 #: ../templates/default/objects_edit.html.twig:51
 msgid "Price:"
-msgstr ""
+msgstr "Pris:"
 
 #: ../templates/default/macros.twig:131
 #: ../templates/default/objects_edit.html.twig:59
 msgid "Borrow price:"
-msgstr ""
+msgstr "Lånepris:"
 
 #: ../templates/default/macros.twig:134
 #: ../templates/default/objects_list.html.twig:239
 #: ../templates/default/objects_list.html.twig:317
 msgid "(at once)"
-msgstr ""
+msgstr "(vid ett tillfälle)"
 
 #: ../templates/default/macros.twig:140
 #: ../templates/default/objects_edit.html.twig:75
 msgid "Deposit:"
-msgstr ""
+msgstr "Deposition:"
 
 #: ../templates/default/macros.twig:175
 msgid "Previous months"
-msgstr ""
+msgstr "Föregående månader"
 
 #: ../templates/default/macros.twig:181
 msgid "Next months"
-msgstr ""
+msgstr "Nästa månader"
 
 #: ../templates/default/object.html.twig:30
 #: ../templates/default/objects_list.html.twig:389
 msgid "Object card in PDF"
-msgstr ""
+msgstr "Föremålskort i PDF-format"
 
 #: ../templates/default/object.html.twig:119
 #: ../templates/default/statistics.html.twig:19
 msgid "Last twelve months"
-msgstr ""
+msgstr "Senaste tolv månaderna"
 
 #: ../templates/default/object.html.twig:126
 #: ../templates/default/statistics.html.twig:54
@@ -1100,7 +1159,7 @@ msgstr ""
 #: ../templates/default/statistics.html.twig:215
 #: ../templates/default/statistics.html.twig:239
 msgid "Borrowings"
-msgstr ""
+msgstr "Lån"
 
 #: ../templates/default/object.html.twig:132
 #: ../templates/default/statistics.html.twig:66
@@ -1109,33 +1168,33 @@ msgstr ""
 #: ../templates/default/statistics.html.twig:200
 #: ../templates/default/statistics.html.twig:216
 msgid "Usage rate"
-msgstr ""
+msgstr "Nyttjandegrad"
 
 #: ../templates/default/object.html.twig:138
 #: ../templates/default/statistics.html.twig:72
 msgid "Days on average"
-msgstr ""
+msgstr "Genomsnittligt antal dagar"
 
 #: ../templates/default/object.html.twig:144
 #: ../templates/default/statistics.html.twig:78
 msgid "Returned late"
-msgstr ""
+msgstr "Återlämnat för sent"
 
 #: ../templates/default/object.html.twig:157
 msgid "Characteristics"
-msgstr ""
+msgstr "Egenskaper"
 
 #: ../templates/default/object.html.twig:170
 msgid "Availability calendar"
-msgstr ""
+msgstr "Tillgänglighetskalender"
 
 #: ../templates/default/object.html.twig:183
 msgid "History of object"
-msgstr ""
+msgstr "Föremålets historik"
 
 #: ../templates/default/object.html.twig:189
 msgid "Begin date"
-msgstr ""
+msgstr "Startdatum"
 
 #: ../templates/default/object.html.twig:191
 msgid "End date"
@@ -1143,226 +1202,234 @@ msgstr "Slutdatum"
 
 #: ../templates/default/object.html.twig:216
 msgid "No lend found"
-msgstr ""
+msgstr "Ingen utlåning hittades"
 
 #: ../templates/default/object.html.twig:231
 msgid "Already taken:"
-msgstr ""
+msgstr "Redan utlånat:"
 
 #: ../templates/default/object.html.twig:231
 #, php-format
 msgid "from %1$s to %2$s"
-msgstr ""
+msgstr "från %1$s till %2$s"
 
 #: ../templates/default/object.html.twig:231
 #, php-format
 msgid "Late return notice sent on %1$s"
-msgstr ""
+msgstr "Påminnelse om försenad återlämning skickad den %1$s"
 
 #: ../templates/default/object.html.twig:231
 msgid "Send a late return notice"
-msgstr ""
+msgstr "Skicka en påminnelse om försenad återlämning"
 
 #: ../templates/default/object.html.twig:231
 #: ../templates/default/objects_list.html.twig:266
 #: ../templates/default/take_object.html.twig:52
 msgid "Lend"
-msgstr ""
+msgstr "Låna ut"
 
 #: ../templates/default/object.html.twig:231
 #: ../templates/default/objects_list.html.twig:266
 #: ../templates/default/take_object.html.twig:54
 #: ../templates/default/take_object.html.twig:125
 msgid "Borrow"
-msgstr ""
+msgstr "Låna"
 
 #: ../templates/default/object.html.twig:231
 #: ../templates/default/objects_list.html.twig:263
 #: ../templates/default/objects_list.html.twig:447
 msgid "Reserve for later"
-msgstr ""
+msgstr "Boka till senare"
 
 #: ../templates/default/object_card.html.twig:12
 #: ../templates/default/objects_list.html.twig:291
 msgid "Object photo"
-msgstr ""
+msgstr "Foto av föremålet"
 
 #: ../templates/default/object_card.html.twig:35
 #: ../templates/default/objects_edit.html.twig:229
 #, php-format
 msgid "by %1$s since %2$s"
-msgstr ""
+msgstr "av %1$s sedan %2$s"
 
 #: ../templates/default/object_card.html.twig:37
 #, php-format
 msgid "Borrowed since %1$s"
-msgstr ""
+msgstr "Utlånat sedan %1$s"
 
 #: ../templates/default/object_card.html.twig:40
 #: ../templates/default/objects_edit.html.twig:231
 #: ../templates/default/objects_list.html.twig:250
 #, php-format
 msgid "Expected return: %1$s"
-msgstr ""
+msgstr "Förväntad återlämning: %1$s"
 
 #: ../templates/default/object_card.html.twig:54
 msgid "Location:"
-msgstr ""
+msgstr "Plats:"
 
 #: ../templates/default/objects_edit.html.twig:25
 msgid "Description:"
-msgstr ""
+msgstr "Beskrivning:"
 
 #: ../templates/default/objects_edit.html.twig:30
 msgid "--- Select a category ---"
-msgstr ""
+msgstr "--- Välj en kategori ---"
 
 #: ../templates/default/objects_edit.html.twig:38
 #: ../templates/default/objects_list.html.twig:181
 msgid "Category:"
-msgstr ""
+msgstr "Kategori:"
 
 #: ../templates/default/objects_edit.html.twig:66
 msgid "Price per rental day:"
-msgstr ""
+msgstr "Pris per lånedag:"
 
 #: ../templates/default/objects_edit.html.twig:66
 msgid "The price applies on each rental day if checked, only once otherwise"
 msgstr ""
+"Om rutan är markerad gäller priset för varje lånedag, annars bara en gång"
 
 #: ../templates/default/objects_edit.html.twig:80
 msgid ""
 "Asked when the object is picked up, and given back when it is returned. It "
 "is not recorded as a contribution."
 msgstr ""
+"Begärs när föremålet hämtas och lämnas tillbaka vid återlämning. Det "
+"registreras inte som ett bidrag."
 
 #: ../templates/default/objects_edit.html.twig:85
 msgid "e.g. 120 x 60 x 75 cm"
-msgstr ""
+msgstr "t.ex. 120 x 60 x 75 cm"
 
 #: ../templates/default/objects_edit.html.twig:98
 msgid "Storage location:"
-msgstr ""
+msgstr "Förvaringsplats:"
 
 #: ../templates/default/objects_edit.html.twig:101
 msgid "In maintenance:"
-msgstr ""
+msgstr "På underhåll:"
 
 #: ../templates/default/objects_edit.html.twig:101
 msgid ""
 "Object cannot be borrowed while it is in maintenance: repair, cleaning, "
 "missing piece..."
 msgstr ""
+"Föremålet kan inte lånas ut under underhåll, till exempel vid reparation, "
+"rengöring eller om en del saknas."
 
 #: ../templates/default/objects_edit.html.twig:109
 msgid "Uncheck once the object is withdrawn: sold, given, destroyed..."
 msgstr ""
+"Avmarkera när föremålet tas ur bruk, till exempel om det säljs, skänks bort "
+"eller förstörs."
 
 #: ../templates/default/objects_edit.html.twig:127
 msgid "Print object"
-msgstr ""
+msgstr "Skriv ut föremål"
 
 #: ../templates/default/objects_edit.html.twig:140
 #: ../templates/default/objects_edit.html.twig:150
 msgid "Object's photo"
-msgstr ""
+msgstr "Foto av föremålet"
 
 #: ../templates/default/objects_edit.html.twig:176
 msgid "Other photos"
-msgstr ""
+msgstr "Övriga foton"
 
 #: ../templates/default/objects_edit.html.twig:203
 msgid "Add photos"
-msgstr ""
+msgstr "Lägg till foton"
 
 #: ../templates/default/objects_edit.html.twig:208
 #, php-format
 msgid "Up to %1$d photos, shown on the object page after the main one."
-msgstr ""
+msgstr "Upp till %1$d foton som visas efter huvudbilden på föremålssidan."
 
 #: ../templates/default/objects_edit.html.twig:220
 msgid "Object page and history"
-msgstr ""
+msgstr "Föremålssida och historik"
 
 #: ../templates/default/objects_edit.html.twig:225
 #: ../templates/default/objects_list.html.twig:77
 #: ../templates/default/objects_list.html.twig:340
 msgid "Availability"
-msgstr ""
+msgstr "Tillgänglighet"
 
 #: ../templates/default/objects_edit.html.twig:243
 #: ../templates/default/take_object.html.twig:207
 msgid "Lend object"
-msgstr ""
+msgstr "Låna ut föremål"
 
 #: ../templates/default/objects_list.html.twig:77
 #: ../templates/default/objects_list.html.twig:346
 msgid "By"
-msgstr ""
+msgstr "Av"
 
 #: ../templates/default/objects_list.html.twig:476
 msgid "No object selected"
-msgstr ""
+msgstr "Inget föremål valt"
 
 #: ../templates/default/objects_list.html.twig:476
 msgid ""
 "Please make sure to select at least one object from the list to perform this "
 "action."
 msgstr ""
+"Se till att välja minst ett föremål från listan för att utföra åtgärden."
 
 #: ../templates/default/objects_list.html.twig:486
 msgid "Print objects list"
-msgstr ""
+msgstr "Skriv ut föremålslista"
 
 #: ../templates/default/objects_list.html.twig:486
 msgid "Export as CSV"
-msgstr ""
+msgstr "Exportera som CSV"
 
 #: ../templates/default/objects_list.html.twig:124
 msgid "Display"
-msgstr ""
+msgstr "Visa"
 
 #: ../templates/default/objects_list.html.twig:128
 #: ../templates/default/objects_list.html.twig:132
 msgid "Show as cards"
-msgstr ""
+msgstr "Visa som kort"
 
 #: ../templates/default/objects_list.html.twig:137
 #: ../templates/default/objects_list.html.twig:141
 msgid "Show as a table"
-msgstr ""
+msgstr "Visa som tabell"
 
 #: ../templates/default/objects_list.html.twig:150
 msgid "Add an object"
-msgstr ""
+msgstr "Lägg till ett föremål"
 
 #: ../templates/default/objects_list.html.twig:162
 #, php-format
 msgid "%1$d object has not been returned on time"
 msgid_plural "%1$d objects have not been returned on time"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$d föremål har inte återlämnats i tid"
+msgstr[1] "%1$d föremål har inte återlämnats i tid"
 
 #: ../templates/default/objects_list.html.twig:193
 msgid "Availability:"
-msgstr ""
+msgstr "Tillgänglighet:"
 
 #: ../templates/default/objects_list.html.twig:273
 #: ../templates/default/objects_list.html.twig:469
 msgid "No object has been found"
-msgstr ""
+msgstr "Inget föremål hittades"
 
 #: ../templates/default/objects_list.html.twig:360
 msgid "Object is active"
-msgstr ""
+msgstr "Föremålet är aktivt"
 
 #: ../templates/default/objects_list.html.twig:360
 msgid "Object is inactive"
-msgstr ""
+msgstr "Föremålet är inaktivt"
 
 #: ../templates/default/objects_list.html.twig:416
 msgid "Take away"
-msgstr ""
+msgstr "Hämta ut"
 
 #: ../templates/default/preferences.html.twig:42
 msgid "Borrowing"
@@ -1370,27 +1437,32 @@ msgstr "Låna"
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Members can borrow:"
-msgstr ""
+msgstr "Medlemmar får låna:"
 
 #: ../templates/default/preferences.html.twig:43
 msgid ""
 "Allow a member (not staff neither admin) to borrow an object. If set to "
 "'No', only admin and staff members can access the 'Take object' page"
 msgstr ""
+"Tillåt en medlem (som varken är personal eller administratör) att låna ett "
+"föremål. Om ”Nej” väljs kan bara administratörer och personal öppna sidan ”"
+"Låna föremål”."
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Staff accept requests:"
-msgstr ""
+msgstr "Personalen godkänner förfrågningar:"
 
 #: ../templates/default/preferences.html.twig:43
 msgid ""
 "Members ask to borrow or reserve an object; staff accept or decline their "
 "requests from the requests page."
 msgstr ""
+"Medlemmar ber om att få låna eller boka ett föremål. Personalen godkänner "
+"eller avslår förfrågningarna på förfrågningssidan."
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Send emails to borrowers:"
-msgstr ""
+msgstr "Skicka e-post till låntagare:"
 
 #: ../templates/default/preferences.html.twig:43
 msgid ""
@@ -1398,38 +1470,43 @@ msgid ""
 "tell about late returns. Emails are edited from the emails content page; "
 "reminders need the objectslend:reminders command to run every day."
 msgstr ""
+"Bekräfta lån och bokningar, påminn om återlämning dagen före och meddela vid "
+"förseningar. E-postmeddelanden redigeras på sidan för e-postinnehåll. För "
+"påminnelser måste kommandot objectslend:reminders köras varje dag."
 
 #: ../templates/default/preferences.html.twig:62
 msgid "Terms and conditions:"
-msgstr ""
+msgstr "Villkor:"
 
 #: ../templates/default/preferences.html.twig:64
 msgid ""
 "Members have to accept them each time they borrow an object. Leave empty to "
 "ask for nothing."
 msgstr ""
+"Medlemmarna måste godkänna dem varje gång de lånar ett föremål. Lämna tomt "
+"om inget godkännande behövs."
 
 #: ../templates/default/preferences.html.twig:67
 msgid "Generated contribution"
-msgstr ""
+msgstr "Genererat bidrag"
 
 #: ../templates/default/preferences.html.twig:68
 msgid "Generate contribution:"
-msgstr ""
+msgstr "Generera bidrag:"
 
 #: ../templates/default/preferences.html.twig:68
 msgid ""
 "Automatically generate a contribution for the member of the amount of the "
 "rental price of the object"
-msgstr ""
+msgstr "Generera automatiskt ett bidrag för medlemmen på föremålets lånepris"
 
 #: ../templates/default/preferences.html.twig:96
 msgid "Contribution text:"
-msgstr ""
+msgstr "Bidragstext:"
 
 #: ../templates/default/preferences.html.twig:96
 msgid "Comment text to add on generated contribution"
-msgstr ""
+msgstr "Kommentar som läggs till i det genererade bidraget"
 
 #: ../templates/default/preferences.html.twig:96
 msgid ""
@@ -1438,130 +1515,138 @@ msgid ""
 "Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- "
 "RENT_PRICE: Borrow price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions"
 msgstr ""
+"Kommentar som läggs till i det genererade bidraget. Värden som ersätts "
+"automatiskt (anges inom klammerparenteser) <br/>- NAME: Namn<br/>- "
+"DESCRIPTION: Beskrivning<br/>- SERIAL_NUMBER: Serienummer<br/>- PRICE: "
+"Pris<br/>- RENT_PRICE: Lånepris<br/>- WEIGHT: Vikt<br/>- DIMENSION: Mått"
 
 #: ../templates/default/preferences.html.twig:105
 msgid "Pictures"
-msgstr ""
+msgstr "Bilder"
 
 #: ../templates/default/preferences.html.twig:109
 msgid "Max picture size (in Ko)"
-msgstr ""
+msgstr "Största bildstorlek (i kB)"
 
 #: ../templates/default/preferences.html.twig:109
 #, php-format
 msgid "0 to use the Galette setting for pictures, currently %1$s"
-msgstr ""
+msgstr "0 använder Galettes bildinställning, för närvarande %1$s"
 
 #: ../templates/default/preferences.html.twig:127
 msgid "Sample data"
-msgstr ""
+msgstr "Exempeldata"
 
 #: ../templates/default/preferences.html.twig:128
 msgid ""
 "The catalog is empty. You can fill it with sample categories, storage "
 "locations and objects, along with a rents history given to existing members."
 msgstr ""
+"Katalogen är tom. Du kan fylla den med exempel på kategorier, "
+"förvaringsplatser och föremål samt en lånehistorik för befintliga medlemmar."
 
 #: ../templates/default/preferences.html.twig:130
 msgid "Load sample data"
-msgstr ""
+msgstr "Läs in exempeldata"
 
 #: ../templates/default/requests.html.twig:12
 msgid ""
 "Members borrow objects without asking: staff accepting requests is turned "
 "off in preferences."
 msgstr ""
+"Medlemmarna lånar föremål utan förfrågan. Godkännande av förfrågningar är "
+"avstängt i inställningarna."
 
 #: ../templates/default/requests.html.twig:18
 msgid "No request is waiting."
-msgstr ""
+msgstr "Ingen förfrågan väntar."
 
 #: ../templates/default/requests.html.twig:45
 msgid "Accept"
-msgstr ""
+msgstr "Godkänn"
 
 #: ../templates/default/requests.html.twig:51
 msgid "Why is it declined?"
-msgstr ""
+msgstr "Varför avslås den?"
 
 #: ../templates/default/requests.html.twig:52
 msgid "Reason (optional)"
-msgstr ""
+msgstr "Orsak (valfritt)"
 
 #: ../templates/default/requests.html.twig:55
 msgid "Decline"
-msgstr ""
+msgstr "Avslå"
 
 #: ../templates/default/statistics.html.twig:14
 msgid "Period:"
-msgstr ""
+msgstr "Period:"
 
 #: ../templates/default/statistics.html.twig:21
 msgid "All"
-msgstr ""
+msgstr "Alla"
 
 #: ../templates/default/statistics.html.twig:36
 msgid "Export borrowings as CSV"
-msgstr ""
+msgstr "Exportera lån som CSV"
 
 #: ../templates/default/statistics.html.twig:47
 msgid "Key figures"
-msgstr ""
+msgstr "Nyckeltal"
 
 #: ../templates/default/statistics.html.twig:60
 msgid "Borrowers"
-msgstr ""
+msgstr "Låntagare"
 
 #: ../templates/default/statistics.html.twig:86
 msgid "Overdue now"
-msgstr ""
+msgstr "Försenade just nu"
 
 #: ../templates/default/statistics.html.twig:91
 #: ../templates/default/take_object.html.twig:171
 #, php-format
 msgid "From %1$s to %2$s"
-msgstr ""
+msgstr "Från %1$s till %2$s"
 
 #: ../templates/default/statistics.html.twig:102
 #: ../templates/default/statistics.html.twig:106
 msgid "Borrowings over time"
-msgstr ""
+msgstr "Lån över tid"
 
 #: ../templates/default/statistics.html.twig:109
 msgid "Show figures"
-msgstr ""
+msgstr "Visa siffror"
 
 #: ../templates/default/statistics.html.twig:113
 msgid "Period"
-msgstr ""
+msgstr "Period"
 
 #: ../templates/default/statistics.html.twig:135
 msgid "Most borrowed objects"
-msgstr ""
+msgstr "Mest lånade föremål"
 
 #: ../templates/default/statistics.html.twig:140
 msgid "No object was borrowed in this period."
-msgstr ""
+msgstr "Inget föremål lånades under perioden."
 
 #: ../templates/default/statistics.html.twig:147
 #: ../templates/default/statistics.html.twig:161
 msgid "Days"
-msgstr ""
+msgstr "Dagar"
 
 #: ../templates/default/statistics.html.twig:157
 msgid "Retired"
-msgstr ""
+msgstr "Tagna ur bruk"
 
 #: ../templates/default/statistics.html.twig:174
 #, php-format
 msgid "%1$d object was not borrowed"
 msgid_plural "%1$d objects were not borrowed"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$d föremål lånades inte"
+msgstr[1] "%1$d föremål lånades inte"
 
 #: ../templates/default/statistics.html.twig:190
 msgid "By category"
-msgstr ""
+msgstr "Efter kategori"
 
 #: ../templates/default/statistics.html.twig:197
 #: ../templates/default/statistics.html.twig:213
@@ -1571,54 +1656,56 @@ msgstr "Föremål"
 #: ../templates/default/statistics.html.twig:198
 #: ../templates/default/statistics.html.twig:214
 msgid "Value"
-msgstr ""
+msgstr "Värde"
 
 #: ../templates/default/statistics.html.twig:219
 msgid "No object yet."
-msgstr ""
+msgstr "Inga föremål ännu."
 
 #: ../templates/default/take_object.html.twig:60
 msgid "Member:"
-msgstr ""
+msgstr "Medlem:"
 
 #: ../templates/default/take_object.html.twig:69
 #, php-format
 msgid "Reserved from %1$s to %2$s"
-msgstr ""
+msgstr "Bokat från %1$s till %2$s"
 
 #: ../templates/default/take_object.html.twig:76
 msgid "First day"
-msgstr ""
+msgstr "Första dagen"
 
 #: ../templates/default/take_object.html.twig:82
 msgid "Day of return"
-msgstr ""
+msgstr "Återlämningsdag"
 
 #: ../templates/default/take_object.html.twig:89
 msgid "Borrowing dates"
-msgstr ""
+msgstr "Lånedatum"
 
 #: ../templates/default/take_object.html.twig:90
 msgid ""
 "Or choose them on the calendar: click the first day, then the day of return."
 msgstr ""
+"Eller välj dem i kalendern: klicka på första dagen och sedan på "
+"återlämningsdagen."
 
 #: ../templates/default/take_object.html.twig:103
 msgid "Your dates"
-msgstr ""
+msgstr "Dina datum"
 
 #: ../templates/default/take_object.html.twig:113
 msgid "Amount:"
-msgstr ""
+msgstr "Belopp:"
 
 #: ../templates/default/take_object.html.twig:118
 msgid "Computed from the borrow price, it can be changed."
-msgstr ""
+msgstr "Beräknas utifrån lånepriset och kan ändras."
 
 #: ../templates/default/take_object.html.twig:123
 #, php-format
 msgid "Borrow, %1$d days"
-msgstr ""
+msgstr "Låna, %1$d dagar"
 
 #: ../templates/default/take_object.html.twig:145
 #, php-format
@@ -1626,6 +1713,8 @@ msgid ""
 "Ask for a deposit of %1$s when the object is picked up, and give it back on "
 "return."
 msgstr ""
+"Begär en deposition på %1$s när föremålet hämtas och lämna tillbaka den när "
+"det återlämnas."
 
 #: ../templates/default/take_object.html.twig:147
 #, php-format
@@ -1633,49 +1722,51 @@ msgid ""
 "A deposit of %1$s is asked when you pick the object up, and given back on "
 "return."
 msgstr ""
+"En deposition på %1$s begärs när du hämtar föremålet och lämnas tillbaka när "
+"du återlämnar det."
 
 #: ../templates/default/take_object.html.twig:156
 msgid "Terms and conditions"
-msgstr ""
+msgstr "Villkor"
 
 #: ../templates/default/take_object.html.twig:165
 msgid "The member has accepted the terms and conditions"
-msgstr ""
+msgstr "Medlemmen har godkänt villkoren"
 
 #: ../templates/default/take_object.html.twig:165
 msgid "I have read and I agree with terms and conditions"
-msgstr ""
+msgstr "Jag har läst och godkänner villkoren"
 
 #: ../templates/default/take_object.html.twig:176
 #, php-format
 msgid "Give the deposit of %1$s back."
-msgstr ""
+msgstr "Lämna tillbaka depositionen på %1$s."
 
 #: ../templates/default/take_object.html.twig:181
 msgid "Where is it put back?"
-msgstr ""
+msgstr "Var ställs det tillbaka?"
 
 #: ../templates/default/take_object.html.twig:184
 msgid "Comments:"
-msgstr ""
+msgstr "Kommentarer:"
 
 #: ../templates/default/take_object.html.twig:198
 msgid "Staff have to accept your request before you can pick the object up."
-msgstr ""
+msgstr "Personalen måste godkänna din förfrågan innan du kan hämta föremålet."
 
 #: ../templates/default/take_object.html.twig:202
 #: ../templates/default/take_object.html.twig:211
 msgid "Send request"
-msgstr ""
+msgstr "Skicka förfrågan"
 
 #: ../templates/default/take_object.html.twig:207
 msgid "Borrow object"
-msgstr ""
+msgstr "Låna föremål"
 
 #: ../templates/default/take_object.html.twig:211
 msgid "Reserve object"
-msgstr ""
+msgstr "Boka föremål"
 
 #: ../templates/default/take_object.html.twig:219
 msgid "Return object"
-msgstr ""
+msgstr "Återlämna föremål"
