@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: 2026-12-21 15:23+0000\n"
+"PO-Revision-Date: 2026-12-21 15:36+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -110,7 +110,7 @@ msgstr "Uredi lokacijo %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:183
 msgid "New location"
-msgstr "Nova lokacija"
+msgstr "New location"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:200
 msgid "Location has been saved"
@@ -203,7 +203,7 @@ msgstr "Nimate pravice do vračila predmetov!"
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1021
 #: ../lib/GaletteObjectsLend/LendService.php:805
 msgid "This object cannot be returned."
-msgstr "Tega predmeta ni mogoče vrniti."
+msgstr "This item cannot be returned."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1066
 msgid "You must accept the terms to borrow an object."
@@ -256,7 +256,7 @@ msgstr "Odstranili boste %1$d predmetov."
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:52
 msgid "ObjectsLend preferences"
-msgstr "Nastavitve posojanja predmetov"
+msgstr "Item lending settings"
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:98
 msgid "Generated contributions must be of a donation type."
@@ -1455,11 +1455,10 @@ msgid ""
 "Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- "
 "RENT_PRICE: Borrow price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions"
 msgstr ""
-"Besedilo komentarja, ki ga želite dodati ustvarjenemu prispevku. Samodejno "
-"zamenjane vrednosti (v zavitih oklepajih): <br/>- NAME: Ime<br/>- "
-"DESCRIPTION: Opis<br/>- SERIAL_NUMBER: Serijska številka<br/>- PRICE: "
-"Cena<br/>- RENT_PRICE: Cena izposoje<br/>- WEIGHT: Teža<br/>- DIMENSION: "
-"Dimenzije"
+"The text of the comment you want to add to the created post. Automatically "
+"replaced values (in curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: "
+"Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- "
+"RENT_PRICE: Rental price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions"
 
 #: ../templates/default/preferences.html.twig:105
 msgid "Pictures"
