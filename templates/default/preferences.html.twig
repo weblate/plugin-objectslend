@@ -62,14 +62,17 @@
         {% for hour in 0..23 %}
             {% set hours = hours|merge(['%02d:00'|format(hour)]) %}
         {% endfor %}
+        {# reminders are only sent along with the other emails to borrowers #}
+        <div id="reminders_hour_field"{% if not lendsprefs.notify_borrowers %} class="displaynone"{% endif %}>
         {% include "components/forms/select.html.twig" with {
             id: 'reminders_hour',
             name: 'pref_objectslend_reminders_hour',
             value: lendsprefs.reminders_hour,
             values: hours,
             label: _T("Send reminders from:", "objectslend"),
-            description: _T("Return reminders and late notices are not sent before this time of the day by the %s command, which usually runs every hour.", "objectslend")|format('cron')|e,
+            description: _T("Return reminders and late notices are not sent before this time of the day by the %s command, which usually runs every few minutes.", "objectslend")|format('cron')|e,
         } %}
+        </div>
 
         <div class="field">
             <label for="terms">{{ _T("Terms and conditions:", "objectslend") }}</label>

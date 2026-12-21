@@ -164,7 +164,7 @@ final readonly class LendPreferences
     /**
      * Get hour of the day from which the cron command sends return reminders
      *
-     * The cron command of Galette usually runs every hour: without it,
+     * The cron command of Galette usually runs every few minutes: without it,
      * reminders would leave at its first run after midnight.
      */
     public function getRemindersHour(): int

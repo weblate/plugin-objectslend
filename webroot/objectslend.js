@@ -249,8 +249,12 @@ var _lendTakeForm = function() {
     _toggleReserve($begin.val() !== String($form.data('today')));
 };
 
-/* Preferences: contribution fields only matter when a contribution is generated */
+/* Preferences: contribution fields only matter when a contribution is generated,
+ * the reminders hour only when emails are sent to borrowers */
 var _lendPreferences = function() {
+    $('#notify_borrowers').on('change', function() {
+        $('#reminders_hour_field').toggleClass('displaynone', !$(this).is(':checked'));
+    });
     $('#auto_generate_contribution').on('change', function() {
         var generate = $(this).is(':checked');
         $('#generated_contribution_fields').toggleClass('displaynone', !generate)
