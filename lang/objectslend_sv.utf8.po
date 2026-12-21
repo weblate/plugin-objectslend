@@ -7,8 +7,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
+"PO-Revision-Date: 2026-12-21 09:47+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/galette/"
 "objectslend-plugin/sv/>\n"
 "Language: sv\n"
@@ -16,12 +17,13 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:87
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:121
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:236
 msgid "My borrowings"
-msgstr ""
+msgstr "Mina lån"
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:88
 #, php-format
@@ -128,7 +130,7 @@ msgstr ""
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:105
 #: ../templates/default/borrowings.html.twig:18
 msgid "Objects list"
-msgstr ""
+msgstr "Föremålslista"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:367
 msgid "This object does not exist."
@@ -374,7 +376,7 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:37
 #: ../templates/default/objects_list.html.twig:294
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:56
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:141
@@ -407,7 +409,7 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:48
 #: ../templates/default/objects_list.html.twig:306
 msgid "Price"
-msgstr ""
+msgstr "Pris"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:61
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:154
@@ -424,7 +426,7 @@ msgstr ""
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:63
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:161
 msgid "Deposit"
-msgstr ""
+msgstr "Deposition"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:65
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:168
@@ -495,7 +497,7 @@ msgstr ""
 #: ../templates/default/requests.html.twig:24
 #: ../templates/default/requests.html.twig:36
 msgid "Member"
-msgstr ""
+msgstr "Medlem"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:123
 msgid "State"
@@ -559,11 +561,11 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:70
 msgid "Object card"
-msgstr ""
+msgstr "Föremålskort"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:72
 msgid "Labels"
-msgstr ""
+msgstr "Etiketter"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:156
 #: ../templates/default/macros.twig:134
@@ -814,19 +816,19 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:66
 msgid "Create, edit and print objects"
-msgstr ""
+msgstr "Skapa, redigera och skriva ut föremål"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:72
 msgid "Lend objects to members, give them back and see their history"
-msgstr ""
+msgstr "Låna ut föremål till medlemmar, ta emot dem och se historiken"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:78
 msgid "Manage objects categories and storage locations"
-msgstr ""
+msgstr "Hantera föremålskategorier och förvaringsplatser"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:84
 msgid "Remove objects, categories and storage locations"
-msgstr ""
+msgstr "Ta bort föremål, kategorier och förvaringsplatser"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:101
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:174
@@ -841,7 +843,7 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
 msgid "Overdue borrowings"
-msgstr ""
+msgstr "Försenade lån"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:143
 #, php-format
@@ -851,7 +853,7 @@ msgstr ""
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:176
 msgid "Preferences"
-msgstr ""
+msgstr "Inställningar"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:184
 msgid "Object categories"
@@ -1137,7 +1139,7 @@ msgstr ""
 
 #: ../templates/default/object.html.twig:191
 msgid "End date"
-msgstr ""
+msgstr "Slutdatum"
 
 #: ../templates/default/object.html.twig:216
 msgid "No lend found"
@@ -1364,7 +1366,7 @@ msgstr ""
 
 #: ../templates/default/preferences.html.twig:42
 msgid "Borrowing"
-msgstr ""
+msgstr "Låna"
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Members can borrow:"
@@ -1564,7 +1566,7 @@ msgstr ""
 #: ../templates/default/statistics.html.twig:197
 #: ../templates/default/statistics.html.twig:213
 msgid "Objects"
-msgstr ""
+msgstr "Föremål"
 
 #: ../templates/default/statistics.html.twig:198
 #: ../templates/default/statistics.html.twig:214
