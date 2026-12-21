@@ -66,6 +66,8 @@ class MainController extends GaletteRoutingTestCase
         $this->assertStringContainsString('name="pref_objectslend_upload_size_images"', $body);
         $this->assertStringContainsString('value="321"', $body);
         $this->assertStringContainsString('name="pref_objectslend_terms"', $body);
+        $this->assertStringContainsString('name="pref_objectslend_reminders_hour"', $body);
+        $this->assertMatchesRegularExpression('/<option\\s+value="8"\\s+selected="selected"\\s*>\\s*08:00/', $body);
         //display preferences are gone
         $this->assertStringNotContainsString('pref_objectslend_view_', $body);
     }
@@ -82,6 +84,7 @@ class MainController extends GaletteRoutingTestCase
                 LendPreferences::GENERATED_CONTRIBUTION_TYPE_ID => '3',
                 LendPreferences::GENERATED_CONTRIB_INFO_TEXT => ' Rent of {NAME} ',
                 LendPreferences::TERMS => '<p>Handle with care</p>',
+                LendPreferences::REMINDERS_HOUR => '10',
                 'pref_nom' => 'Hijacked',
             ]);
         $test_response = $this->app->handle($request);
@@ -99,6 +102,7 @@ class MainController extends GaletteRoutingTestCase
         $this->assertSame(3, $lendsprefs->getContributionTypeId());
         $this->assertSame('Rent of {NAME}', $lendsprefs->getContributionText());
         $this->assertSame('<p>Handle with care</p>', $lendsprefs->getTerms());
+        $this->assertSame(10, $lendsprefs->getRemindersHour());
         //not posted: kept
         $this->assertSame(
             $this->orig_prefs[LendPreferences::UPLOAD_SIZE_IMAGES],

@@ -22,7 +22,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Remind borrowers of returns
  *
- * The cron command of Galette runs it too, as RemindersTask.
+ * The cron command of Galette runs it too, as RemindersTask, which waits
+ * for the hour set in preferences; run by hand, it sends at once.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */

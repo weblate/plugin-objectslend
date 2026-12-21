@@ -18,6 +18,7 @@ use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\ScheduledTasks\RemindersTask;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -239,7 +240,7 @@ class Notifier extends GaletteTestCase
     {
         $this->addRent(begin: -3, forecast: 1);
         $this->addRent(begin: -10, forecast: -2);
-        $task = $this->container->make(RemindersTask::class);
+        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('10:00')]);
         $this->assertSame('objectslend:reminders', $task->getName());
 
         $this->preferences->pref_galette_url = '';
@@ -264,5 +265,83 @@ class Notifier extends GaletteTestCase
 
         $this->assertTrue($this->preferences->setValue(LendPreferences::NOTIFY_BORROWERS, 0, $this->login));
         $this->assertSame(0, $task->run(new BufferedOutput()));
+    }
+
+    /**
+     * Cron command task waits for the hour set in preferences
+     */
+    public function testTaskHour(): void
+    {
+        $this->addRent(begin: -3, forecast: 1);
+        $this->addRent(begin: -10, forecast: -2);
+        $this->preferences->pref_galette_url = 'https://galette.example.org/';
+        $this->assertSame(8, (new LendPreferences($this->preferences))->getRemindersHour());
+
+        //first cron run after midnight
+        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('00:05')]);
+        $output = new BufferedOutput(OutputInterface::VERBOSITY_VERBOSE);
+        $this->assertSame(0, $task->run($output));
+        $this->assertStringContainsString('not sent before 08:00', $output->fetch());
+        $this->assertSame(0, $this->sentCount());
+
+        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('07:59')]);
+        $output = new BufferedOutput();
+        $this->assertSame(0, $task->run($output));
+        $this->assertSame('', $output->fetch());
+        $this->assertSame(0, $this->sentCount());
+
+        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('08:00')]);
+        $this->assertSame(0, $task->run(new BufferedOutput()));
+        $this->assertSame(2, $this->sentCount());
+
+        //an earlier hour from preferences
+        $this->addRent(begin: -2, forecast: 1);
+        $this->assertTrue($this->preferences->setValue(LendPreferences::REMINDERS_HOUR, 0, $this->login));
+        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('00:05')]);
+        $this->assertSame(0, $task->run(new BufferedOutput()));
+        $this->assertSame(3, $this->sentCount());
+
+        //the console command does not wait
+        $this->addRent(begin: -1, forecast: 1);
+        $this->assertTrue($this->preferences->setValue(LendPreferences::REMINDERS_HOUR, 23, $this->login));
+        $tester = new CommandTester($this->container->make(Reminders::class, ['basepath' => GALETTE_ROOT]));
+        $this->assertSame(0, $tester->execute([]));
+        $this->assertSame(4, $this->sentCount());
+    }
+
+    /**
+     * Get the number of emails sent so far
+     */
+    private function sentCount(): int
+    {
+        return count($this->mailer->sent);
+    }
+
+    /**
+     * Get a clock stopped at a time of today
+     *
+     * @param string $time Time, as HH:MM
+     */
+    private function clockAt(string $time): ClockInterface
+    {
+        $now = new \Safe\DateTimeImmutable('today ' . $time);
+        return new readonly class ($now) implements ClockInterface {
+            /**
+             * Constructor
+             *
+             * @param \DateTimeImmutable $now Stopped time
+             */
+            public function __construct(private \DateTimeImmutable $now)
+            {
+            }
+
+            /**
+             * Current point in time
+             */
+            public function now(): \DateTimeImmutable
+            {
+                return $this->now;
+            }
+        };
     }
 }

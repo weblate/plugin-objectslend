@@ -58,6 +58,19 @@
             }
         ], lendsprefs) }}
 
+        {% set hours = [] %}
+        {% for hour in 0..23 %}
+            {% set hours = hours|merge(['%02d:00'|format(hour)]) %}
+        {% endfor %}
+        {% include "components/forms/select.html.twig" with {
+            id: 'reminders_hour',
+            name: 'pref_objectslend_reminders_hour',
+            value: lendsprefs.reminders_hour,
+            values: hours,
+            label: _T("Send reminders from:", "objectslend"),
+            description: _T("Return reminders and late notices are not sent before this time of the day by the %s command, which usually runs every hour.", "objectslend")|format('cron')|e,
+        } %}
+
         <div class="field">
             <label for="terms">{{ _T("Terms and conditions:", "objectslend") }}</label>
             <textarea name="pref_objectslend_terms" id="terms" rows="6" aria-describedby="terms-description">{{ lendsprefs.terms }}</textarea>

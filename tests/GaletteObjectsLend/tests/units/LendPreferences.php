@@ -29,7 +29,7 @@ class LendPreferences extends GaletteTestCase
     public function testDefaults(): void
     {
         $schema = \GaletteObjectsLend\LendPreferences::getSchema();
-        $this->assertCount(8, $schema);
+        $this->assertCount(9, $schema);
         foreach (array_keys($schema) as $name) {
             $this->assertStringStartsWith(\GaletteObjectsLend\LendPreferences::PREFIX, $name);
             $this->assertSame('objectslend', PreferencesSchema::getOwner($name));
@@ -42,11 +42,39 @@ class LendPreferences extends GaletteTestCase
         $this->assertSame('Location de {NAME} {DESCRIPTION} {SERIAL_NUMBER}', $prefs->getContributionText());
 
         $values = $prefs->toArray();
-        $this->assertCount(8, $values);
+        $this->assertCount(9, $values);
         $this->assertTrue($values['notify_borrowers']);
         $this->assertFalse($values['validate_requests']);
         $this->assertSame(0, $values['upload_size_images']);
         $this->assertSame('', $values['terms']);
+        $this->assertSame(8, $values['reminders_hour']);
+        $this->assertSame(8, $prefs->getRemindersHour());
+    }
+
+    /**
+     * Reminders hour is an hour of the day
+     */
+    public function testRemindersHour(): void
+    {
+        $prefs = new \GaletteObjectsLend\LendPreferences($this->preferences);
+        $this->assertTrue(
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::REMINDERS_HOUR, 0, $this->login)
+        );
+        $this->preferences->load();
+        $this->assertSame(0, $prefs->getRemindersHour());
+
+        $this->assertTrue(
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::REMINDERS_HOUR, 23, $this->login)
+        );
+        $this->assertFalse(
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::REMINDERS_HOUR, 24, $this->login)
+        );
+        $this->preferences->load();
+        $this->assertSame(23, $prefs->getRemindersHour());
+
+        $this->assertTrue(
+            $this->preferences->setValue(\GaletteObjectsLend\LendPreferences::REMINDERS_HOUR, 8, $this->login)
+        );
     }
 
     /**

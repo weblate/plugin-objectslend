@@ -12,7 +12,9 @@ namespace GaletteObjectsLend\ScheduledTasks;
 
 use Galette\Core\Preferences;
 use Galette\Core\ScheduledTasks\ScheduledTaskInterface;
+use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Notifier;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -20,7 +22,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Remind borrowers of returns, and tell about late ones, from the cron command
  *
  * Every borrowing is reminded once, and late ones once a week: running it
- * more often than daily sends nothing twice.
+ * more often than daily sends nothing twice. Nothing is sent before the
+ * hour set in preferences, so that borrowers are not emailed at night.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -29,12 +32,14 @@ final readonly class RemindersTask implements ScheduledTaskInterface
     /**
      * Constructor
      *
-     * @param Notifier    $notifier    Borrowers emails
-     * @param Preferences $preferences Preferences
+     * @param Notifier       $notifier    Borrowers emails
+     * @param Preferences    $preferences Preferences
+     * @param ClockInterface $clock       Clock to read the hour from
      */
     public function __construct(
         private Notifier $notifier,
-        private Preferences $preferences
+        private Preferences $preferences,
+        private ClockInterface $clock
     ) {
     }
 
@@ -73,6 +78,15 @@ final readonly class RemindersTask implements ScheduledTaskInterface
                 . ' or define the "GALETTE_URI" constant.'
             );
             return Command::FAILURE;
+        }
+
+        $hour = (new LendPreferences($this->preferences))->getRemindersHour();
+        if ((int)$this->clock->now()->format('G') < $hour) {
+            $output->writeln(
+                sprintf('Reminders to borrowers are not sent before %02d:00.', $hour),
+                OutputInterface::VERBOSITY_VERBOSE
+            );
+            return Command::SUCCESS;
         }
 
         $output->writeln(

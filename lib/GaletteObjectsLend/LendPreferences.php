@@ -43,6 +43,8 @@ final readonly class LendPreferences
     public const string VALIDATE_REQUESTS = self::PREFIX . 'validate_requests';
     /** Terms members accept when they borrow an object; none to ask nothing */
     public const string TERMS = self::PREFIX . 'terms';
+    /** Hour of the day before which the cron command sends no return reminders */
+    public const string REMINDERS_HOUR = self::PREFIX . 'reminders_hour';
 
     /**
      * Constructor
@@ -78,6 +80,13 @@ final readonly class LendPreferences
                 'type' => PreferencesSchema::TYPE_INT,
                 'default' => 0,
                 'min' => 0,
+                'error' => PreferencesSchema::ERR_POSITIVE_NUMBER,
+            ],
+            self::REMINDERS_HOUR => [
+                'type' => PreferencesSchema::TYPE_INT,
+                'default' => 8,
+                'min' => 0,
+                'max' => 23,
                 'error' => PreferencesSchema::ERR_POSITIVE_NUMBER,
             ],
             //markup, purified by core on the way in and out
@@ -150,6 +159,17 @@ final readonly class LendPreferences
     {
         $size = (int)$this->preferences->getPluginValue(self::UPLOAD_SIZE_IMAGES);
         return $size > 0 ? $size : UploadSize::Images->get($this->preferences);
+    }
+
+    /**
+     * Get hour of the day from which the cron command sends return reminders
+     *
+     * The cron command of Galette usually runs every hour: without it,
+     * reminders would leave at its first run after midnight.
+     */
+    public function getRemindersHour(): int
+    {
+        return (int)$this->preferences->getPluginValue(self::REMINDERS_HOUR);
     }
 
     /**
