@@ -8,9 +8,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: 2026-12-18 15:50+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-21 09:47+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "objectslend-plugin/sl/>\n"
 "Language: sl\n"
@@ -25,7 +25,7 @@ msgstr ""
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:121
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:236
 msgid "My borrowings"
-msgstr ""
+msgstr "Moje izposoje"
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:88
 #, php-format
@@ -503,7 +503,7 @@ msgstr "Član"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:123
 msgid "State"
-msgstr ""
+msgstr "Država"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:124
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:205
@@ -1517,7 +1517,7 @@ msgstr ""
 
 #: ../templates/default/statistics.html.twig:21
 msgid "All"
-msgstr ""
+msgstr "Vse"
 
 #: ../templates/default/statistics.html.twig:36
 msgid "Export borrowings as CSV"
