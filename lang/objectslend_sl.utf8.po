@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: 2026-12-21 16:18+0000\n"
+"PO-Revision-Date: 2026-12-21 21:59+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -30,13 +30,13 @@ msgstr "Moje izposoje"
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:88
 #, php-format
 msgid "Borrowings of %1$s"
-msgstr "Izposoje %1$s"
+msgstr "Izposoje uporabnika %1$s"
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:135
 #, php-format
 msgid "Request for %1$s has been cancelled."
-msgstr "Zahteva za %1$s je bila preklicana."
+msgstr "Zahtevek za %1$s je bil preklican."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:137
@@ -47,7 +47,7 @@ msgstr "Rezervacija za %1$s je bila preklicana."
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:166
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
 msgid "Requests to accept"
-msgstr "Zahteve za sprejem"
+msgstr "Zahtevki za potrditev"
 
 #. TRANS: %1$s is the object name, %2$s and %3$s are dates
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:201
@@ -60,11 +60,11 @@ msgstr "%1$s je rezerviran od %2$s do %3$s."
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:239
 #, php-format
 msgid "Request for %1$s has been declined."
-msgstr "Zahteva za %1$s je bila zavrnjena."
+msgstr "Zahtevek za %1$s je bil zavrnjen."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:257
 msgid "An email has been sent to the member."
-msgstr "Članu je bilo poslano e-sporočilo."
+msgstr "Uporabniku je bilo poslano e-sporočilo."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:129
 msgid "Categories list"
@@ -100,7 +100,7 @@ msgstr "Odstrani kategorijo %1$s"
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:136
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:161
 msgid "Storage locations"
-msgstr "Lokacije shranjevanja"
+msgstr "Lokacije hrambe"
 
 #. TRANS: %1$s is the location name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:179
@@ -110,7 +110,7 @@ msgstr "Uredi lokacijo %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:183
 msgid "New location"
-msgstr "New location"
+msgstr "Nova lokacija"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:200
 msgid "Location has been saved"
@@ -140,54 +140,54 @@ msgstr "Ta predmet ne obstaja."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:473
 msgid "No object was selected, please check at least one."
-msgstr "Noben predmet ni bil izbran; prosimo, izberite vsaj enega."
+msgstr "Noben predmet ni izbran; prosimo, izberite vsaj enega."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:513
 #: ../templates/default/objects_list.html.twig:369
 msgid "Edit object"
-msgstr "Urejanje predmeta"
+msgstr "Uredi predmet"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:515
 msgid "New object"
-msgstr "Nov objekt"
+msgstr "Nov predmet"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:572
 msgid "Something went wrong saving object :("
-msgstr "Pri shranjevanju predmeta je šlo nekaj narobe :("
+msgstr "Pri shranjevanju predmeta je prišlo do težave :("
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:632
 msgid "Object has been saved"
-msgstr "Objekt je bil shranjen"
+msgstr "Predmet je bil shranjen"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:798
 #: ../templates/default/objects_list.html.twig:374
 msgid "Duplicate object"
-msgstr "Podvojeni predmet"
+msgstr "Podvoji predmet"
 
 #. TRANS: %1$d is the identifier of the original object
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:837
 #, php-format
 msgid "Successfully cloned from #%1$d.<br/>You can now edit it."
-msgstr "Uspešno klonirano iz #%1$d.<br/>Zdaj ga lahko urejate."
+msgstr "Uspešno podvojeno iz #%1$d.<br/>Zdaj lahko predmet uredite."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:844
 msgid "An error occurred cloning object :("
-msgstr "Pri kloniranju objekta je prišlo do napake :("
+msgstr "Pri podvajanju predmeta je prišlo do napake :("
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:889
 msgid "Borrow an object"
-msgstr "Izposodite si ..-"
+msgstr "Izposodi si predmet"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:890
 msgid "Return a borrowed object"
-msgstr "Vrnitev izposojenega predmeta"
+msgstr "Vrni izposojen predmet"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:922
 #: ../lib/GaletteObjectsLend/LendService.php:183
 #: ../lib/GaletteObjectsLend/LendService.php:341
 #: ../lib/GaletteObjectsLend/LendService.php:390
 msgid "You do not have rights to borrow objects!"
-msgstr "Nimate pravice do izposoje predmetov!"
+msgstr "Nimate pravic za izposojo predmetov!"
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:955
@@ -198,12 +198,12 @@ msgstr "%1$s trenutno ni na voljo"
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1007
 #: ../lib/GaletteObjectsLend/LendService.php:790
 msgid "You do not have rights to return objects!"
-msgstr "Nimate pravice do vračila predmetov!"
+msgstr "Nimate pravic za vračanje predmetov!"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1021
 #: ../lib/GaletteObjectsLend/LendService.php:805
 msgid "This object cannot be returned."
-msgstr "This item cannot be returned."
+msgstr "Tega predmeta ni mogoče vrniti."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1066
 msgid "You must accept the terms to borrow an object."
@@ -216,18 +216,18 @@ msgid ""
 "Your request to borrow %1$s from %2$s to %3$s has been sent: you will be "
 "told once staff have answered."
 msgstr ""
-"Vaša zahteva za izposojo %1$s od %2$s do %3$s je bila poslana; obveščeni "
-"boste, ko bo osebje odgovorilo."
+"Vaš zahtevek za izposojo predmeta %1$s od %2$s do %3$s je bil poslan; o "
+"odločitvi osebja boste obveščeni."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1182
 #, php-format
 msgid "You have just borrowed %1$s :)"
-msgstr "Izposodil si %1$s :)"
+msgstr "Pravkar ste si izposodili %1$s :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1204
 msgid "An email has been sent to the borrower."
-msgstr "Posojilojemalcu je bilo poslano e-sporočilo."
+msgstr "Izposojevalcu je bilo poslano e-sporočilo."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1231
 msgid "A late return notice has been sent to the borrower."
@@ -256,11 +256,11 @@ msgstr "Odstranili boste %1$d predmetov."
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:52
 msgid "ObjectsLend preferences"
-msgstr "Item lending settings"
+msgstr "Nastavitve za izposojo predmetov"
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:98
 msgid "Generated contributions must be of a donation type."
-msgstr "Ustvarjeni prispevki morajo biti v obliki donacije."
+msgstr "Ustvarjeni prispevki morajo biti vrste »donacija«."
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:120
 msgid "Preferences have been successfully stored!"
@@ -274,7 +274,7 @@ msgstr "Vzorčne podatke je mogoče naložiti le v prazen katalog."
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:163
 #, php-format
 msgid "Sample data loaded: %1$d objects, %2$d rents."
-msgstr "Vzorčni podatki naloženi: %1$d objektov, %2$d najemov."
+msgstr "Vzorčni podatki so naloženi: %1$d predmetov, %2$d izposoj."
 
 #: ../lib/GaletteObjectsLend/Controllers/MainController.php:172
 msgid "Sample data could not be loaded."
@@ -283,7 +283,7 @@ msgstr "Vzorčnih podatkov ni bilo mogoče naložiti."
 #: ../lib/GaletteObjectsLend/Controllers/StatisticsController.php:58
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:152
 msgid "Lend statistics"
-msgstr "Statistika posojanja"
+msgstr "Statistika izposoje"
 
 #: ../lib/GaletteObjectsLend/Entity/LendCategory.php:196
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:200
@@ -298,23 +298,23 @@ msgstr "Lokacija ni bila dodana :("
 
 #: ../lib/GaletteObjectsLend/Entity/LendObject.php:195
 msgid "Object has not been added :("
-msgstr "Objekt ni bil dodan :("
+msgstr "Predmet ni bil dodan :("
 
 #: ../lib/GaletteObjectsLend/Entity/LendRent.php:186
 msgid "Rent has not been added"
-msgstr "Najemnina ni bila dodana"
+msgstr "Najem ni bil dodan"
 
 #: ../lib/GaletteObjectsLend/Entity/LendRent.php:317
 #: ../lib/GaletteObjectsLend/Entity/LendRent.php:370
 msgid "Y-m-d H:i"
-msgstr "d.m.Y H:i"
+msgstr "L-m-d U:m"
 
 #. TRANS: %1$d is the maximum number of photos
 #: ../lib/GaletteObjectsLend/Entity/ObjectGallery.php:125
 #, php-format
 msgid "An object can have up to %1$d other photos, some have not been added."
 msgstr ""
-"Predmet ima lahko do %1$d drugih fotografij; nekatere še niso bile dodane."
+"Predmet ima lahko do %1$d dodatnih fotografij; nekatere niso bile dodane."
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:166
 msgid "Name/description"
@@ -361,7 +361,7 @@ msgstr "Izposojeno"
 #: ../templates/default/borrowings.html.twig:36
 #: ../templates/default/macros.twig:151
 msgid "Overdue"
-msgstr "Zapadlo"
+msgstr "Zamujeno"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:179
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:67
@@ -431,7 +431,7 @@ msgstr "Cena na dan"
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:63
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:161
 msgid "Deposit"
-msgstr "Polog"
+msgstr "Kavcija"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:65
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:168
@@ -459,12 +459,12 @@ msgstr "Aktivno"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:68
 msgid "Borrowed by"
-msgstr "Izposodil si je"
+msgstr "Izposodil/-a"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:69
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:181
 msgid "Borrowed since"
-msgstr "Prevzeto od"
+msgstr "Izposojeno od"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:70
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:184
@@ -479,7 +479,7 @@ msgstr "Prevzeto od"
 #: ../templates/default/requests.html.twig:26
 #: ../templates/default/requests.html.twig:40
 msgid "Return"
-msgstr "Vrnitev"
+msgstr "Vračilo"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:119
 #: ../templates/default/borrowings.html.twig:24
@@ -506,18 +506,18 @@ msgstr "Član"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:123
 msgid "State"
-msgstr "Država"
+msgstr "Stanje"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:124
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:205
 #: ../templates/default/borrowings.html.twig:132
 #: ../templates/default/borrowings.html.twig:140
 msgid "Begin"
-msgstr "Začetni"
+msgstr "Začetek"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:125
 msgid "Expected return"
-msgstr "Pričakovana vrnitev"
+msgstr "Predvideno vračilo"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:126
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:206
@@ -542,7 +542,7 @@ msgstr "Rezervirano"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:180
 msgid "Returned"
-msgstr "Vrnjeno"
+msgstr "Vračeno"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:181
 #: ../templates/default/object.html.twig:206
@@ -562,7 +562,7 @@ msgstr "Čaka na potrditev"
 #. TRANS: this is a filename
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:61
 msgid "object_card"
-msgstr "kartica_objekta"
+msgstr "kartica_predmeta"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:70
 msgid "Object card"
@@ -570,7 +570,7 @@ msgstr "Kartica predmeta"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:72
 msgid "Labels"
-msgstr "Etikete"
+msgstr "Oznake"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:156
 #: ../templates/default/macros.twig:134
@@ -583,21 +583,21 @@ msgstr "(na dan)"
 #: ../templates/default/macros.twig:114
 #: ../templates/default/objects_edit.html.twig:92
 msgid "Kg"
-msgstr "Kg"
+msgstr "kg"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:201
 msgid "History of object loans"
-msgstr "Zgodovina predmetnih posojil"
+msgstr "Zgodovina izposoje predmeta"
 
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:263
 #: ../templates/default/object_card.html.twig:63
 msgid "Scan to open the object page"
-msgstr ""
+msgstr "Skenirajte za odpiranje strani predmeta"
 
 #. TRANS: this is a filename
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:52
 msgid "objects_cards"
-msgstr "predmeti_kartice"
+msgstr "kartice_predmetov"
 
 #. TRANS: %1$s is a date
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:97
@@ -617,7 +617,7 @@ msgstr "Serijska"
 #: ../templates/default/objects_list.html.twig:77
 #: ../templates/default/objects_list.html.twig:343
 msgid "Since"
-msgstr "Odkar"
+msgstr "Od"
 
 #. TRANS: %1$s is the category name
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:196
@@ -632,52 +632,52 @@ msgstr "Skupaj:"
 #: ../lib/GaletteObjectsLend/LendService.php:235
 #: ../lib/GaletteObjectsLend/LendService.php:520
 msgid "This object cannot be borrowed."
-msgstr "Tega predmeta si ni mogoče izposoditi."
+msgstr "Tega predmeta ni mogoče izposoditi."
 
 #: ../lib/GaletteObjectsLend/LendService.php:256
 msgid "Borrowing dates are not valid."
-msgstr ""
+msgstr "Datumi izposoje niso veljavni."
 
 #: ../lib/GaletteObjectsLend/LendService.php:441
 #: ../lib/GaletteObjectsLend/LendService.php:452
 msgid "This request cannot be accepted."
-msgstr ""
+msgstr "Te zahteve ni mogoče sprejeti."
 
 #: ../lib/GaletteObjectsLend/LendService.php:484
 msgid "This request cannot be declined."
-msgstr ""
+msgstr "Te zahteve ni mogoče zavrniti."
 
 #: ../lib/GaletteObjectsLend/LendService.php:528
 msgid "Reservation dates are not valid."
-msgstr ""
+msgstr "Datumi rezervacije niso veljavni."
 
 #: ../lib/GaletteObjectsLend/LendService.php:563
 msgid "Staff have to accept your request first."
-msgstr ""
+msgstr "Osebje mora najprej potrditi vašo zahtevo."
 
 #: ../lib/GaletteObjectsLend/LendService.php:603
 msgid "This reservation cannot be cancelled."
-msgstr ""
+msgstr "Te rezervacije ni mogoče preklicati."
 
 #. TRANS: %1$s and %2$s are dates
 #: ../lib/GaletteObjectsLend/LendService.php:696
 #, php-format
 msgid "This object is already taken from %1$s to %2$s."
-msgstr ""
+msgstr "Ta predmet je že zaseden od %1$s do %2$s."
 
 #: ../lib/GaletteObjectsLend/LendService.php:849
 msgid "Returned on member removal"
-msgstr "Vrnjeno ob odstranitvi člana"
+msgstr "Vračeno ob izbrisu člana"
 
 #: ../lib/GaletteObjectsLend/LendService.php:853
 msgid "Cancelled on member removal"
-msgstr ""
+msgstr "Preklicano ob izbrisu člana"
 
 #: ../lib/GaletteObjectsLend/LendService.php:970
 msgid ""
 "Generated contributions must be of a donation type, check plugin preferences."
 msgstr ""
-"Ustvarjeni prispevki morajo biti v obliki donacije; preverite nastavitve "
+"Ustvarjeni prispevki morajo biti vrste »donacija«; preverite nastavitve "
 "vtičnika."
 
 #: ../lib/GaletteObjectsLend/LendService.php:1032
@@ -687,7 +687,7 @@ msgstr "Pri shranjevanju prispevka je prišlo do napake."
 
 #: ../lib/GaletteObjectsLend/Notifier.php:82
 msgid "[{ASSO_NAME}] You borrowed {OBJECT_NAME}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Izposodili ste si {OBJECT_NAME}"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:85
@@ -703,14 +703,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},\n"
+"\n"
+"Dne {RENT_BEGIN} ste si izposodili {OBJECT_NAME}; prosimo, vrnite ga do "
+"{RENT_FORECAST}.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Se vidimo kmalu!\n"
+"\n"
+"(to sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:92
 msgid "Object borrowed"
-msgstr ""
+msgstr "Predmet izposojen"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:96
 msgid "[{ASSO_NAME}] You reserved {OBJECT_NAME}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Rezervirali ste {OBJECT_NAME}"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:99
@@ -726,14 +736,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},\n"
+"\n"
+"{OBJECT_NAME} je za vas rezerviran od {RENT_BEGIN} do {RENT_FORECAST}. "
+"Pridite ponj že prvi dan.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Se vidimo kmalu!\n"
+"\n"
+"(to sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:106
 msgid "Object reserved"
-msgstr ""
+msgstr "Predmet rezerviran"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:110
 msgid "[{ASSO_NAME}] Your request for {OBJECT_NAME} has been declined"
-msgstr ""
+msgstr "[{ASSO_NAME}] Vaša zahteva za {OBJECT_NAME} je bila zavrnjeno"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:113
@@ -749,14 +769,27 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},\n"
+"\n"
+"Žal vas moramo obvestiti, da je bila vaša zahteva za izposojo predmeta "
+"{OBJECT_NAME} v obdobju od {RENT_BEGIN} do {RENT_FORECAST} zavrnjena.\n"
+"\n"
+"{DECLINE_REASON}\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"(to sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:120
 msgid "Borrowing request declined"
-msgstr ""
+msgstr "Prošnja za izposojo zavrnjena"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:124
 msgid "[{ASSO_NAME}] {OBJECT_NAME} is expected back tomorrow"
 msgstr ""
+"Pozdravljeni, {NAME_ADH}! Predmet {OBJECT_NAME} ste si izposodili "
+"{RENT_BEGIN}; prosimo, vrnite ga jutri, {RENT_FORECAST}. {OBJECT_URL} Hvala! "
+"(to sporočilo je bilo poslano samodejno)"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:127
@@ -772,14 +805,28 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},\n"
+"\n"
+"Izposodili ste si predmet {OBJECT_NAME} dne {RENT_BEGIN}; prosim, vrnite ga "
+"jutri, {RENT_FORECAST}.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Hvala!\n"
+"\n"
+"(to e-poštno sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:134
 msgid "Object return reminder"
-msgstr ""
+msgstr "Opomnik za vračilo predmeta"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:138
 msgid "[{ASSO_NAME}] {OBJECT_NAME} should have been given back"
 msgstr ""
+"Pozdravljeni, {NAME_ADH}! Predmet {OBJECT_NAME} ste si izposodili "
+"{RENT_BEGIN}, vrniti pa bi ga morali {RENT_FORECAST}. Prosimo, vrnite ga čim "
+"prej, saj nanj morda čakajo drugi člani. {OBJECT_URL} Hvala! (to sporočilo "
+"je bilo poslano samodejno)"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:141
@@ -796,71 +843,84 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},\n"
+"\n"
+"Izposodili ste si predmet {OBJECT_NAME} dne {RENT_BEGIN} in pričakovali ste, "
+"da ga boste prejeli nazaj dne {RENT_FORECAST}. Prosimo, da ga čim prej "
+"vrnete: morda ga čakajo tudi drugi člani.\n"
+"\n"
+"{OBJECT_URL}\n"
+"\n"
+"Hvala!\n"
+"\n"
+"(to e-poštno sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:148
 msgid "Object returned late"
-msgstr ""
+msgstr "Predmet vrnjen z zamudo"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:162
 msgid "Object name"
-msgstr ""
+msgstr "Ime predmeta"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:166
 msgid "Object page address"
-msgstr ""
+msgstr "Spletni naslov predmeta"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:170
 msgid "First day of the borrowing"
-msgstr ""
+msgstr "Prvi dan izposoje"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:174
 msgid "Expected return day"
-msgstr ""
+msgstr "Predvideni dan vračila"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:178
 msgid "Why a request has been declined"
-msgstr ""
+msgstr "Razlog za zavrnitev zahteve"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:66
 msgid "Create, edit and print objects"
-msgstr ""
+msgstr "Ustvarjanje, urejanje in tiskanje predmetov"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:72
 msgid "Lend objects to members, give them back and see their history"
 msgstr ""
+"Izposoja predmetov članom, sprejemanje predmetov nazaj in pregled zgodovine "
+"izposoj"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:78
 msgid "Manage objects categories and storage locations"
-msgstr "Upravljajte kategorije predmetov in lokacije shranjevanja"
+msgstr "Upravljanje kategorij predmetov in lokacij hrambe"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:84
 msgid "Remove objects, categories and storage locations"
-msgstr "Odstranite predmete, kategorije in lokacije shranjevanja"
+msgstr "Odstranjevanje predmetov, kategorij in lokacij hrambe"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:101
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:174
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:193
 msgid "Objects lend"
-msgstr "Predmeti posojajo"
+msgstr "Izposoja predmetov"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:131
 #, php-format
 msgid "Overdue borrowings (%1$d)"
-msgstr "Zapadle izposoje (%1$d)"
+msgstr "Izposoje s prekoračenim rokom (%1$d)"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
 msgid "Overdue borrowings"
-msgstr ""
+msgstr "Zamude izposoje"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:143
 #, php-format
 msgid "Requests to accept (%1$d)"
-msgstr ""
+msgstr "Zahteve za potrditev (%1$d)"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:176
 msgid "Preferences"
-msgstr "Izbire"
+msgstr "Nastavitve"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:184
 msgid "Object categories"
@@ -869,18 +929,18 @@ msgstr "Kategorije predmetov"
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:281
 #: ../templates/default/borrowings.html.twig:11
 msgid "Borrowed objects"
-msgstr ""
+msgstr "Izposojeni predmeti"
 
 #: ../templates/default/borrowings.html.twig:15
 msgid "No object is currently borrowed."
-msgstr ""
+msgstr "Trenutno ni izposojenih predmetov."
 
 #: ../templates/default/borrowings.html.twig:39
 #: ../templates/default/objects_list.html.twig:242
 #: ../templates/default/objects_list.html.twig:321
 #, php-format
 msgid "Deposit: %1$s"
-msgstr ""
+msgstr "Varščina: %1$s"
 
 #: ../templates/default/borrowings.html.twig:53
 #: ../templates/default/borrowings.html.twig:60
@@ -890,38 +950,38 @@ msgstr ""
 #: ../templates/default/objects_list.html.twig:431
 #: ../templates/default/take_object.html.twig:50
 msgid "Give back"
-msgstr "Vrni"
+msgstr "Vrnjeni predmeti"
 
 #: ../templates/default/borrowings.html.twig:75
 msgid "Reservations"
-msgstr ""
+msgstr "%1$s kategorij"
 
 #: ../templates/default/borrowings.html.twig:82
 #: ../templates/default/borrowings.html.twig:96
 #: ../templates/default/requests.html.twig:25
 #: ../templates/default/requests.html.twig:39
 msgid "From"
-msgstr ""
+msgstr "%1$s kategorij"
 
 #: ../templates/default/borrowings.html.twig:102
 msgid "Borrow now"
-msgstr ""
+msgstr "%1$s kategorij"
 
 #: ../templates/default/borrowings.html.twig:102
 msgid "Lend now"
-msgstr ""
+msgstr "%1$s kategorij"
 
 #: ../templates/default/borrowings.html.twig:110
 msgid "Cancel request"
-msgstr ""
+msgstr "Dodaj kategorijo"
 
 #: ../templates/default/borrowings.html.twig:110
 msgid "Cancel reservation"
-msgstr ""
+msgstr "Prekliči rezervacijo"
 
 #: ../templates/default/borrowings.html.twig:125
 msgid "Returned objects"
-msgstr ""
+msgstr "Vrnjeni predmeti"
 
 #: ../templates/default/categories_list.html.twig:32
 #, php-format
@@ -929,8 +989,8 @@ msgid "%1$s category"
 msgid_plural "%1$s categories"
 msgstr[0] "%1$s kategorija"
 msgstr[1] "%1$s kategoriji"
-msgstr[2] "%1$s kategorij"
-msgstr[3] "%1$s kategorije"
+msgstr[2] "%1$s kategorije"
+msgstr[3] "%1$s kategorij"
 
 #: ../templates/default/categories_list.html.twig:44
 msgid "Add a category"
@@ -956,26 +1016,28 @@ msgstr "Neaktivno"
 #: ../templates/default/categories_list.html.twig:82
 #, php-format
 msgid "Edit \"%1$s\""
-msgstr "Uredi \"%1$s\""
+msgstr "Uredi »%1$s«"
 
 #: ../templates/default/categories_list.html.twig:94
 #, php-format
 msgid "Remove \"%1$s\""
-msgstr "Odstrani \"%1$s\""
+msgstr "Odstrani »%1$s«"
 
 #: ../templates/default/category_edit.html.twig:25
 msgid "Is active"
-msgstr "Je aktiven"
+msgstr "Je aktivno"
 
 #: ../templates/default/category_edit.html.twig:34
 msgid "Borrow days:"
-msgstr ""
+msgstr "Dnevi izposoje:"
 
 #: ../templates/default/category_edit.html.twig:34
 msgid ""
 "Default number of days objects of this category are borrowed for, used to "
 "propose a return date"
 msgstr ""
+"Privzeto število dni, za katere se predmeti te kategorije izposodijo; "
+"uporablja se za predlaganje datuma vračila"
 
 #: ../templates/default/category_edit.html.twig:40
 msgid "Picture:"
@@ -1000,44 +1062,44 @@ msgstr "Podvoji"
 
 #: ../templates/default/location_edit.html.twig:14
 msgid "Storage location"
-msgstr ""
+msgstr "Lokacija hrambe"
 
 #: ../templates/default/location_edit.html.twig:20
 #: ../templates/default/objects_edit.html.twig:18
 msgid "Name:"
-msgstr "Priimek:"
+msgstr "Ime:"
 
 #: ../templates/default/locations_list.html.twig:33
 #, php-format
 msgid "%1$s location"
 msgid_plural "%1$s locations"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$s lokacija"
+msgstr[1] "%1$s lokaciji"
+msgstr[2] "%1$s lokacije"
+msgstr[3] "%1$s lokacij"
 
 #: ../templates/default/locations_list.html.twig:48
 msgid "Add a location"
-msgstr ""
+msgstr "Dodaj lokacijo"
 
 #: ../templates/default/locations_list.html.twig:85
 #, php-format
 msgid "Edit %1$s"
-msgstr ""
+msgstr "Uredi %1$s"
 
 #: ../templates/default/locations_list.html.twig:96
 #: ../templates/default/objects_list.html.twig:401
 #, php-format
 msgid "Remove %1$s from database"
-msgstr "Odstrani %1$s iz baze podatkov"
+msgstr "Odstrani %1$s iz zbirke podatkov"
 
 #: ../templates/default/locations_list.html.twig:115
 msgid "No location has been found"
-msgstr ""
+msgstr "Lokacija ni najdena"
 
 #: ../templates/default/macros.twig:49
 msgid "--- None ---"
-msgstr ""
+msgstr "--- Brez ---"
 
 #: ../templates/default/macros.twig:76
 msgid "Click to view fullsize image"
@@ -1047,7 +1109,7 @@ msgstr "Kliknite za ogled slike v polni velikosti"
 #: ../templates/default/objects_edit.html.twig:188
 #, php-format
 msgid "Photo %1$d of %2$s"
-msgstr ""
+msgstr "Fotografija %1$d od %2$s"
 
 #: ../templates/default/macros.twig:107
 #: ../templates/default/objects_edit.html.twig:85
@@ -1078,30 +1140,30 @@ msgstr "Cena izposoje:"
 #: ../templates/default/objects_list.html.twig:239
 #: ../templates/default/objects_list.html.twig:317
 msgid "(at once)"
-msgstr "(naenkrat)"
+msgstr "(enkratno)"
 
 #: ../templates/default/macros.twig:140
 #: ../templates/default/objects_edit.html.twig:75
 msgid "Deposit:"
-msgstr ""
+msgstr "Varščina:"
 
 #: ../templates/default/macros.twig:175
 msgid "Previous months"
-msgstr ""
+msgstr "Pretekli meseci"
 
 #: ../templates/default/macros.twig:181
 msgid "Next months"
-msgstr ""
+msgstr "Naslednji mesec"
 
 #: ../templates/default/object.html.twig:30
 #: ../templates/default/objects_list.html.twig:389
 msgid "Object card in PDF"
-msgstr "Kartica predmeta v PDF formatu"
+msgstr "Kartica predmeta v PDF-u"
 
 #: ../templates/default/object.html.twig:119
 #: ../templates/default/statistics.html.twig:19
 msgid "Last twelve months"
-msgstr ""
+msgstr "Zadnjih dvanajst mesecev"
 
 #: ../templates/default/object.html.twig:126
 #: ../templates/default/statistics.html.twig:54
@@ -1112,7 +1174,7 @@ msgstr ""
 #: ../templates/default/statistics.html.twig:215
 #: ../templates/default/statistics.html.twig:239
 msgid "Borrowings"
-msgstr ""
+msgstr "Izposoje"
 
 #: ../templates/default/object.html.twig:132
 #: ../templates/default/statistics.html.twig:66
@@ -1121,25 +1183,25 @@ msgstr ""
 #: ../templates/default/statistics.html.twig:200
 #: ../templates/default/statistics.html.twig:216
 msgid "Usage rate"
-msgstr ""
+msgstr "Stopnja uporabe"
 
 #: ../templates/default/object.html.twig:138
 #: ../templates/default/statistics.html.twig:72
 msgid "Days on average"
-msgstr ""
+msgstr "Povprečno število dni"
 
 #: ../templates/default/object.html.twig:144
 #: ../templates/default/statistics.html.twig:78
 msgid "Returned late"
-msgstr ""
+msgstr "Pozno vrnjeno"
 
 #: ../templates/default/object.html.twig:157
 msgid "Characteristics"
-msgstr ""
+msgstr "Lastnosti"
 
 #: ../templates/default/object.html.twig:170
 msgid "Availability calendar"
-msgstr ""
+msgstr "Koledar razpoložljivosti"
 
 #: ../templates/default/object.html.twig:183
 msgid "History of object"
@@ -1155,44 +1217,44 @@ msgstr "Končni datum"
 
 #: ../templates/default/object.html.twig:216
 msgid "No lend found"
-msgstr "Posojilo ni bilo najdeno"
+msgstr "Izposoja ni najdena"
 
 #: ../templates/default/object.html.twig:231
 msgid "Already taken:"
-msgstr ""
+msgstr "Že izposojeno:"
 
 #: ../templates/default/object.html.twig:231
 #, php-format
 msgid "from %1$s to %2$s"
-msgstr ""
+msgstr "od %1$s do %2$s"
 
 #: ../templates/default/object.html.twig:231
 #, php-format
 msgid "Late return notice sent on %1$s"
-msgstr ""
+msgstr "Obvestilo o zamudi pri vračilu poslano dne %1$s"
 
 #: ../templates/default/object.html.twig:231
 msgid "Send a late return notice"
-msgstr ""
+msgstr "Pošlji obvestilo o zamudi pri vračilu"
 
 #: ../templates/default/object.html.twig:231
 #: ../templates/default/objects_list.html.twig:266
 #: ../templates/default/take_object.html.twig:52
 msgid "Lend"
-msgstr ""
+msgstr "Oddaj v izposojo"
 
 #: ../templates/default/object.html.twig:231
 #: ../templates/default/objects_list.html.twig:266
 #: ../templates/default/take_object.html.twig:54
 #: ../templates/default/take_object.html.twig:125
 msgid "Borrow"
-msgstr ""
+msgstr "Izposodi si"
 
 #: ../templates/default/object.html.twig:231
 #: ../templates/default/objects_list.html.twig:263
 #: ../templates/default/objects_list.html.twig:447
 msgid "Reserve for later"
-msgstr ""
+msgstr "Rezerviraj za kasneje"
 
 #: ../templates/default/object_card.html.twig:12
 #: ../templates/default/objects_list.html.twig:291
@@ -1203,23 +1265,23 @@ msgstr "Fotografija predmeta"
 #: ../templates/default/objects_edit.html.twig:229
 #, php-format
 msgid "by %1$s since %2$s"
-msgstr ""
+msgstr "pri %1$s od %2$s"
 
 #: ../templates/default/object_card.html.twig:37
 #, php-format
 msgid "Borrowed since %1$s"
-msgstr ""
+msgstr "Izposojeno od %1$s"
 
 #: ../templates/default/object_card.html.twig:40
 #: ../templates/default/objects_edit.html.twig:231
 #: ../templates/default/objects_list.html.twig:250
 #, php-format
 msgid "Expected return: %1$s"
-msgstr ""
+msgstr "Predvideno vračilo: %1$s"
 
 #: ../templates/default/object_card.html.twig:54
 msgid "Location:"
-msgstr ""
+msgstr "Lokacija:"
 
 #: ../templates/default/objects_edit.html.twig:25
 msgid "Description:"
@@ -1236,39 +1298,45 @@ msgstr "Kategorija:"
 
 #: ../templates/default/objects_edit.html.twig:66
 msgid "Price per rental day:"
-msgstr "Cena na dan najema:"
+msgstr "Cena na dan izposoje:"
 
 #: ../templates/default/objects_edit.html.twig:66
 msgid "The price applies on each rental day if checked, only once otherwise"
-msgstr "Cena velja za vsak dan najema, če je označena, sicer pa samo enkrat"
+msgstr ""
+"Če je označeno, cena velja za vsak dan izposoje; sicer se zaračuna le enkrat"
 
 #: ../templates/default/objects_edit.html.twig:80
 msgid ""
 "Asked when the object is picked up, and given back when it is returned. It "
 "is not recorded as a contribution."
 msgstr ""
+"Zahtevano ob prevzemu predmeta, vrnjeno ob vračilu predmeta. Ne beleži se "
+"kot prispevek."
 
 #: ../templates/default/objects_edit.html.twig:85
 msgid "e.g. 120 x 60 x 75 cm"
-msgstr ""
+msgstr "npr. 120 x 60 x 75 cm"
 
 #: ../templates/default/objects_edit.html.twig:98
 msgid "Storage location:"
-msgstr ""
+msgstr "Lokacija hrambe:"
 
 #: ../templates/default/objects_edit.html.twig:101
 msgid "In maintenance:"
-msgstr ""
+msgstr "V vzdrževanju:"
 
 #: ../templates/default/objects_edit.html.twig:101
 msgid ""
 "Object cannot be borrowed while it is in maintenance: repair, cleaning, "
 "missing piece..."
 msgstr ""
+"Predmeta ni mogoče izposoditi, če je v vzdrževanju: popravilo, čiščenje, "
+"manjka del ..."
 
 #: ../templates/default/objects_edit.html.twig:109
 msgid "Uncheck once the object is withdrawn: sold, given, destroyed..."
 msgstr ""
+"Odstranite oznako, ko predmet ni več v evidenci: prodan, podarjen, uničen ..."
 
 #: ../templates/default/objects_edit.html.twig:127
 msgid "Print object"
@@ -1281,31 +1349,32 @@ msgstr "Fotografija predmeta"
 
 #: ../templates/default/objects_edit.html.twig:176
 msgid "Other photos"
-msgstr ""
+msgstr "Druge fotografije"
 
 #: ../templates/default/objects_edit.html.twig:203
 msgid "Add photos"
-msgstr ""
+msgstr "Dodaj fotografije"
 
 #: ../templates/default/objects_edit.html.twig:208
 #, php-format
 msgid "Up to %1$d photos, shown on the object page after the main one."
 msgstr ""
+"Do %1$d fotografij, ki se prikažejo na strani predmeta za glavno fotografijo."
 
 #: ../templates/default/objects_edit.html.twig:220
 msgid "Object page and history"
-msgstr ""
+msgstr "Stran predmeta in zgodovina"
 
 #: ../templates/default/objects_edit.html.twig:225
 #: ../templates/default/objects_list.html.twig:77
 #: ../templates/default/objects_list.html.twig:340
 msgid "Availability"
-msgstr ""
+msgstr "Razpoložljivost"
 
 #: ../templates/default/objects_edit.html.twig:243
 #: ../templates/default/take_object.html.twig:207
 msgid "Lend object"
-msgstr ""
+msgstr "Oddaj predmet v izposojo"
 
 #: ../templates/default/objects_list.html.twig:77
 #: ../templates/default/objects_list.html.twig:346
@@ -1314,7 +1383,7 @@ msgstr "Od"
 
 #: ../templates/default/objects_list.html.twig:476
 msgid "No object selected"
-msgstr "Ni izbranega predmeta"
+msgstr "Noben predmet ni izbran"
 
 #: ../templates/default/objects_list.html.twig:476
 msgid ""
@@ -1324,25 +1393,25 @@ msgstr "Za izvedbo tega dejanja izberite vsaj en predmet s seznama."
 
 #: ../templates/default/objects_list.html.twig:486
 msgid "Print objects list"
-msgstr "Seznam natisnjenih predmetov"
+msgstr "Natisni seznam predmetov"
 
 #: ../templates/default/objects_list.html.twig:486
 msgid "Export as CSV"
-msgstr ""
+msgstr "Izvozi v CSV"
 
 #: ../templates/default/objects_list.html.twig:124
 msgid "Display"
-msgstr ""
+msgstr "Prikaz"
 
 #: ../templates/default/objects_list.html.twig:128
 #: ../templates/default/objects_list.html.twig:132
 msgid "Show as cards"
-msgstr ""
+msgstr "Prikaži kot kartice"
 
 #: ../templates/default/objects_list.html.twig:137
 #: ../templates/default/objects_list.html.twig:141
 msgid "Show as a table"
-msgstr ""
+msgstr "Prikaži kot tabelo"
 
 #: ../templates/default/objects_list.html.twig:150
 msgid "Add an object"
@@ -1352,35 +1421,35 @@ msgstr "Dodaj predmet"
 #, php-format
 msgid "%1$d object has not been returned on time"
 msgid_plural "%1$d objects have not been returned on time"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$d predmet ni bil pravočasno vrnjen"
+msgstr[1] "%1$d predmeta nista bila vrnjena pravočasno"
+msgstr[2] "%1$d predmeti niso bili vrnjeni pravočasno"
+msgstr[3] "%1$d predmetov ni bilo vrnjenih pravočasno"
 
 #: ../templates/default/objects_list.html.twig:193
 msgid "Availability:"
-msgstr ""
+msgstr "Razpoložljivost:"
 
 #: ../templates/default/objects_list.html.twig:273
 #: ../templates/default/objects_list.html.twig:469
 msgid "No object has been found"
-msgstr "Noben predmet ni bil najden"
+msgstr "Predmet ni bil najden"
 
 #: ../templates/default/objects_list.html.twig:360
 msgid "Object is active"
-msgstr "Objekt je aktiven"
+msgstr "Predmet je aktiven"
 
 #: ../templates/default/objects_list.html.twig:360
 msgid "Object is inactive"
-msgstr "Objekt je neaktiven"
+msgstr "Predmet je neaktiven"
 
 #: ../templates/default/objects_list.html.twig:416
 msgid "Take away"
-msgstr "Za prevzem"
+msgstr "Prevzem"
 
 #: ../templates/default/preferences.html.twig:42
 msgid "Borrowing"
-msgstr ""
+msgstr "Izposoja"
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Members can borrow:"
@@ -1391,23 +1460,25 @@ msgid ""
 "Allow a member (not staff neither admin) to borrow an object. If set to "
 "'No', only admin and staff members can access the 'Take object' page"
 msgstr ""
-"Dovoli članu (ne osebju ali administratorju), da si izposodi predmet. Če je "
-"nastavljeno na »Ne«, lahko do strani »Vzemi predmet« dostopajo samo "
-"administrator in člani osebja"
+"Omogoči članu (ki ni osebje niti administrator), da si izposodi predmet. Če "
+"je nastavljeno na »Ne«, lahko do strani »Prevzemi predmet« dostopajo le "
+"administratorji in člani osebja"
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Staff accept requests:"
-msgstr ""
+msgstr "Osebje potrjuje zahteve:"
 
 #: ../templates/default/preferences.html.twig:43
 msgid ""
 "Members ask to borrow or reserve an object; staff accept or decline their "
 "requests from the requests page."
 msgstr ""
+"Člani zaprosijo za izposojo ali rezervacijo predmeta; osebje njihove zahteve "
+"potrdi ali zavrne na strani za zahteve."
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Send emails to borrowers:"
-msgstr ""
+msgstr "Pošlji e-pošto izposojevalcem:"
 
 #: ../templates/default/preferences.html.twig:43
 msgid ""
@@ -1415,20 +1486,26 @@ msgid ""
 "tell about late returns. Emails are edited from the emails content page; "
 "reminders need the objectslend:reminders command to run every day."
 msgstr ""
+"Potrditev izposoj in rezervacij, opomniki za vračilo dan vnaprej ter "
+"obvestila o zamudah pri vračilu. Vsebino e-poštnih sporočil lahko urejate na "
+"strani z vsebino e-pošte; za delovanje opomnikov je treba vsak dan izvesti "
+"ukaz `objectslend:reminders`."
 
 #: ../templates/default/preferences.html.twig:62
 msgid "Terms and conditions:"
-msgstr ""
+msgstr "Pogoji in določila:"
 
 #: ../templates/default/preferences.html.twig:64
 msgid ""
 "Members have to accept them each time they borrow an object. Leave empty to "
 "ask for nothing."
 msgstr ""
+"Člani jih morajo sprejeti vsakič, ko si izposodijo predmet. Pustite prazno, "
+"če ne želite zahtevati potrditve."
 
 #: ../templates/default/preferences.html.twig:67
 msgid "Generated contribution"
-msgstr ""
+msgstr "Ustvarjen prispevek"
 
 #: ../templates/default/preferences.html.twig:68
 msgid "Generate contribution:"
@@ -1438,7 +1515,7 @@ msgstr "Ustvari prispevek:"
 msgid ""
 "Automatically generate a contribution for the member of the amount of the "
 "rental price of the object"
-msgstr "Samodejno ustvari prispevek za člana v višini najemnine objekta"
+msgstr "Samodejno ustvari prispevek za člana v višini cene izposoje predmeta"
 
 #: ../templates/default/preferences.html.twig:96
 msgid "Contribution text:"
@@ -1446,7 +1523,7 @@ msgstr "Besedilo prispevka:"
 
 #: ../templates/default/preferences.html.twig:96
 msgid "Comment text to add on generated contribution"
-msgstr "Besedilo komentarja, ki ga želite dodati ustvarjenemu prispevku"
+msgstr "Besedilo komentarja, ki se doda ustvarjenemu prispevku"
 
 #: ../templates/default/preferences.html.twig:96
 msgid ""
@@ -1455,23 +1532,25 @@ msgid ""
 "Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- "
 "RENT_PRICE: Borrow price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions"
 msgstr ""
-"The text of the comment you want to add to the created post. Automatically "
-"replaced values (in curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: "
-"Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- "
-"RENT_PRICE: Rental price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions"
+"Besedilo komentarja, ki se doda ustvarjenemu prispevku. Samodejno "
+"nadomeščene vrednosti (v zavitih oklepajih): <br/>- NAME: Ime<br/>- "
+"DESCRIPTION: Opis<br/>- SERIAL_NUMBER: Serijska številka<br/>- PRICE: "
+"Cena<br/>- RENT_PRICE: Cena izposoje<br/>- WEIGHT: Teža<br/>- DIMENSION: "
+"Dimenzije"
 
 #: ../templates/default/preferences.html.twig:105
 msgid "Pictures"
-msgstr ""
+msgstr "Slike"
 
 #: ../templates/default/preferences.html.twig:109
 msgid "Max picture size (in Ko)"
-msgstr "Največja velikost slike (v Kb)"
+msgstr "Največja velikost slike (v KB)"
 
 #: ../templates/default/preferences.html.twig:109
 #, php-format
 msgid "0 to use the Galette setting for pictures, currently %1$s"
-msgstr "0 za uporabo nastavitve Galette za slike, trenutno %1$s"
+msgstr ""
+"0 za uporabo privzete nastavitve programa Galette za slike; trenutno: %1$s"
 
 #: ../templates/default/preferences.html.twig:127
 msgid "Sample data"
@@ -1482,6 +1561,8 @@ msgid ""
 "The catalog is empty. You can fill it with sample categories, storage "
 "locations and objects, along with a rents history given to existing members."
 msgstr ""
+"Katalog je prazen. Lahko ga napolnite z vzorčnimi kategorijami, lokacijami "
+"hrambe in predmeti ter zgodovino izposoj za obstoječe člane."
 
 #: ../templates/default/preferences.html.twig:130
 msgid "Load sample data"
@@ -1492,30 +1573,32 @@ msgid ""
 "Members borrow objects without asking: staff accepting requests is turned "
 "off in preferences."
 msgstr ""
+"Člani si izposojajo predmete brez predhodne prošnje: potrjevanje zahtev s "
+"strani osebja je v nastavitvah izklopljeno."
 
 #: ../templates/default/requests.html.twig:18
 msgid "No request is waiting."
-msgstr ""
+msgstr "Ni čakajočih zahtev."
 
 #: ../templates/default/requests.html.twig:45
 msgid "Accept"
-msgstr ""
+msgstr "Sprejmi"
 
 #: ../templates/default/requests.html.twig:51
 msgid "Why is it declined?"
-msgstr ""
+msgstr "Zakaj je zavrnjeno? Razlog (neobvezno)"
 
 #: ../templates/default/requests.html.twig:52
 msgid "Reason (optional)"
-msgstr ""
+msgstr "Razlog (neobvezno)"
 
 #: ../templates/default/requests.html.twig:55
 msgid "Decline"
-msgstr ""
+msgstr "Zavrni"
 
 #: ../templates/default/statistics.html.twig:14
 msgid "Period:"
-msgstr ""
+msgstr "Obdobje:"
 
 #: ../templates/default/statistics.html.twig:21
 msgid "All"
@@ -1523,19 +1606,19 @@ msgstr "Vse"
 
 #: ../templates/default/statistics.html.twig:36
 msgid "Export borrowings as CSV"
-msgstr ""
+msgstr "Izvozi izposoje v formatu CSV"
 
 #: ../templates/default/statistics.html.twig:47
 msgid "Key figures"
-msgstr ""
+msgstr "Ključni kazalniki"
 
 #: ../templates/default/statistics.html.twig:60
 msgid "Borrowers"
-msgstr ""
+msgstr "Izposojevalci"
 
 #: ../templates/default/statistics.html.twig:86
 msgid "Overdue now"
-msgstr ""
+msgstr "Trenutno zamujene"
 
 #: ../templates/default/statistics.html.twig:91
 #: ../templates/default/take_object.html.twig:171
@@ -1546,59 +1629,59 @@ msgstr "Od %1$s do %2$s"
 #: ../templates/default/statistics.html.twig:102
 #: ../templates/default/statistics.html.twig:106
 msgid "Borrowings over time"
-msgstr ""
+msgstr "Izposoje skozi čas"
 
 #: ../templates/default/statistics.html.twig:109
 msgid "Show figures"
-msgstr ""
+msgstr "Prikaži podatke"
 
 #: ../templates/default/statistics.html.twig:113
 msgid "Period"
-msgstr ""
+msgstr "Obdobje"
 
 #: ../templates/default/statistics.html.twig:135
 msgid "Most borrowed objects"
-msgstr ""
+msgstr "Najpogosteje izposojeni predmeti"
 
 #: ../templates/default/statistics.html.twig:140
 msgid "No object was borrowed in this period."
-msgstr ""
+msgstr "V tem obdobju ni bil izposojen noben predmet."
 
 #: ../templates/default/statistics.html.twig:147
 #: ../templates/default/statistics.html.twig:161
 msgid "Days"
-msgstr ""
+msgstr "Dnevi"
 
 #: ../templates/default/statistics.html.twig:157
 msgid "Retired"
-msgstr ""
+msgstr "Umaknjeno iz uporabe"
 
 #: ../templates/default/statistics.html.twig:174
 #, php-format
 msgid "%1$d object was not borrowed"
 msgid_plural "%1$d objects were not borrowed"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$d predmet ni bil izposojeni"
+msgstr[1] "%1$d predmeta nista bila izposojena"
+msgstr[2] "%1$d predmeti niso bili izposojeni"
+msgstr[3] "%1$d predmetov ni bilo izposojenih"
 
 #: ../templates/default/statistics.html.twig:190
 msgid "By category"
-msgstr ""
+msgstr "Po kategorijah"
 
 #: ../templates/default/statistics.html.twig:197
 #: ../templates/default/statistics.html.twig:213
 msgid "Objects"
-msgstr ""
+msgstr "Predmeti"
 
 #: ../templates/default/statistics.html.twig:198
 #: ../templates/default/statistics.html.twig:214
 msgid "Value"
-msgstr ""
+msgstr "Vrednost"
 
 #: ../templates/default/statistics.html.twig:219
 msgid "No object yet."
-msgstr ""
+msgstr "Še ni predmetov."
 
 #: ../templates/default/take_object.html.twig:60
 msgid "Member:"
@@ -1607,41 +1690,42 @@ msgstr "Član:"
 #: ../templates/default/take_object.html.twig:69
 #, php-format
 msgid "Reserved from %1$s to %2$s"
-msgstr ""
+msgstr "Rezervirano od %1$s do %2$s"
 
 #: ../templates/default/take_object.html.twig:76
 msgid "First day"
-msgstr ""
+msgstr "Prvi dan"
 
 #: ../templates/default/take_object.html.twig:82
 msgid "Day of return"
-msgstr ""
+msgstr "Dan vračila"
 
 #: ../templates/default/take_object.html.twig:89
 msgid "Borrowing dates"
-msgstr ""
+msgstr "Datumi izposoje"
 
 #: ../templates/default/take_object.html.twig:90
 msgid ""
 "Or choose them on the calendar: click the first day, then the day of return."
 msgstr ""
+"Ali pa jih izberite na koledarju: kliknite na prvi dan, nato na dan vračila."
 
 #: ../templates/default/take_object.html.twig:103
 msgid "Your dates"
-msgstr ""
+msgstr "Vaši datumi"
 
 #: ../templates/default/take_object.html.twig:113
 msgid "Amount:"
-msgstr ""
+msgstr "Znesek:"
 
 #: ../templates/default/take_object.html.twig:118
 msgid "Computed from the borrow price, it can be changed."
-msgstr ""
+msgstr "Izračunan na podlagi cene izposoje; vrednost lahko spremenite."
 
 #: ../templates/default/take_object.html.twig:123
 #, php-format
 msgid "Borrow, %1$d days"
-msgstr ""
+msgstr "Izposodi si, %1$d dni"
 
 #: ../templates/default/take_object.html.twig:145
 #, php-format
@@ -1649,6 +1733,8 @@ msgid ""
 "Ask for a deposit of %1$s when the object is picked up, and give it back on "
 "return."
 msgstr ""
+"Ob prevzemu predmeta zahtevajte kavcijo v višini %1$s, ob vračilu pa jo "
+"vrnite."
 
 #: ../templates/default/take_object.html.twig:147
 #, php-format
@@ -1656,27 +1742,28 @@ msgid ""
 "A deposit of %1$s is asked when you pick the object up, and given back on "
 "return."
 msgstr ""
+"Ob prevzemu predmeta se zahteva kavcija v višini %1$s, ki se ob vračilu vrne."
 
 #: ../templates/default/take_object.html.twig:156
 msgid "Terms and conditions"
-msgstr ""
+msgstr "Pogoji poslovanja"
 
 #: ../templates/default/take_object.html.twig:165
 msgid "The member has accepted the terms and conditions"
-msgstr ""
+msgstr "Član je sprejel pogoje poslovanja"
 
 #: ../templates/default/take_object.html.twig:165
 msgid "I have read and I agree with terms and conditions"
-msgstr "Prebral/a sem in se strinjam s pogoji poslovanja"
+msgstr "Prebral sem in se strinjam s pogoji poslovanja"
 
 #: ../templates/default/take_object.html.twig:176
 #, php-format
 msgid "Give the deposit of %1$s back."
-msgstr ""
+msgstr "Vrni kavcijo v višini %1$s."
 
 #: ../templates/default/take_object.html.twig:181
 msgid "Where is it put back?"
-msgstr ""
+msgstr "Kam se predmet vrne?"
 
 #: ../templates/default/take_object.html.twig:184
 msgid "Comments:"
@@ -1684,24 +1771,24 @@ msgstr "Komentarji:"
 
 #: ../templates/default/take_object.html.twig:198
 msgid "Staff have to accept your request before you can pick the object up."
-msgstr ""
+msgstr "Osebje mora potrditi vašo zahtevo, preden lahko prevzamete predmet."
 
 #: ../templates/default/take_object.html.twig:202
 #: ../templates/default/take_object.html.twig:211
 msgid "Send request"
-msgstr ""
+msgstr "Pošlji zahtevo"
 
 #: ../templates/default/take_object.html.twig:207
 msgid "Borrow object"
-msgstr "Izposodite si predmet"
+msgstr "Izposodi si predmet"
 
 #: ../templates/default/take_object.html.twig:211
 msgid "Reserve object"
-msgstr ""
+msgstr "Rezerviraj predmet"
 
 #: ../templates/default/take_object.html.twig:219
 msgid "Return object"
-msgstr "Vrnitev predmeta"
+msgstr "Vrni predmet"
 
 #~ msgid "Cm"
 #~ msgstr "Cm"
