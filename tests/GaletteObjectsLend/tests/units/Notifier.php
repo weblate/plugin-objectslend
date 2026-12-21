@@ -17,6 +17,9 @@ use GaletteObjectsLend\Console\Reminders;
 use GaletteObjectsLend\Entity\LendObject;
 use GaletteObjectsLend\Entity\LendRent;
 use GaletteObjectsLend\LendPreferences;
+use GaletteObjectsLend\ScheduledTasks\RemindersTask;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 
 use function Safe\strtotime;
@@ -227,5 +230,39 @@ class Notifier extends GaletteTestCase
         $this->assertTrue($this->preferences->setValue(LendPreferences::NOTIFY_BORROWERS, 0, $this->login));
         $this->assertSame(0, $tester->execute([]));
         $this->assertStringContainsString('nothing was sent', $tester->getDisplay());
+    }
+
+    /**
+     * Cron command task sends reminders, and says nothing unless something failed
+     */
+    public function testTask(): void
+    {
+        $this->addRent(begin: -3, forecast: 1);
+        $this->addRent(begin: -10, forecast: -2);
+        $task = $this->container->make(RemindersTask::class);
+        $this->assertSame('objectslend:reminders', $task->getName());
+
+        $this->preferences->pref_galette_url = '';
+        if (!defined('GALETTE_URI')) {
+            $output = new BufferedOutput();
+            $this->assertSame(1, $task->run($output));
+            $this->assertStringContainsString('instance URL', $output->fetch());
+            $this->assertCount(0, $this->mailer->sent);
+        }
+
+        $this->preferences->pref_galette_url = 'https://galette.example.org/';
+        $output = new BufferedOutput();
+        $this->assertSame(0, $task->run($output));
+        $this->assertSame('', $output->fetch());
+        $this->assertCount(2, $this->mailer->sent);
+
+        //nothing twice, however often cron runs
+        $output = new BufferedOutput(OutputInterface::VERBOSITY_VERBOSE);
+        $this->assertSame(0, $task->run($output));
+        $this->assertStringContainsString('Return reminders sent: 0; late returns notices sent: 0.', $output->fetch());
+        $this->assertCount(2, $this->mailer->sent);
+
+        $this->assertTrue($this->preferences->setValue(LendPreferences::NOTIFY_BORROWERS, 0, $this->login));
+        $this->assertSame(0, $task->run(new BufferedOutput()));
     }
 }

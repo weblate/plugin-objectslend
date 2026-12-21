@@ -54,7 +54,7 @@
             {
                 label: _T("Send emails to borrowers:", "objectslend"),
                 name: 'notify_borrowers',
-                tip: _T("Confirm borrowings and reservations, remind of returns the day before, and tell about late returns. Emails are edited from the emails content page; reminders need the objectslend:reminders command to run every day.", "objectslend"),
+                tip: _T("Confirm borrowings and reservations, remind of returns the day before, and tell about late returns. Emails are edited from the emails content page; reminders need the %s command of Galette to run every day.", "objectslend")|format('cron'),
             }
         ], lendsprefs) }}
 

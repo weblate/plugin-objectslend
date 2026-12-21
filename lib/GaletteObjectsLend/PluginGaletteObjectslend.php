@@ -24,6 +24,7 @@ use Galette\Core\Plugins\MemberActionProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
 use Galette\Core\Plugins\PreferencesProviderInterface;
+use Galette\Core\Plugins\ScheduledTasksProviderInterface;
 use Galette\Core\Plugins\TextsProviderInterface;
 use Galette\Core\GalettePlugin;
 use Galette\Entity\Adherent;
@@ -39,7 +40,7 @@ use GaletteObjectsLend\Repository\Rents;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 
-class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, DashboardProviderInterface, MemberActionProviderInterface, PreferencesProviderInterface, PermissionsProviderInterface, TextsProviderInterface, ConsoleCommandsProviderInterface
+class PluginGaletteObjectslend extends GalettePlugin implements InstallableInterface, MenuProviderInterface, DashboardProviderInterface, MemberActionProviderInterface, PreferencesProviderInterface, PermissionsProviderInterface, TextsProviderInterface, ConsoleCommandsProviderInterface, ScheduledTasksProviderInterface
 {
     #[Inject]
     private readonly Db $zdb; //@phpstan-ignore property.uninitializedReadonly, property.onlyRead (injected from DI)
@@ -385,5 +386,15 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
     public function getConsoleCommands(): array
     {
         return [Console\Reminders::class];
+    }
+
+    /**
+     * Get scheduled tasks, run by the cron command of Galette
+     *
+     * @return list<class-string<\Galette\Core\ScheduledTasks\ScheduledTaskInterface>>
+     */
+    public function getScheduledTasks(): array
+    {
+        return [ScheduledTasks\RemindersTask::class];
     }
 }

@@ -20,7 +20,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Remind borrowers of returns, to run once a day
+ * Remind borrowers of returns
+ *
+ * The cron command of Galette runs it too, as RemindersTask.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
