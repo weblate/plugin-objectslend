@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: 2026-12-21 09:47+0000\n"
+"PO-Revision-Date: 2026-12-21 15:23+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -30,41 +30,41 @@ msgstr "Moje izposoje"
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:88
 #, php-format
 msgid "Borrowings of %1$s"
-msgstr ""
+msgstr "Izposoje %1$s"
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:135
 #, php-format
 msgid "Request for %1$s has been cancelled."
-msgstr ""
+msgstr "Zahteva za %1$s je bila preklicana."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:137
 #, php-format
 msgid "Reservation of %1$s has been cancelled."
-msgstr ""
+msgstr "Rezervacija za %1$s je bila preklicana."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:166
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
 msgid "Requests to accept"
-msgstr ""
+msgstr "Zahteve za sprejem"
 
 #. TRANS: %1$s is the object name, %2$s and %3$s are dates
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:201
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1138
 #, php-format
 msgid "%1$s is reserved from %2$s to %3$s."
-msgstr ""
+msgstr "%1$s je rezerviran od %2$s do %3$s."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:239
 #, php-format
 msgid "Request for %1$s has been declined."
-msgstr ""
+msgstr "Zahteva za %1$s je bila zavrnjena."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:257
 msgid "An email has been sent to the member."
-msgstr ""
+msgstr "Članu je bilo poslano e-sporočilo."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/CategoriesController.php:129
 msgid "Categories list"
@@ -100,30 +100,30 @@ msgstr "Odstrani kategorijo %1$s"
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:136
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:161
 msgid "Storage locations"
-msgstr ""
+msgstr "Lokacije shranjevanja"
 
 #. TRANS: %1$s is the location name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:179
 #, php-format
 msgid "Edit location %1$s"
-msgstr ""
+msgstr "Uredi lokacijo %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:183
 msgid "New location"
-msgstr ""
+msgstr "Nova lokacija"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:200
 msgid "Location has been saved"
-msgstr ""
+msgstr "Lokacija je bila shranjena"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:208
 msgid "An error occurred while storing the location."
-msgstr ""
+msgstr "Pri shranjevanju lokacije je prišlo do napake."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:219
 #, php-format
 msgid "Remove location %1$s"
-msgstr ""
+msgstr "Odstrani lokacijo %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:236
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:62
@@ -136,7 +136,7 @@ msgstr "Seznam predmetov"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:367
 msgid "This object does not exist."
-msgstr ""
+msgstr "Ta predmet ne obstaja."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:473
 msgid "No object was selected, please check at least one."
@@ -207,7 +207,7 @@ msgstr "Tega predmeta ni mogoče vrniti."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1066
 msgid "You must accept the terms to borrow an object."
-msgstr ""
+msgstr "Za izposojo predmeta morate sprejeti pogoje."
 
 #. TRANS: %1$s is the object name, %2$s and %3$s are dates
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1106
@@ -216,6 +216,8 @@ msgid ""
 "Your request to borrow %1$s from %2$s to %3$s has been sent: you will be "
 "told once staff have answered."
 msgstr ""
+"Vaša zahteva za izposojo %1$s od %2$s do %3$s je bila poslana; obveščeni "
+"boste, ko bo osebje odgovorilo."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1182
@@ -225,15 +227,15 @@ msgstr "Izposodil si %1$s :)"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1204
 msgid "An email has been sent to the borrower."
-msgstr ""
+msgstr "Posojilojemalcu je bilo poslano e-sporočilo."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1231
 msgid "A late return notice has been sent to the borrower."
-msgstr ""
+msgstr "Izposojevalcu je bilo poslano obvestilo o zamudi pri vračilu."
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1236
 msgid "The late return notice has not been sent."
-msgstr ""
+msgstr "Obvestilo o zamudi pri vračilu ni bilo poslano."
 
 #. TRANS: %1$s is the object name
 #: ../lib/GaletteObjectsLend/Controllers/Crud/ObjectsController.php:1280
@@ -281,7 +283,7 @@ msgstr "Vzorčnih podatkov ni bilo mogoče naložiti."
 #: ../lib/GaletteObjectsLend/Controllers/StatisticsController.php:58
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:152
 msgid "Lend statistics"
-msgstr ""
+msgstr "Statistika posojanja"
 
 #: ../lib/GaletteObjectsLend/Entity/LendCategory.php:196
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:200
@@ -292,7 +294,7 @@ msgstr "Brez kategorije"
 
 #: ../lib/GaletteObjectsLend/Entity/LendLocation.php:88
 msgid "Location has not been added :("
-msgstr ""
+msgstr "Lokacija ni bila dodana :("
 
 #: ../lib/GaletteObjectsLend/Entity/LendObject.php:195
 msgid "Object has not been added :("
@@ -312,6 +314,7 @@ msgstr "d.m.Y H:i"
 #, php-format
 msgid "An object can have up to %1$d other photos, some have not been added."
 msgstr ""
+"Predmet ima lahko do %1$d drugih fotografij; nekatere še niso bile dodane."
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:166
 msgid "Name/description"
@@ -358,7 +361,7 @@ msgstr "Izposojeno"
 #: ../templates/default/borrowings.html.twig:36
 #: ../templates/default/macros.twig:151
 msgid "Overdue"
-msgstr ""
+msgstr "Zapadlo"
 
 #: ../lib/GaletteObjectsLend/Filters/ObjectsList.php:179
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:67
@@ -366,7 +369,7 @@ msgstr ""
 #: ../templates/default/macros.twig:155
 #: ../templates/default/objects_edit.html.twig:238
 msgid "In maintenance"
-msgstr ""
+msgstr "V vzdrževanju"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:55
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:138
@@ -423,12 +426,12 @@ msgstr "Cena izposoje"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:62
 msgid "Price per day"
-msgstr ""
+msgstr "Cena na dan"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:63
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:161
 msgid "Deposit"
-msgstr ""
+msgstr "Polog"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:65
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:168
@@ -456,12 +459,12 @@ msgstr "Aktivno"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:68
 msgid "Borrowed by"
-msgstr ""
+msgstr "Izposodil si je"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:69
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:181
 msgid "Borrowed since"
-msgstr ""
+msgstr "Prevzeto od"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:70
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:184
@@ -514,7 +517,7 @@ msgstr "Začetni"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:125
 msgid "Expected return"
-msgstr ""
+msgstr "Pričakovana vrnitev"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:126
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:206
@@ -535,16 +538,16 @@ msgstr "Komentarji"
 #: ../templates/default/take_object.html.twig:96
 #: ../templates/default/take_object.html.twig:105
 msgid "Reserved"
-msgstr ""
+msgstr "Rezervirano"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:180
 msgid "Returned"
-msgstr ""
+msgstr "Vrnjeno"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:181
 #: ../templates/default/object.html.twig:206
 msgid "Cancelled"
-msgstr ""
+msgstr "Preklicano"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:182
 #: ../templates/default/borrowings.html.twig:93
@@ -828,11 +831,11 @@ msgstr ""
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:78
 msgid "Manage objects categories and storage locations"
-msgstr ""
+msgstr "Upravljajte kategorije predmetov in lokacije shranjevanja"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:84
 msgid "Remove objects, categories and storage locations"
-msgstr ""
+msgstr "Odstranite predmete, kategorije in lokacije shranjevanja"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:101
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:174
@@ -843,7 +846,7 @@ msgstr "Predmeti posojajo"
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:131
 #, php-format
 msgid "Overdue borrowings (%1$d)"
-msgstr ""
+msgstr "Zapadle izposoje (%1$d)"
 
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
 msgid "Overdue borrowings"
