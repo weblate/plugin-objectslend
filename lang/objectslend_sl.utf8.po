@@ -3,13 +3,14 @@
 # This file is distributed under the same license as the PACKAGE package.
 # Jože Felicijan <joze@felicijan.com>, 2026.
 # Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: 2026-12-21 21:59+0000\n"
-"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"PO-Revision-Date: 2026-12-22 21:36+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "objectslend-plugin/sl/>\n"
@@ -786,10 +787,7 @@ msgstr "Prošnja za izposojo zavrnjena"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:124
 msgid "[{ASSO_NAME}] {OBJECT_NAME} is expected back tomorrow"
-msgstr ""
-"Pozdravljeni, {NAME_ADH}! Predmet {OBJECT_NAME} ste si izposodili "
-"{RENT_BEGIN}; prosimo, vrnite ga jutri, {RENT_FORECAST}. {OBJECT_URL} Hvala! "
-"(to sporočilo je bilo poslano samodejno)"
+msgstr "[{ASSO_NAME}] Predmet {OBJECT_NAME} je treba vrniti jutri"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:127
@@ -822,11 +820,7 @@ msgstr "Opomnik za vračilo predmeta"
 
 #: ../lib/GaletteObjectsLend/Notifier.php:138
 msgid "[{ASSO_NAME}] {OBJECT_NAME} should have been given back"
-msgstr ""
-"Pozdravljeni, {NAME_ADH}! Predmet {OBJECT_NAME} ste si izposodili "
-"{RENT_BEGIN}, vrniti pa bi ga morali {RENT_FORECAST}. Prosimo, vrnite ga čim "
-"prej, saj nanj morda čakajo drugi člani. {OBJECT_URL} Hvala! (to sporočilo "
-"je bilo poslano samodejno)"
+msgstr "[{ASSO_NAME}] Predmet {OBJECT_NAME} bi moral biti že vrnjen"
 
 #. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 #: ../lib/GaletteObjectsLend/Notifier.php:141
@@ -954,26 +948,26 @@ msgstr "Vrnjeni predmeti"
 
 #: ../templates/default/borrowings.html.twig:75
 msgid "Reservations"
-msgstr "%1$s kategorij"
+msgstr "Rezervacije"
 
 #: ../templates/default/borrowings.html.twig:82
 #: ../templates/default/borrowings.html.twig:96
 #: ../templates/default/requests.html.twig:25
 #: ../templates/default/requests.html.twig:39
 msgid "From"
-msgstr "%1$s kategorij"
+msgstr "Od"
 
 #: ../templates/default/borrowings.html.twig:102
 msgid "Borrow now"
-msgstr "%1$s kategorij"
+msgstr "Izposodi si zdaj"
 
 #: ../templates/default/borrowings.html.twig:102
 msgid "Lend now"
-msgstr "%1$s kategorij"
+msgstr "Oddaj v izposojo zdaj"
 
 #: ../templates/default/borrowings.html.twig:110
 msgid "Cancel request"
-msgstr "Dodaj kategorijo"
+msgstr "Prekliči zahtevo"
 
 #: ../templates/default/borrowings.html.twig:110
 msgid "Cancel reservation"
