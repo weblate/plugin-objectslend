@@ -15,7 +15,7 @@ return new PluginDefinition(
     desc: 'Manage rent/lend of object',         //Short description
     author: 'Mélissa Djebel, Johan Cwiklinski', //Author
     version: '2.3.0',                           //Version
-    compver: '1.4.0',                           //Galette version compatibility
+    compver: '2.0.0',                           //Galette version compatibility
     route: 'objectslend',                       //routing name and translation domain
     date: '2026-10-03',                         //Date
     acls: [

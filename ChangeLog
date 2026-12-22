@@ -1,5 +1,5 @@
 * Unreleased - 3.0.0
-- Galette 1.4 compatible
+- Galette 2.0 compatible
 - Permissions to create and edit objects, to lend them to other members and to manage categories and storage locations, given to staff members; to remove them, given to administrators
 - Objects and categories pictures are stored on disk only
 - Fix lists sort from columns headers

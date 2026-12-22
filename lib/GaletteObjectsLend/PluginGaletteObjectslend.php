@@ -333,7 +333,7 @@ class PluginGaletteObjectslend extends GalettePlugin implements InstallableInter
      *
      * Parameters table has been dropped in 1.1, when preferences moved to core;
      * pictures tables in 1.2, when pictures were stored on disk only; objects
-     * available count in 1.3; statuses in 1.4, when they were split into
+     * available count in 1.3; statuses in 2.0, when they were split into
      * locations, maintenance and borrow durations.
      */
     public function getLegacyDbVersion(): ?float
