@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace GaletteObjectsLend\tests\units;
 
 use Galette\Core\GaletteMail;
+use Galette\Core\ScheduledTasks\SendingHour;
 use Galette\Tests\Fixtures\RecordingPHPMailer;
 use Galette\Tests\GaletteTestCase;
 use GaletteObjectsLend\Console\Reminders;
@@ -240,7 +241,7 @@ class Notifier extends GaletteTestCase
     {
         $this->addRent(begin: -3, forecast: 1);
         $this->addRent(begin: -10, forecast: -2);
-        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('10:00')]);
+        $task = $this->container->make(RemindersTask::class, ['sendingHour' => new SendingHour($this->clockAt('10:00'))]);
         $this->assertSame('objectslend:reminders', $task->getName());
 
         $this->preferences->pref_galette_url = '';
@@ -278,35 +279,44 @@ class Notifier extends GaletteTestCase
         $this->assertSame(8, (new LendPreferences($this->preferences))->getRemindersHour());
 
         //first cron run after midnight
-        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('00:05')]);
+        $task = $this->container->make(RemindersTask::class, ['sendingHour' => new SendingHour($this->clockAt('00:05'))]);
         $output = new BufferedOutput(OutputInterface::VERBOSITY_VERBOSE);
         $this->assertSame(0, $task->run($output));
         $this->assertStringContainsString('not sent before 08:00', $output->fetch());
         $this->assertSame(0, $this->sentCount());
 
-        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('07:59')]);
+        $task = $this->container->make(RemindersTask::class, ['sendingHour' => new SendingHour($this->clockAt('07:59'))]);
         $output = new BufferedOutput();
         $this->assertSame(0, $task->run($output));
         $this->assertSame('', $output->fetch());
         $this->assertSame(0, $this->sentCount());
 
-        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('08:00')]);
+        $task = $this->container->make(RemindersTask::class, ['sendingHour' => new SendingHour($this->clockAt('08:00'))]);
         $this->assertSame(0, $task->run(new BufferedOutput()));
         $this->assertSame(2, $this->sentCount());
 
         //an earlier hour from preferences
         $this->addRent(begin: -2, forecast: 1);
         $this->assertTrue($this->preferences->setValue(LendPreferences::REMINDERS_HOUR, 0, $this->login));
-        $task = $this->container->make(RemindersTask::class, ['clock' => $this->clockAt('00:05')]);
+        $task = $this->container->make(RemindersTask::class, ['sendingHour' => new SendingHour($this->clockAt('00:05'))]);
         $this->assertSame(0, $task->run(new BufferedOutput()));
         $this->assertSame(3, $this->sentCount());
+
+        //cron --now does not wait either
+        $this->addRent(begin: -1, forecast: 1);
+        $this->assertTrue($this->preferences->setValue(LendPreferences::REMINDERS_HOUR, 23, $this->login));
+        $hour = new SendingHour($this->clockAt('00:05'));
+        $hour->ignore();
+        $task = $this->container->make(RemindersTask::class, ['sendingHour' => $hour]);
+        $this->assertSame(0, $task->run(new BufferedOutput()));
+        $this->assertSame(4, $this->sentCount());
 
         //the console command does not wait
         $this->addRent(begin: -1, forecast: 1);
         $this->assertTrue($this->preferences->setValue(LendPreferences::REMINDERS_HOUR, 23, $this->login));
         $tester = new CommandTester($this->container->make(Reminders::class, ['basepath' => GALETTE_ROOT]));
         $this->assertSame(0, $tester->execute([]));
-        $this->assertSame(4, $this->sentCount());
+        $this->assertSame(5, $this->sentCount());
     }
 
     /**

@@ -11,10 +11,10 @@ declare(strict_types=1);
 namespace GaletteObjectsLend\ScheduledTasks;
 
 use Galette\Core\Preferences;
+use Galette\Core\ScheduledTasks\SendingHour;
 use Galette\Core\ScheduledTasks\ScheduledTaskInterface;
 use GaletteObjectsLend\LendPreferences;
 use GaletteObjectsLend\Notifier;
-use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -32,14 +32,14 @@ final readonly class RemindersTask implements ScheduledTaskInterface
     /**
      * Constructor
      *
-     * @param Notifier       $notifier    Borrowers emails
-     * @param Preferences    $preferences Preferences
-     * @param ClockInterface $clock       Clock to read the hour from
+     * @param Notifier    $notifier    Borrowers emails
+     * @param Preferences $preferences Preferences
+     * @param SendingHour $sendingHour Hour from which messages are sent
      */
     public function __construct(
         private Notifier $notifier,
         private Preferences $preferences,
-        private ClockInterface $clock
+        private SendingHour $sendingHour
     ) {
     }
 
@@ -81,7 +81,7 @@ final readonly class RemindersTask implements ScheduledTaskInterface
         }
 
         $hour = (new LendPreferences($this->preferences))->getRemindersHour();
-        if ((int)$this->clock->now()->format('G') < $hour) {
+        if (!$this->sendingHour->isReached($hour)) {
             $output->writeln(
                 sprintf('Reminders to borrowers are not sent before %02d:00.', $hour),
                 OutputInterface::VERBOSITY_VERBOSE
