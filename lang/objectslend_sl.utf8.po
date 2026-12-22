@@ -9,9 +9,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-22 14:11+0100\n"
-"PO-Revision-Date: 2026-12-22 21:36+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-23 12:49+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "objectslend-plugin/sl/>\n"
 "Language: sl\n"
@@ -382,7 +382,7 @@ msgstr "V vzdrževanju"
 #: ../templates/default/objects_list.html.twig:37
 #: ../templates/default/objects_list.html.twig:294
 msgid "Name"
-msgstr "Ime"
+msgstr "Ime in priimek"
 
 #: ../lib/GaletteObjectsLend/IO/LendCsv.php:56
 #: ../lib/GaletteObjectsLend/IO/PdfObject.php:141
@@ -1061,7 +1061,7 @@ msgstr "Lokacija hrambe"
 #: ../templates/default/location_edit.html.twig:20
 #: ../templates/default/objects_edit.html.twig:18
 msgid "Name:"
-msgstr "Ime:"
+msgstr "Ime in priimek:"
 
 #: ../templates/default/locations_list.html.twig:33
 #, php-format
@@ -1481,10 +1481,14 @@ msgid ""
 "tell about late returns. Emails are edited from the emails content page; "
 "reminders need the %s command of Galette to run every day."
 msgstr ""
+"Potrdite izposoje in rezervacije, dan pred iztekom roka opomnite na vračilo "
+"ter obvestite o zamudah pri vračilu. E-poštna sporočila urejate na strani z "
+"vsebino e-pošte; za vsakodnevno pošiljanje opomnikov je treba uporabiti ukaz "
+"`%s` sistema Galette."
 
 #: ../templates/default/preferences.html.twig:71
 msgid "Send reminders from:"
-msgstr ""
+msgstr "Pošiljaj opomnike od:"
 
 #: ../templates/default/preferences.html.twig:71
 #, php-format
@@ -1492,6 +1496,8 @@ msgid ""
 "Return reminders and late notices are not sent before this time of the day "
 "by the %s command, which usually runs every few minutes."
 msgstr ""
+"Opomniki za vračilo in obvestila o zamudi se pred tem časom v dnevu ne "
+"pošiljajo prek ukaza %s, ki se običajno izvaja vsakih nekaj minut."
 
 #: ../templates/default/preferences.html.twig:78
 msgid "Terms and conditions:"
@@ -1596,7 +1602,7 @@ msgstr "Razlog (neobvezno)"
 
 #: ../templates/default/requests.html.twig:55
 msgid "Decline"
-msgstr "Zavrni"
+msgstr "Odkloni"
 
 #: ../templates/default/statistics.html.twig:14
 msgid "Period:"
