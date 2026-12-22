@@ -8,10 +8,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-20 01:28+0100\n"
+"POT-Creation-Date: 2026-12-22 14:11+0100\n"
 "PO-Revision-Date: 2026-12-22 21:36+0000\n"
-"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
-"\n"
+"Last-Translator: Johan Cwiklinski "
+"<trasher@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "objectslend-plugin/sl/>\n"
 "Language: sl\n"
@@ -23,8 +23,8 @@ msgstr ""
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:87
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:121
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:236
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:122
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:237
 msgid "My borrowings"
 msgstr "Moje izposoje"
 
@@ -46,7 +46,7 @@ msgid "Reservation of %1$s has been cancelled."
 msgstr "Rezervacija za %1$s je bila preklicana."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:166
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:145
 msgid "Requests to accept"
 msgstr "Zahtevki za potrditev"
 
@@ -99,7 +99,7 @@ msgid "Remove category %1$s"
 msgstr "Odstrani kategorijo %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:136
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:161
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:162
 msgid "Storage locations"
 msgstr "Lokacije hrambe"
 
@@ -130,7 +130,7 @@ msgstr "Odstrani lokacijo %1$s"
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:62
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:64
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:86
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:105
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:106
 #: ../templates/default/borrowings.html.twig:18
 msgid "Objects list"
 msgstr "Seznam predmetov"
@@ -282,7 +282,7 @@ msgid "Sample data could not be loaded."
 msgstr "Vzorčnih podatkov ni bilo mogoče naložiti."
 
 #: ../lib/GaletteObjectsLend/Controllers/StatisticsController.php:58
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:152
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:153
 msgid "Lend statistics"
 msgstr "Statistika izposoje"
 
@@ -873,54 +873,54 @@ msgstr "Predvideni dan vračila"
 msgid "Why a request has been declined"
 msgstr "Razlog za zavrnitev zahteve"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:66
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:67
 msgid "Create, edit and print objects"
 msgstr "Ustvarjanje, urejanje in tiskanje predmetov"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:72
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:73
 msgid "Lend objects to members, give them back and see their history"
 msgstr ""
 "Izposoja predmetov članom, sprejemanje predmetov nazaj in pregled zgodovine "
 "izposoj"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:78
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:79
 msgid "Manage objects categories and storage locations"
 msgstr "Upravljanje kategorij predmetov in lokacij hrambe"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:84
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:85
 msgid "Remove objects, categories and storage locations"
 msgstr "Odstranjevanje predmetov, kategorij in lokacij hrambe"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:101
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:174
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:193
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:102
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:194
 msgid "Objects lend"
 msgstr "Izposoja predmetov"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:131
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
 #, php-format
 msgid "Overdue borrowings (%1$d)"
 msgstr "Izposoje s prekoračenim rokom (%1$d)"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:133
 msgid "Overdue borrowings"
 msgstr "Zamude izposoje"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:143
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
 #, php-format
 msgid "Requests to accept (%1$d)"
 msgstr "Zahteve za potrditev (%1$d)"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:176
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:177
 msgid "Preferences"
 msgstr "Nastavitve"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:184
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:185
 msgid "Object categories"
 msgstr "Kategorije predmetov"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:281
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:282
 #: ../templates/default/borrowings.html.twig:11
 msgid "Borrowed objects"
 msgstr "Izposojeni predmeti"
@@ -1475,21 +1475,29 @@ msgid "Send emails to borrowers:"
 msgstr "Pošlji e-pošto izposojevalcem:"
 
 #: ../templates/default/preferences.html.twig:43
+#, php-format
 msgid ""
 "Confirm borrowings and reservations, remind of returns the day before, and "
 "tell about late returns. Emails are edited from the emails content page; "
-"reminders need the objectslend:reminders command to run every day."
+"reminders need the %s command of Galette to run every day."
 msgstr ""
-"Potrditev izposoj in rezervacij, opomniki za vračilo dan vnaprej ter "
-"obvestila o zamudah pri vračilu. Vsebino e-poštnih sporočil lahko urejate na "
-"strani z vsebino e-pošte; za delovanje opomnikov je treba vsak dan izvesti "
-"ukaz `objectslend:reminders`."
 
-#: ../templates/default/preferences.html.twig:62
+#: ../templates/default/preferences.html.twig:71
+msgid "Send reminders from:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:71
+#, php-format
+msgid ""
+"Return reminders and late notices are not sent before this time of the day "
+"by the %s command, which usually runs every few minutes."
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:78
 msgid "Terms and conditions:"
 msgstr "Pogoji in določila:"
 
-#: ../templates/default/preferences.html.twig:64
+#: ../templates/default/preferences.html.twig:80
 msgid ""
 "Members have to accept them each time they borrow an object. Leave empty to "
 "ask for nothing."
@@ -1497,29 +1505,29 @@ msgstr ""
 "Člani jih morajo sprejeti vsakič, ko si izposodijo predmet. Pustite prazno, "
 "če ne želite zahtevati potrditve."
 
-#: ../templates/default/preferences.html.twig:67
+#: ../templates/default/preferences.html.twig:83
 msgid "Generated contribution"
 msgstr "Ustvarjen prispevek"
 
-#: ../templates/default/preferences.html.twig:68
+#: ../templates/default/preferences.html.twig:84
 msgid "Generate contribution:"
 msgstr "Ustvari prispevek:"
 
-#: ../templates/default/preferences.html.twig:68
+#: ../templates/default/preferences.html.twig:84
 msgid ""
 "Automatically generate a contribution for the member of the amount of the "
 "rental price of the object"
 msgstr "Samodejno ustvari prispevek za člana v višini cene izposoje predmeta"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid "Contribution text:"
 msgstr "Besedilo prispevka:"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid "Comment text to add on generated contribution"
 msgstr "Besedilo komentarja, ki se doda ustvarjenemu prispevku"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid ""
 "Comment text to add on generated contribution. Automatically replaced values "
 "(put into curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: "
@@ -1532,25 +1540,25 @@ msgstr ""
 "Cena<br/>- RENT_PRICE: Cena izposoje<br/>- WEIGHT: Teža<br/>- DIMENSION: "
 "Dimenzije"
 
-#: ../templates/default/preferences.html.twig:105
+#: ../templates/default/preferences.html.twig:121
 msgid "Pictures"
 msgstr "Slike"
 
-#: ../templates/default/preferences.html.twig:109
+#: ../templates/default/preferences.html.twig:125
 msgid "Max picture size (in Ko)"
 msgstr "Največja velikost slike (v KB)"
 
-#: ../templates/default/preferences.html.twig:109
+#: ../templates/default/preferences.html.twig:125
 #, php-format
 msgid "0 to use the Galette setting for pictures, currently %1$s"
 msgstr ""
 "0 za uporabo privzete nastavitve programa Galette za slike; trenutno: %1$s"
 
-#: ../templates/default/preferences.html.twig:127
+#: ../templates/default/preferences.html.twig:143
 msgid "Sample data"
 msgstr "Vzorčni podatki"
 
-#: ../templates/default/preferences.html.twig:128
+#: ../templates/default/preferences.html.twig:144
 msgid ""
 "The catalog is empty. You can fill it with sample categories, storage "
 "locations and objects, along with a rents history given to existing members."
@@ -1558,7 +1566,7 @@ msgstr ""
 "Katalog je prazen. Lahko ga napolnite z vzorčnimi kategorijami, lokacijami "
 "hrambe in predmeti ter zgodovino izposoj za obstoječe člane."
 
-#: ../templates/default/preferences.html.twig:130
+#: ../templates/default/preferences.html.twig:146
 msgid "Load sample data"
 msgstr "Naloži vzorčne podatke"
 
@@ -1783,6 +1791,16 @@ msgstr "Rezerviraj predmet"
 #: ../templates/default/take_object.html.twig:219
 msgid "Return object"
 msgstr "Vrni predmet"
+
+#~ msgid ""
+#~ "Confirm borrowings and reservations, remind of returns the day before, "
+#~ "and tell about late returns. Emails are edited from the emails content "
+#~ "page; reminders need the objectslend:reminders command to run every day."
+#~ msgstr ""
+#~ "Potrditev izposoj in rezervacij, opomniki za vračilo dan vnaprej ter "
+#~ "obvestila o zamudah pri vračilu. Vsebino e-poštnih sporočil lahko urejate "
+#~ "na strani z vsebino e-pošte; za delovanje opomnikov je treba vsak dan "
+#~ "izvesti ukaz `objectslend:reminders`."
 
 #~ msgid "Cm"
 #~ msgstr "Cm"

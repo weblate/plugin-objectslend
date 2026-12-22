@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-20 01:28+0100\n"
+"POT-Creation-Date: 2026-12-22 14:11+0100\n"
 "PO-Revision-Date: 2026-12-21 10:07+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
@@ -20,8 +20,8 @@ msgstr ""
 "X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:87
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:121
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:236
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:122
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:237
 msgid "My borrowings"
 msgstr "Mina lån"
 
@@ -43,7 +43,7 @@ msgid "Reservation of %1$s has been cancelled."
 msgstr "Bokningen av %1$s har avbrutits."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:166
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:145
 msgid "Requests to accept"
 msgstr "Förfrågningar att godkänna"
 
@@ -96,7 +96,7 @@ msgid "Remove category %1$s"
 msgstr "Ta bort kategorin %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:136
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:161
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:162
 msgid "Storage locations"
 msgstr "Förvaringsplatser"
 
@@ -127,7 +127,7 @@ msgstr "Ta bort platsen %1$s"
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:62
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:64
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:86
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:105
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:106
 #: ../templates/default/borrowings.html.twig:18
 msgid "Objects list"
 msgstr "Föremålslista"
@@ -279,7 +279,7 @@ msgid "Sample data could not be loaded."
 msgstr "Det gick inte att läsa in exempeldata."
 
 #: ../lib/GaletteObjectsLend/Controllers/StatisticsController.php:58
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:152
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:153
 msgid "Lend statistics"
 msgstr "Utlåningsstatistik"
 
@@ -871,52 +871,52 @@ msgstr "Förväntad återlämningsdag"
 msgid "Why a request has been declined"
 msgstr "Varför en förfrågan avslogs"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:66
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:67
 msgid "Create, edit and print objects"
 msgstr "Skapa, redigera och skriva ut föremål"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:72
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:73
 msgid "Lend objects to members, give them back and see their history"
 msgstr "Låna ut föremål till medlemmar, ta emot dem och se historiken"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:78
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:79
 msgid "Manage objects categories and storage locations"
 msgstr "Hantera föremålskategorier och förvaringsplatser"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:84
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:85
 msgid "Remove objects, categories and storage locations"
 msgstr "Ta bort föremål, kategorier och förvaringsplatser"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:101
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:174
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:193
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:102
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:194
 msgid "Objects lend"
 msgstr "Utlåning av föremål"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:131
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
 #, php-format
 msgid "Overdue borrowings (%1$d)"
 msgstr "Försenade lån (%1$d)"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:133
 msgid "Overdue borrowings"
 msgstr "Försenade lån"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:143
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
 #, php-format
 msgid "Requests to accept (%1$d)"
 msgstr "Förfrågningar att godkänna (%1$d)"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:176
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:177
 msgid "Preferences"
 msgstr "Inställningar"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:184
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:185
 msgid "Object categories"
 msgstr "Föremålskategorier"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:281
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:282
 #: ../templates/default/borrowings.html.twig:11
 msgid "Borrowed objects"
 msgstr "Utlånade föremål"
@@ -1445,8 +1445,8 @@ msgid ""
 "'No', only admin and staff members can access the 'Take object' page"
 msgstr ""
 "Tillåt en medlem (som varken är personal eller administratör) att låna ett "
-"föremål. Om ”Nej” väljs kan bara administratörer och personal öppna sidan ”"
-"Låna föremål”."
+"föremål. Om ”Nej” väljs kan bara administratörer och personal öppna sidan "
+"”Låna föremål”."
 
 #: ../templates/default/preferences.html.twig:43
 msgid "Staff accept requests:"
@@ -1465,20 +1465,29 @@ msgid "Send emails to borrowers:"
 msgstr "Skicka e-post till låntagare:"
 
 #: ../templates/default/preferences.html.twig:43
+#, php-format
 msgid ""
 "Confirm borrowings and reservations, remind of returns the day before, and "
 "tell about late returns. Emails are edited from the emails content page; "
-"reminders need the objectslend:reminders command to run every day."
+"reminders need the %s command of Galette to run every day."
 msgstr ""
-"Bekräfta lån och bokningar, påminn om återlämning dagen före och meddela vid "
-"förseningar. E-postmeddelanden redigeras på sidan för e-postinnehåll. För "
-"påminnelser måste kommandot objectslend:reminders köras varje dag."
 
-#: ../templates/default/preferences.html.twig:62
+#: ../templates/default/preferences.html.twig:71
+msgid "Send reminders from:"
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:71
+#, php-format
+msgid ""
+"Return reminders and late notices are not sent before this time of the day "
+"by the %s command, which usually runs every few minutes."
+msgstr ""
+
+#: ../templates/default/preferences.html.twig:78
 msgid "Terms and conditions:"
 msgstr "Villkor:"
 
-#: ../templates/default/preferences.html.twig:64
+#: ../templates/default/preferences.html.twig:80
 msgid ""
 "Members have to accept them each time they borrow an object. Leave empty to "
 "ask for nothing."
@@ -1486,29 +1495,29 @@ msgstr ""
 "Medlemmarna måste godkänna dem varje gång de lånar ett föremål. Lämna tomt "
 "om inget godkännande behövs."
 
-#: ../templates/default/preferences.html.twig:67
+#: ../templates/default/preferences.html.twig:83
 msgid "Generated contribution"
 msgstr "Genererat bidrag"
 
-#: ../templates/default/preferences.html.twig:68
+#: ../templates/default/preferences.html.twig:84
 msgid "Generate contribution:"
 msgstr "Generera bidrag:"
 
-#: ../templates/default/preferences.html.twig:68
+#: ../templates/default/preferences.html.twig:84
 msgid ""
 "Automatically generate a contribution for the member of the amount of the "
 "rental price of the object"
 msgstr "Generera automatiskt ett bidrag för medlemmen på föremålets lånepris"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid "Contribution text:"
 msgstr "Bidragstext:"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid "Comment text to add on generated contribution"
 msgstr "Kommentar som läggs till i det genererade bidraget"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid ""
 "Comment text to add on generated contribution. Automatically replaced values "
 "(put into curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: "
@@ -1520,24 +1529,24 @@ msgstr ""
 "DESCRIPTION: Beskrivning<br/>- SERIAL_NUMBER: Serienummer<br/>- PRICE: "
 "Pris<br/>- RENT_PRICE: Lånepris<br/>- WEIGHT: Vikt<br/>- DIMENSION: Mått"
 
-#: ../templates/default/preferences.html.twig:105
+#: ../templates/default/preferences.html.twig:121
 msgid "Pictures"
 msgstr "Bilder"
 
-#: ../templates/default/preferences.html.twig:109
+#: ../templates/default/preferences.html.twig:125
 msgid "Max picture size (in Ko)"
 msgstr "Största bildstorlek (i kB)"
 
-#: ../templates/default/preferences.html.twig:109
+#: ../templates/default/preferences.html.twig:125
 #, php-format
 msgid "0 to use the Galette setting for pictures, currently %1$s"
 msgstr "0 använder Galettes bildinställning, för närvarande %1$s"
 
-#: ../templates/default/preferences.html.twig:127
+#: ../templates/default/preferences.html.twig:143
 msgid "Sample data"
 msgstr "Exempeldata"
 
-#: ../templates/default/preferences.html.twig:128
+#: ../templates/default/preferences.html.twig:144
 msgid ""
 "The catalog is empty. You can fill it with sample categories, storage "
 "locations and objects, along with a rents history given to existing members."
@@ -1545,7 +1554,7 @@ msgstr ""
 "Katalogen är tom. Du kan fylla den med exempel på kategorier, "
 "förvaringsplatser och föremål samt en lånehistorik för befintliga medlemmar."
 
-#: ../templates/default/preferences.html.twig:130
+#: ../templates/default/preferences.html.twig:146
 msgid "Load sample data"
 msgstr "Läs in exempeldata"
 
@@ -1770,3 +1779,12 @@ msgstr "Boka föremål"
 #: ../templates/default/take_object.html.twig:219
 msgid "Return object"
 msgstr "Återlämna föremål"
+
+#~ msgid ""
+#~ "Confirm borrowings and reservations, remind of returns the day before, "
+#~ "and tell about late returns. Emails are edited from the emails content "
+#~ "page; reminders need the objectslend:reminders command to run every day."
+#~ msgstr ""
+#~ "Bekräfta lån och bokningar, påminn om återlämning dagen före och meddela "
+#~ "vid förseningar. E-postmeddelanden redigeras på sidan för e-postinnehåll. "
+#~ "För påminnelser måste kommandot objectslend:reminders köras varje dag."
