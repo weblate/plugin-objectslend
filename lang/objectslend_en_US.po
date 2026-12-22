@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-20 01:28+0100\n"
-"PO-Revision-Date: 2026-12-20 01:28+0100\n"
+"POT-Creation-Date: 2026-12-22 14:11+0100\n"
+"PO-Revision-Date: 2026-12-22 14:11+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: en_US\n"
@@ -18,8 +18,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:87
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:121
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:236
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:122
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:237
 msgid "My borrowings"
 msgstr "My borrowings"
 
@@ -41,7 +41,7 @@ msgid "Reservation of %1$s has been cancelled."
 msgstr "Reservation of %1$s has been cancelled."
 
 #: ../lib/GaletteObjectsLend/Controllers/BorrowingsController.php:166
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:145
 msgid "Requests to accept"
 msgstr "Requests to accept"
 
@@ -94,7 +94,7 @@ msgid "Remove category %1$s"
 msgstr "Remove category %1$s"
 
 #: ../lib/GaletteObjectsLend/Controllers/Crud/LocationsController.php:136
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:161
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:162
 msgid "Storage locations"
 msgstr "Storage locations"
 
@@ -125,7 +125,7 @@ msgstr "Remove location %1$s"
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:62
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:64
 #: ../lib/GaletteObjectsLend/IO/PdfObjects.php:86
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:105
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:106
 #: ../templates/default/borrowings.html.twig:18
 msgid "Objects list"
 msgstr "Objects list"
@@ -277,7 +277,7 @@ msgid "Sample data could not be loaded."
 msgstr "Sample data could not be loaded."
 
 #: ../lib/GaletteObjectsLend/Controllers/StatisticsController.php:58
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:152
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:153
 msgid "Lend statistics"
 msgstr "Lend statistics"
 
@@ -866,52 +866,52 @@ msgstr "Expected return day"
 msgid "Why a request has been declined"
 msgstr "Why a request has been declined"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:66
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:67
 msgid "Create, edit and print objects"
 msgstr "Create, edit and print objects"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:72
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:73
 msgid "Lend objects to members, give them back and see their history"
 msgstr "Lend objects to members, give them back and see their history"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:78
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:79
 msgid "Manage objects categories and storage locations"
 msgstr "Manage objects categories and storage locations"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:84
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:85
 msgid "Remove objects, categories and storage locations"
 msgstr "Remove objects, categories and storage locations"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:101
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:174
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:193
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:102
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:194
 msgid "Objects lend"
 msgstr "Objects lend"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:131
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
 #, php-format
 msgid "Overdue borrowings (%1$d)"
 msgstr "Overdue borrowings (%1$d)"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:132
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:133
 msgid "Overdue borrowings"
 msgstr "Overdue borrowings"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:143
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:144
 #, php-format
 msgid "Requests to accept (%1$d)"
 msgstr "Requests to accept (%1$d)"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:175
 #: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:176
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:177
 msgid "Preferences"
 msgstr "Preferences"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:184
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:185
 msgid "Object categories"
 msgstr "Object categories"
 
-#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:281
+#: ../lib/GaletteObjectsLend/PluginGaletteObjectslend.php:282
 #: ../templates/default/borrowings.html.twig:11
 msgid "Borrowed objects"
 msgstr "Borrowed objects"
@@ -1459,20 +1459,34 @@ msgid "Send emails to borrowers:"
 msgstr "Send emails to borrowers:"
 
 #: ../templates/default/preferences.html.twig:43
+#, php-format
 msgid ""
 "Confirm borrowings and reservations, remind of returns the day before, and "
 "tell about late returns. Emails are edited from the emails content page; "
-"reminders need the objectslend:reminders command to run every day."
+"reminders need the %s command of Galette to run every day."
 msgstr ""
 "Confirm borrowings and reservations, remind of returns the day before, and "
 "tell about late returns. Emails are edited from the emails content page; "
-"reminders need the objectslend:reminders command to run every day."
+"reminders need the %s command of Galette to run every day."
 
-#: ../templates/default/preferences.html.twig:62
+#: ../templates/default/preferences.html.twig:71
+msgid "Send reminders from:"
+msgstr "Send reminders from:"
+
+#: ../templates/default/preferences.html.twig:71
+#, php-format
+msgid ""
+"Return reminders and late notices are not sent before this time of the day "
+"by the %s command, which usually runs every few minutes."
+msgstr ""
+"Return reminders and late notices are not sent before this time of the day "
+"by the %s command, which usually runs every few minutes."
+
+#: ../templates/default/preferences.html.twig:78
 msgid "Terms and conditions:"
 msgstr "Terms and conditions:"
 
-#: ../templates/default/preferences.html.twig:64
+#: ../templates/default/preferences.html.twig:80
 msgid ""
 "Members have to accept them each time they borrow an object. Leave empty to "
 "ask for nothing."
@@ -1480,15 +1494,15 @@ msgstr ""
 "Members have to accept them each time they borrow an object. Leave empty to "
 "ask for nothing."
 
-#: ../templates/default/preferences.html.twig:67
+#: ../templates/default/preferences.html.twig:83
 msgid "Generated contribution"
 msgstr "Generated contribution"
 
-#: ../templates/default/preferences.html.twig:68
+#: ../templates/default/preferences.html.twig:84
 msgid "Generate contribution:"
 msgstr "Generate contribution:"
 
-#: ../templates/default/preferences.html.twig:68
+#: ../templates/default/preferences.html.twig:84
 msgid ""
 "Automatically generate a contribution for the member of the amount of the "
 "rental price of the object"
@@ -1496,15 +1510,15 @@ msgstr ""
 "Automatically generate a contribution for the member of the amount of the "
 "rental price of the object"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid "Contribution text:"
 msgstr "Contribution text:"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid "Comment text to add on generated contribution"
 msgstr "Comment text to add on generated contribution"
 
-#: ../templates/default/preferences.html.twig:96
+#: ../templates/default/preferences.html.twig:112
 msgid ""
 "Comment text to add on generated contribution. Automatically replaced values "
 "(put into curly brackets): <br/>- NAME: Name<br/>- DESCRIPTION: "
@@ -1516,24 +1530,24 @@ msgstr ""
 "Description<br/>- SERIAL_NUMBER: Serial number<br/>- PRICE: Price<br/>- "
 "RENT_PRICE: Borrow price<br/>- WEIGHT: Weight<br/>- DIMENSION: Dimensions"
 
-#: ../templates/default/preferences.html.twig:105
+#: ../templates/default/preferences.html.twig:121
 msgid "Pictures"
 msgstr "Pictures"
 
-#: ../templates/default/preferences.html.twig:109
+#: ../templates/default/preferences.html.twig:125
 msgid "Max picture size (in Ko)"
 msgstr "Max picture size (in Ko)"
 
-#: ../templates/default/preferences.html.twig:109
+#: ../templates/default/preferences.html.twig:125
 #, php-format
 msgid "0 to use the Galette setting for pictures, currently %1$s"
 msgstr "0 to use the Galette setting for pictures, currently %1$s"
 
-#: ../templates/default/preferences.html.twig:127
+#: ../templates/default/preferences.html.twig:143
 msgid "Sample data"
 msgstr "Sample data"
 
-#: ../templates/default/preferences.html.twig:128
+#: ../templates/default/preferences.html.twig:144
 msgid ""
 "The catalog is empty. You can fill it with sample categories, storage "
 "locations and objects, along with a rents history given to existing members."
@@ -1541,7 +1555,7 @@ msgstr ""
 "The catalog is empty. You can fill it with sample categories, storage "
 "locations and objects, along with a rents history given to existing members."
 
-#: ../templates/default/preferences.html.twig:130
+#: ../templates/default/preferences.html.twig:146
 msgid "Load sample data"
 msgstr "Load sample data"
 
