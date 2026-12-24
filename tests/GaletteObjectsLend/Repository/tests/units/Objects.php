@@ -223,6 +223,36 @@ class Objects extends GaletteTestCase
     }
 
     /**
+     * Only valid identifiers are considered on removal
+     */
+    public function testRemoveObjectsSelection(): void
+    {
+        $ids = [];
+        foreach (['First', 'Second'] as $name) {
+            $object = new \GaletteObjectsLend\Entity\LendObject($this->zdb);
+            $object->setName($name);
+            $object->store();
+            $ids[] = $object->getId();
+        }
+
+        $objects = new \GaletteObjectsLend\Repository\Objects(
+            zdb: $this->zdb,
+            preferences: $this->preferences,
+            login: $this->login
+        );
+
+        //nothing valid, nothing removed
+        $objects->removeObjects([]);
+        $objects->removeObjects([[(string)$ids[0]], null, 'abc', 0]);
+        $this->assertCount(2, $objects->getList());
+
+        $objects->removeObjects([(string)$ids[0], [(string)$ids[1]]]);
+        $list = $objects->getList(as_objects: true);
+        $this->assertCount(1, $list);
+        $this->assertSame($ids[1], reset($list)->getId());
+    }
+
+    /**
      * Objects of homonymous categories are not mixed when ordered by category
      */
     public function testOrderByHomonymousCategories(): void

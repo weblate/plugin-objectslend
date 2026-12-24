@@ -467,6 +467,55 @@ class ObjectsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Objects are removed from a valid selection only
+     */
+    public function testRemoveSelection(): void
+    {
+        $this->logSuperAdmin();
+        $remove = fn(array $data) => $this->app->handle(
+            $this->createRequest(route_name: 'objectslend_doremove_object', method: 'POST')
+                ->withParsedBody($data + ['confirm' => '1'])
+        );
+        $no_selection = ['error_detected' => ['No object was selected, please check at least one.']];
+
+        foreach ([[], ['id' => []], ['id' => [[(string)$this->object_id]]]] as $data) {
+            $this->assertSame(301, $remove($data)->getStatusCode());
+            $this->expectFlashData($no_selection);
+            $this->assertSame(1, $this->countObjects());
+        }
+
+        $this->assertSame(301, $remove(['id' => [(string)$this->object_id]])->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['Successfully deleted!']]);
+        $this->assertSame(0, $this->countObjects());
+    }
+
+    /**
+     * Batch actions need a valid selection
+     */
+    public function testBatchSelection(): void
+    {
+        $this->logSuperAdmin();
+        $batch = fn(array $selection) => $this->app->handle(
+            $this->createRequest(route_name: 'objectslend_batch-objectslist', method: 'POST')
+                ->withParsedBody(['entries_sel' => $selection, 'csv_export' => '1'])
+        );
+
+        $test_response = $batch([[(string)$this->object_id]]);
+        $this->assertSame(
+            [$this->routeparser->urlFor('objectslend_objects')],
+            $test_response->getHeader('Location')
+        );
+        $this->expectFlashData(['error_detected' => ['No object was selected, please check at least one.']]);
+
+        $test_response = $batch([(string)$this->object_id]);
+        $this->assertSame(
+            [$this->routeparser->urlFor('objectslend_objects_export')],
+            $test_response->getHeader('Location')
+        );
+        $this->assertSame([$this->object_id], $this->session->plugin_objectslend_objects_filter->selected);
+    }
+
+    /**
      * Objects can be searched on another field than their name
      */
     public function testFilterOnField(): void

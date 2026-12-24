@@ -94,6 +94,20 @@ class ObjectsList extends GaletteTestCase
     }
 
     /**
+     * Only valid identifiers are kept in selection
+     */
+    public function testSelected(): void
+    {
+        $filters = new \GaletteObjectsLend\Filters\ObjectsList($this->preferences);
+
+        $filters->selected = ['3', 5, '3', ['7'], null, '0', -2, 'abc'];
+        $this->assertSame([3, 5], $filters->selected);
+
+        $filters->selected = [['7']];
+        $this->assertSame([], $filters->selected);
+    }
+
+    /**
      * Test setting non existing filter
      */
     public function testSetNotExisting(): void

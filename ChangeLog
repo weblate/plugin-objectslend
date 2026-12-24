@@ -30,6 +30,7 @@
 - Objects inventory and borrowings history are exported as CSV: from the objects list, for the listed or selected objects, and from statistics, for the chosen period
 - Objects have up to 8 other photos, next to the main one, shown on the object page
 - Rent changes are emitted as events other plugins can listen to: objectslend.rent.requested, accepted, declined, reserved, cancelled, started and returned
+- Check objects selection before removal
 
 * 2026-10-03 - 2.3.0
 - Galette 1.3 compatible

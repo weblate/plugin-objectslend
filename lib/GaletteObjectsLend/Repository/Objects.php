@@ -155,12 +155,30 @@ class Objects extends AbstractRepository
     }
 
     /**
+     * Keep only valid identifiers from a selection
+     *
+     * @param array<mixed> $ids Selected identifiers
+     *
+     * @return list<int>
+     */
+    public static function filterIds(array $ids): array
+    {
+        $ids = array_map(intval(...), array_filter($ids, is_scalar(...)));
+        return array_values(array_unique(array_filter($ids, static fn(int $id): bool => $id > 0)));
+    }
+
+    /**
      * Remove specified objects, and their full history
      *
-     * @param array<int> $ids Objects identifiers to delete
+     * @param array<mixed> $ids Objects identifiers to delete, invalid ones are ignored
      */
     public function removeObjects(array $ids): void
     {
+        $ids = self::filterIds($ids);
+        if ($ids === []) {
+            return;
+        }
+
         $need_transaction = !$this->zdb->inTransaction();
         try {
             if ($need_transaction) {
@@ -174,7 +192,7 @@ class Objects extends AbstractRepository
                 if ($picture->hasPicture()) {
                     $pictures[$id] = $picture;
                 }
-                $gallery = new ObjectGallery((int)$id);
+                $gallery = new ObjectGallery($id);
                 if ($gallery->count() > 0) {
                     $galleries[$id] = $gallery;
                 }
