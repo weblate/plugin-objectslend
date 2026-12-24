@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-22 14:11+0100\n"
-"PO-Revision-Date: 2026-12-23 12:49+0000\n"
+"PO-Revision-Date: 2026-12-24 14:42+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -1552,7 +1552,7 @@ msgstr "Slike"
 
 #: ../templates/default/preferences.html.twig:125
 msgid "Max picture size (in Ko)"
-msgstr "Največja velikost slike (v KB)"
+msgstr "Največja velikost slike (v Kb)"
 
 #: ../templates/default/preferences.html.twig:125
 #, php-format
@@ -1594,7 +1594,7 @@ msgstr "Sprejmi"
 
 #: ../templates/default/requests.html.twig:51
 msgid "Why is it declined?"
-msgstr "Zakaj je zavrnjeno? Razlog (neobvezno)"
+msgstr "Zakaj je zavrnjeno?"
 
 #: ../templates/default/requests.html.twig:52
 msgid "Reason (optional)"
